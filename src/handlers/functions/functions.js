@@ -135,12 +135,13 @@ module.exports = async (client) => {
     }
 
     client.generateEmbed = async function (start, end, lb, title, interaction) {
-        const current = lb.slice(start, end + 10);
-        const result = current.join("\n");
+        const entries = Array.isArray(lb) ? lb : [];
+        const current = entries.slice(start, end + 10);
+        const description = current.map((entry) => String(entry)).join("\\n").slice(0, 4000);
 
-        let embed = client.templateEmbed()
-            .setTitle(`${title}`)
-            .setDescription(`${result.toString()}`)
+        const embed = client.templateEmbed()
+            .setTitle(String(title || "Leaderboard").slice(0, 256))
+            .setDescription(description || "No entries are available.");
 
         if (interaction?.guildId) {
             const functiondata = await Functions.findOne({ Guild: interaction.guildId }).lean();
@@ -148,78 +149,95 @@ module.exports = async (client) => {
         }
 
         return embed;
-    }
+    };
 
     client.createLeaderboard = async function (title, lb, interaction) {
-        interaction.editReply({ embeds: [await client.generateEmbed(0, 0, lb, title, interaction)], withResponse: true }).then(async msg => {
-            if (lb.length <= 10) return;
+        const entries = Array.isArray(lb) ? lb : [];
+        const pageSize = 10;
+        const lastPage = Math.max(0, Math.ceil(entries.length / pageSize) - 1);
+        let currentPage = 0;
 
-            let button1 = new Discord.ButtonBuilder()
-                .setCustomId('back_button')
-                .setEmoji('⬅️')
-                .setStyle(Discord.ButtonStyle.Primary)
-                .setDisabled(true);
+        const makeRow = (page, disabled = false) => {
+            const back = new Discord.ButtonBuilder()
+                .setCustomId("back_button")
+                .setLabel("Previous")
+                .setStyle(Discord.ButtonStyle.Secondary)
+                .setDisabled(disabled || page <= 0);
+            const forward = new Discord.ButtonBuilder()
+                .setCustomId("forward_button")
+                .setLabel("Next")
+                .setStyle(Discord.ButtonStyle.Secondary)
+                .setDisabled(disabled || page >= lastPage);
+            return new Discord.ActionRowBuilder().addComponents(back, forward);
+        };
 
-            let button2 = new Discord.ButtonBuilder()
-                .setCustomId('forward_button')
-                .setEmoji('➡️')
-                .setStyle(Discord.ButtonStyle.Primary);
+        const render = async (page) => {
+            const start = page * pageSize;
+            const embed = await client.generateEmbed(start, start, entries, title, interaction);
+            embed.setFooter({
+                text: `Page ${page + 1} of ${lastPage + 1} · STRANGLE`,
+                iconURL: client.user?.displayAvatarURL({ size: 128 }),
+            });
+            return embed;
+        };
 
-            let row = new Discord.ActionRowBuilder()
-                .addComponents(button1, button2);
+        const message = await interaction.editReply({
+            embeds: [await render(currentPage)],
+            components: entries.length > pageSize ? [makeRow(currentPage)] : [],
+        });
 
-            msg.edit({ embeds: [await client.generateEmbed(0, 0, lb, title, interaction)], components: [row] })
+        if (entries.length <= pageSize || typeof message?.createMessageComponentCollector !== "function") {
+            return message;
+        }
 
-            let currentIndex = 0;
-            const collector = interaction.channel.createMessageComponentCollector({ componentType: Discord.ComponentType.Button, time: 60000 });
+        let updating = false;
+        const collector = message.createMessageComponentCollector({
+            componentType: Discord.ComponentType.Button,
+            time: 60_000,
+            filter: (button) => ["back_button", "forward_button"].includes(button.customId),
+        });
 
-            collector.on('collect', async (btn) => {
-                if (btn.user.id == interaction.user.id && btn.message.id == msg.id) {
-                    btn.customId === "back_button" ? currentIndex -= 10 : currentIndex += 10;
+        collector.on("collect", async (button) => {
+            if (button.user.id !== interaction.user.id) {
+                return button.reply({
+                    content: "Only the person who opened this leaderboard can change its page.",
+                    flags: Discord.MessageFlags.Ephemeral,
+                }).catch(() => null);
+            }
 
-                    let btn1 = new Discord.ButtonBuilder()
-                        .setCustomId('back_button')
-                        .setEmoji('⬅️')
-                        .setStyle(Discord.ButtonStyle.Primary)
-                        .setDisabled(true);
+            if (updating) {
+                return button.deferUpdate().catch(() => null);
+            }
 
-                    let btn2 = new Discord.ButtonBuilder()
-                        .setCustomId('forward_button')
-                        .setEmoji('➡️')
-                        .setStyle(Discord.ButtonStyle.Primary)
-                        .setDisabled(true);
+            updating = true;
+            try {
+                currentPage = button.customId === "back_button"
+                    ? Math.max(0, currentPage - 1)
+                    : Math.min(lastPage, currentPage + 1);
 
-                    if (currentIndex !== 0) btn1.setDisabled(false);
-                    if (currentIndex + 10 < lb.length) btn2.setDisabled(false);
-
-                    let row2 = new Discord.ActionRowBuilder()
-                        .addComponents(btn1, btn2);
-
-                    msg.edit({ embeds: [await client.generateEmbed(currentIndex, currentIndex, lb, title, interaction)], components: [row2] });
-                    btn.deferUpdate();
+                await button.update({
+                    embeds: [await render(currentPage)],
+                    components: [makeRow(currentPage)],
+                });
+            } catch (error) {
+                client.emit("errorCreate", error, "leaderboard-pagination", interaction);
+                if (!button.replied && !button.deferred) {
+                    await button.reply({
+                        content: "I couldn't update that leaderboard. Please try again.",
+                        flags: Discord.MessageFlags.Ephemeral,
+                    }).catch(() => null);
                 }
-            })
+            } finally {
+                updating = false;
+            }
+        });
 
-            collector.on('end', async (btn) => {
-                let btn1Disable = new Discord.ButtonBuilder()
-                    .setCustomId('back_button')
-                    .setEmoji('⬅️')
-                    .setStyle(Discord.ButtonStyle.Primary)
-                    .setDisabled(true);
+        collector.on("end", () => {
+            void message.edit({ components: [makeRow(currentPage, true)] }).catch(() => null);
+        });
 
-                let btn2Disable = new Discord.ButtonBuilder()
-                    .setCustomId('forward_button')
-                    .setEmoji('➡️')
-                    .setStyle(Discord.ButtonStyle.Primary)
-                    .setDisabled(true);
-
-                let rowDisable = new Discord.ActionRowBuilder()
-                    .addComponents(btn1Disable, btn2Disable);
-
-                msg.edit({ embeds: [await client.generateEmbed(currentIndex, currentIndex, lb, title, interaction)], components: [rowDisable] });
-            })
-        })
-    }
+        return message;
+    };
 
     client.generateActivity = function (id, name, channel, interaction) {
         fetch(`https://discord.com/api/v10/channels/${channel.id}/invites`, {
