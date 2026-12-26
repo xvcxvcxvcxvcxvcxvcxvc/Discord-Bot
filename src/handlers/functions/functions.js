@@ -17,8 +17,14 @@ module.exports = async (client) => {
     const permissionFlags = (flags) => Array.isArray(flags) ? flags : [flags].filter(Boolean);
     const memberPermissions = (interaction) =>
         interaction?.memberPermissions ?? interaction?.member?.permissions ?? null;
-    const botPermissions = (interaction) =>
-        interaction?.guild?.members?.me?.permissions ?? null;
+    const botPermissions = (interaction) => {
+        const me = interaction?.guild?.members?.me;
+        if (!me) return null;
+
+        // Channel overwrites matter for message and channel-management actions.
+        // Fall back to guild permissions for interactions without a channel.
+        return interaction?.channel?.permissionsFor?.(me) ?? me.permissions ?? null;
+    };
 
     client.checkPerms = async function ({ flags = [] } = {}, interaction) {
         for (const flag of permissionFlags(flags)) {
