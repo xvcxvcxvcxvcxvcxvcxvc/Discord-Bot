@@ -7,7 +7,7 @@ const Schema = require("../../database/models/music");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("radio")
-    .setDescription("Playing radio in Strangle")
+    .setDescription("Stream radio stations in your Discord voice channel.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
