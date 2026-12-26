@@ -124,10 +124,7 @@ module.exports = async (client) => {
         } catch (error) {
             client.emit("errorCreate", error, commandName, interaction);
         }
-    }ommandName, interaction)
-            })
-        }
-    }
+    };
 
     client.checkVoice = async function (guild, channel) {
         const data = await VoiceSchema.findOne({ Guild: guild.id, Channel: channel.id });
