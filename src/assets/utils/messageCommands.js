@@ -68,7 +68,6 @@ function resolve(client, tokens) {
     };
   }
 
-  if (name === "help") return null;
   // A subcommand typed on its own: direct ones first, then those in groups.
   const direct = [];
   const grouped = [];
