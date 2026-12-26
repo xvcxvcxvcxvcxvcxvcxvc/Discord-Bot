@@ -10,7 +10,7 @@ const PERSONAL_COMMANDS = Object.freeze({
   ]),
   tools: Object.freeze([
     "anagram", "calculator", "decode", "emojify", "encode", "enlarge",
-    "mcskin", "mcstatus", "pwdgen", "qrcode", "sourcebin", "url",
+    "mcskin", "mcstatus", "pwdgen", "qrcode", "remind", "sourcebin", "url",
   ]),
 });
 
