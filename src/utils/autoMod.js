@@ -1,5 +1,5 @@
 const INVITE_PATTERN = /(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/[a-z0-9-]+/i;
-const LINK_PATTERN = /(?:https?:\/\/|www\.)[^\s<>()]+/i;
+const LINK_PATTERN = /(?:https?:\/\/|www\.)[^\s<>()]+|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>()]*)?/i;
 const ZERO_WIDTH_PATTERN = /[\u200B-\u200D\uFEFF]/g;
 
 function normalizeText(value) {
