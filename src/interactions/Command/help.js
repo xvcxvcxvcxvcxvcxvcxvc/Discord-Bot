@@ -7,7 +7,7 @@ require("moment-duration-format");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("help")
-    .setDescription("Explore the Strangle command center and feature guide."),
+    .setDescription("Open the Strangle command center and feature guide."),
 
   /**
    * @param {Client} client
