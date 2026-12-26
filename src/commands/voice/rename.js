@@ -1,54 +1,11 @@
-const Discord = require("discord.js");
-
-/**
- * @type {import("../../typings.d").Command}
- */
-module.exports = async (client, interaction, args) => {
-  const perms = await client.checkBotPerms(
-    {
-      flags: [Discord.PermissionsBitField.Flags.ManageChannels],
-      perms: [Discord.PermissionsBitField.Flags.ManageChannels],
-    },
-    interaction,
-  );
-
-  if (perms == false) return;
-
-  let name = interaction.options.getString("name").toLowerCase();
-
+const channelSchema = require("../../database/models/voiceChannels");
+module.exports = async (client, interaction) => {
   const channel = interaction.member.voice.channel;
-  if (!channel)
-    return client.errNormal(
-      {
-        error: `You're not in a voice channel!`,
-        type: "editreply",
-      },
-      interaction,
-    );
-  var checkVoice = await client.checkVoice(interaction.guild, channel);
-  if (!checkVoice) {
-    return client.errNormal(
-      {
-        error: `You cannot edit this channel!`,
-        type: "editreply",
-      },
-      interaction,
-    );
-  } else {
-    channel.edit({ name: name });
-
-    client.succNormal(
-      {
-        text: `The channel was renamed to \`${name}\``,
-        fields: [
-          {
-            name: `📘 Channel`,
-            value: `${channel} (${channel.name})`,
-          },
-        ],
-        type: "editreply",
-      },
-      interaction,
-    );
-  }
+  if (!channel) return client.errNormal({ error: "Join your temporary voice channel first.", type: "editreply" }, interaction);
+  const record = await channelSchema.findOne({ Guild: interaction.guild.id, Channel: channel.id });
+  if (!record || record.Owner !== interaction.user.id) return client.errNormal({ error: "Only the room owner can manage this channel.", type: "editreply" }, interaction);
+  const name = interaction.options.getString("name", true).trim();
+  if (!name) return client.errNormal({ error: "Enter a valid channel name.", type: "editreply" }, interaction);
+  await channel.setName(name.slice(0, 100));
+  return client.succNormal({ text: `Room renamed to **${name.slice(0, 100)}**.`, type: "editreply" }, interaction);
 };
