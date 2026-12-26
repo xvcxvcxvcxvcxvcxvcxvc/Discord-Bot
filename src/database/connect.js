@@ -15,10 +15,12 @@ async function connect() {
     console.log(
       chalk.blue(chalk.bold(`Database`)),
       chalk.white(`>>`),
-      chalk.red(`MongoDB`),
-      chalk.green(`is connecting...`),
+      chalk.white(`MongoDB`),
+      chalk.gray(`is connecting...`),
     );
-    await mongoose.connect(process.env.MONGO_TOKEN);
+    const mongoUri = process.env.MONGO_URL || process.env.MONGO_TOKEN;
+    if (!mongoUri) throw new Error("Missing MongoDB connection string. Set MONGO_URL in your hosting environment.");
+    await mongoose.connect(mongoUri);
   } catch (err) {
     console.log(
       chalk.red(`[ERROR]`),
@@ -37,8 +39,8 @@ async function connect() {
     console.log(
       chalk.blue(chalk.bold(`Database`)),
       chalk.white(`>>`),
-      chalk.red(`MongoDB`),
-      chalk.green(`is ready!`),
+      chalk.white(`MongoDB`),
+      chalk.gray(`is ready!`),
     );
   });
 
