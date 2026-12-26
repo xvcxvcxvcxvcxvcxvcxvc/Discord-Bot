@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder } = require("discord.js");
 
 const COMMANDS = {
   "root": [
@@ -650,33 +650,88 @@ const COMMANDS = {
   ]
 };
 
-const PAGE_SIZE = 7;
-
-function buildPage(client, page) {
-  const pages = Math.ceil(COMMANDS.categories.length / PAGE_SIZE);
-  const start = page * PAGE_SIZE;
-  const categories = COMMANDS.categories.slice(start, start + PAGE_SIZE);
+function buildOverview(client) {
   const embed = new EmbedBuilder()
     .setColor(client.config.colors.normal)
     .setAuthor({ name: "STRANGLE  /  COMMAND DIRECTORY", iconURL: client.user.displayAvatarURL({ size: 128 }) })
     .setDescription(
-      "**Everything your server needs, in one place.**\n" +
-      "Use the slash commands below. Commands marked `help` open their category-specific guide.\n\n" +
-      "**CORE COMMANDS**\n" + COMMANDS.root.map(name => `\`/${name}\``).join("  ·  ")
+      "**Every Strangle feature, organized into its own category.**\\n" +
+      "Choose a category from either dropdown below to open its command list. " +
+      "You can use these commands with slash commands or your server's configured prefix.\\n\\n" +
+      "**AVAILABLE CATEGORIES**\\n" +
+      COMMANDS.categories.map((category, index) => `• **${category.name}** — ${category.items.length} commands`).join("\\n")
     )
-    .addFields(categories.map(category => ({
-      name: category.name.toUpperCase(),
-      value: category.items.map(item => `\`/${category.command} ${item}\``).join("  ·  ").slice(0, 1024),
+    .addFields({
+      name: "CORE COMMANDS",
+      value: COMMANDS.root.map(name => `\\`/${name}\\``).join("  ·  ").slice(0, 1024),
       inline: false
-    })))
-    .setFooter({ text: `STRANGLE  /  PAGE ${page + 1} OF ${pages}  •  ${COMMANDS.categories.length} CATEGORIES` })
+    })
+    .setFooter({ text: `STRANGLE  /  ${COMMANDS.categories.length} FEATURE CATEGORIES` })
     .setTimestamp();
 
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("strangle-help-prev").setLabel("Previous").setStyle(ButtonStyle.Secondary).setDisabled(page === 0),
-    new ButtonBuilder().setCustomId("strangle-help-next").setLabel("Next").setStyle(ButtonStyle.Secondary).setDisabled(page >= pages - 1)
-  );
-  return { embeds: [embed], components: [row] };
+  return { embeds: [embed], components: buildControls(0) };
+}
+
+function buildControls(selectedCategory = null) {
+  const firstGroup = COMMANDS.categories.slice(0, 25);
+  const secondGroup = COMMANDS.categories.slice(25);
+  const rows = [];
+
+  if (firstGroup.length) {
+    rows.push(new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder()
+        .setCustomId("strangle-help-category-a")
+        .setPlaceholder("Browse feature categories")
+        .addOptions(firstGroup.map((category, index) => ({
+          label: category.name.slice(0, 100),
+          description: `${category.items.length} commands`.slice(0, 100),
+          value: String(index),
+          default: selectedCategory === index
+        })))
+    ));
+  }
+
+  if (secondGroup.length) {
+    rows.push(new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder()
+        .setCustomId("strangle-help-category-b")
+        .setPlaceholder("More feature categories")
+        .addOptions(secondGroup.map((category, index) => ({
+          label: category.name.slice(0, 100),
+          description: `${category.items.length} commands`.slice(0, 100),
+          value: String(index + 25),
+          default: selectedCategory === index + 25
+        })))
+    ));
+  }
+
+  rows.push(new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId("strangle-help-overview")
+      .setLabel("All categories")
+      .setStyle(ButtonStyle.Secondary)
+  ));
+  return rows;
+}
+
+function buildCategory(client, categoryIndex) {
+  const category = COMMANDS.categories[categoryIndex];
+  if (!category) return buildOverview(client);
+
+  const commandLines = category.items.map(item => `• \`/${category.command} ${item}\``);
+  const embed = new EmbedBuilder()
+    .setColor(client.config.colors.normal)
+    .setAuthor({ name: "STRANGLE  /  FEATURE DIRECTORY", iconURL: client.user.displayAvatarURL({ size: 128 }) })
+    .setTitle(category.name.toUpperCase())
+    .setDescription(
+      `**${category.items.length} commands in this category.**\\n\\n` +
+      commandLines.join("\\n") +
+      "\\n\\nUse the same command with your server's prefix to run it as a message command."
+    )
+    .setFooter({ text: `STRANGLE  /  CATEGORY ${categoryIndex + 1} OF ${COMMANDS.categories.length}` })
+    .setTimestamp();
+
+  return { embeds: [embed], components: buildControls(categoryIndex) };
 }
 
 module.exports = {
@@ -685,18 +740,36 @@ module.exports = {
     .setDescription("Show all Strangle commands, organized by category."),
 
   run: async (client, interaction) => {
-    const pages = Math.ceil(COMMANDS.categories.length / PAGE_SIZE);
-    let page = 0;
-    const message = await interaction.reply({ ...buildPage(client, page), fetchReply: true });
+    const message = await interaction.reply({ ...buildOverview(client), fetchReply: true });
     const collector = message.createMessageComponentCollector({
-      filter: button => button.user.id === interaction.user.id,
-      time: 180000
+      filter: component => component.user.id === interaction.user.id,
+      time: 300000
     });
 
-    collector.on("collect", async button => {
-      if (button.customId === "strangle-help-prev") page = Math.max(0, page - 1);
-      if (button.customId === "strangle-help-next") page = Math.min(pages - 1, page + 1);
-      await button.update(buildPage(client, page));
+    collector.on("collect", async component => {
+      try {
+        if (component.customId === "strangle-help-overview") {
+          await component.update(buildOverview(client));
+          return;
+        }
+
+        if (
+          component.customId === "strangle-help-category-a" ||
+          component.customId === "strangle-help-category-b"
+        ) {
+          const categoryIndex = Number(component.values?.[0]);
+          if (!Number.isInteger(categoryIndex) || !COMMANDS.categories[categoryIndex]) {
+            await component.reply({ content: "That category is no longer available.", ephemeral: true });
+            return;
+          }
+          await component.update(buildCategory(client, categoryIndex));
+        }
+      } catch (error) {
+        client.logger?.error?.("Help category navigation failed", error);
+        if (!component.replied && !component.deferred) {
+          await component.reply({ content: "I couldn't open that category. Please try again.", ephemeral: true }).catch(() => {});
+        }
+      }
     });
 
     collector.on("end", async () => {
