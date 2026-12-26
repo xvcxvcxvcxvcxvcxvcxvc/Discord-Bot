@@ -1,86 +1,64 @@
 const Discord = require("discord.js");
+const { getModerationHierarchyError } = require("../../utils/moderationChecks");
 
 /**
  * @type {import("../../typings.d").Command}
  */
-module.exports = async (client, interaction, args) => {
-  const perms = await client.checkPerms(
-    {
-      flags: [Discord.PermissionsBitField.Flags.KickMembers],
-      perms: [Discord.PermissionsBitField.Flags.KickMembers],
-    },
-    interaction,
-  );
+module.exports = async (client, interaction) => {
+  const permission = await client.checkPerms({
+    flags: [Discord.PermissionFlagsBits.KickMembers],
+  }, interaction);
+  if (permission === false) return;
 
-  if (perms == false) return;
+  const target = interaction.options.getUser("user", true);
+  const reason = (interaction.options.getString("reason") || "Not given").trim().slice(0, 500);
 
-  const member = await interaction.guild.members.fetch(
-    interaction.options.getUser("user").id,
-  );
-  const reason = interaction.options.getString("reason") || "Not given";
+  if (target.id === interaction.user.id || target.id === client.user.id) {
+    return client.errNormal({ error: "You cannot kick yourself or Strangle.", type: "editreply" }, interaction);
+  }
 
-  if (
-    member.permissions.has(Discord.PermissionsBitField.Flags.KickMembers) ||
-    member.permissions.has(Discord.PermissionsBitField.Flags.KickMembers)
-  )
-    return client.errNormal(
-      {
-        error: "You can't kick a moderator",
-        type: "editreply",
-      },
-      interaction,
-    );
+  const member = await interaction.guild.members.fetch(target.id).catch(() => null);
+  if (!member) {
+    return client.errNormal({ error: "That user is not a member of this server.", type: "editreply" }, interaction);
+  }
 
-  client
-    .embed(
-      {
-        title: `🔨 Kick`,
-        desc: `You've been kicked in **${interaction.guild.name}**`,
-        fields: [
-          {
-            name: "👤 Kicked by",
-            value: interaction.user.tag,
-            inline: true,
-          },
-          {
-            name: "💬 Reason",
-            value: reason,
-            inline: true,
-          },
-        ],
-      },
-      member,
-    )
-    .then(function () {
-      member.kick(reason);
-      client.succNormal(
-        {
-          text: "The specified user has been successfully kicked and successfully received a notification!",
-          fields: [
-            {
-              name: "👤 Kicked user",
-              value: member.user.tag,
-              inline: true,
-            },
-            {
-              name: "💬 Reason",
-              value: reason,
-              inline: true,
-            },
-          ],
-          type: "editreply",
-        },
-        interaction,
-      );
-    })
-    .catch(function () {
-      member.kick(reason);
-      client.succNormal(
-        {
-          text: "The given user has been successfully kicked, but has not received a notification!",
-          type: "editreply",
-        },
-        interaction,
-      );
+  const moderator = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+  const hierarchyError = getModerationHierarchyError(interaction.guild, moderator, member, "kick");
+  if (hierarchyError) {
+    return client.errNormal({ error: hierarchyError, type: "editreply" }, interaction);
+  }
+
+  try {
+    await member.kick(\`Kicked by \${interaction.user.tag}: \${reason}\`);
+  } catch (error) {
+    return client.errNormal({
+      error: "Discord rejected the kick. Check role hierarchy and the bot's Kick Members permission.",
+      type: "editreply",
+    }, interaction);
+  }
+
+  let notified = false;
+  try {
+    await target.send({
+      embeds: [
+        client.templateEmbed()
+          .setTitle("Server removal")
+          .setDescription(\`You were kicked from **\${interaction.guild.name}**.\`)
+          .addFields({ name: "Reason", value: reason || "Not given", inline: false }),
+      ],
+      allowedMentions: { parse: [] },
     });
+    notified = true;
+  } catch {
+    // A failed DM does not undo a completed kick.
+  }
+
+  return client.succNormal({
+    text: \`Successfully kicked **\${target.tag || target.username}**.\`,
+    fields: [
+      { name: "Reason", value: reason || "Not given", inline: true },
+      { name: "Notification", value: notified ? "DM delivered" : "DM could not be delivered", inline: true },
+    ],
+    type: "editreply",
+  }, interaction);
 };
