@@ -9,7 +9,7 @@ const schemaFiles = [
     "notes", "privatechannels", "reactionRoles", "reviewChannels", "stats",
     "suggestionChannels", "ticketChannels", "ticketMessage", "tickets",
     "verify", "voice", "voiceChannels", "warnings", "wordsnake",
-    "messageRewards", "dmMessages", "dmContacts",
+    "messageRewards", "dmMessages", "dmContacts", "dmOptIns", "securityConfig",
 ];
 const schemas = schemaFiles.map((file) => require(`../../database/models/${file}`));
 
