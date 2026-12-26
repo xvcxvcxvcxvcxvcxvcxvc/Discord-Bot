@@ -62,45 +62,52 @@ const manager = new Discord.ShardingManager("./src/bot.js", {
     execArgv: ["--trace-warnings"],
 });
 if (process.env.TOPGG_TOKEN) {
-    const client = new Topgg.Api(process.env.TOPGG_TOKEN);
-    setInterval(
-        async () => {
-            await client.postMetrics({
-                serverCount:
-                    (
-                        await manager.broadcastEval(
-                            (client) => client.guilds.cache.size,
-                        )
-                    ).reduce((a, b) => a + b, 0) || 0,
+    const topggClient = new Topgg.Api(process.env.TOPGG_TOKEN);
+
+    const postTopggMetrics = async () => {
+        try {
+            const shardGuildCounts = await manager.broadcastEval(
+                (shardClient) => shardClient.guilds.cache.size,
+            );
+            const serverCount = shardGuildCounts.reduce(
+                (total, count) => total + Number(count || 0),
+                0,
+            );
+
+            await topggClient.postMetrics({
+                serverCount,
                 shardCount: manager.totalShards || 0,
             });
-        },
-        30 * 60 * 1000,
-    );
+        } catch (error) {
+            console.warn("[STRANGLE TOP.GG] Metrics update failed:", error?.message || error);
+        }
+    };
 
-    setTimeout(async () => {
-        // Post commands
-        const commands = await manager.broadcastEval(
-            async (client) => {
-                return (await client.application.commands.fetch()).map(
-                    (command) => command.toJSON(),
+    const metricsTimer = setInterval(() => {
+        void postTopggMetrics();
+    }, 30 * 60 * 1000);
+    metricsTimer.unref?.();
+
+    const commandSyncTimer = setTimeout(() => {
+        void (async () => {
+            try {
+                const commands = await manager.broadcastEval(
+                    async (shardClient) => {
+                        return (await shardClient.application.commands.fetch()).map(
+                            (command) => command.toJSON(),
+                        );
+                    },
+                    { shard: 0 },
                 );
-            },
-            { shard: 0 },
-        );
 
-        await client.postCommands(commands);
-
-        await client.postMetrics({
-            serverCount:
-                (
-                    await manager.broadcastEval(
-                        (client) => client.guilds.cache.size,
-                    )
-                ).reduce((a, b) => a + b, 0) || 0,
-            shardCount: manager.totalShards || 0,
-        });
-    }, 10000);
+                await topggClient.postCommands(commands);
+                await postTopggMetrics();
+            } catch (error) {
+                console.warn("[STRANGLE TOP.GG] Command sync failed:", error?.message || error);
+            }
+        })();
+    }, 10_000);
+    commandSyncTimer.unref?.();
 }
 
 console.clear();
