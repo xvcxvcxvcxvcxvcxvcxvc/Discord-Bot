@@ -1,231 +1,133 @@
 const Discord = require("discord.js");
-const math = require("mathjs");
+const { evaluateCalculatorExpression } = require("../../utils/calculator");
+
+const KEYS = [
+  ["(", ")", "^", "%", "AC"],
+  ["7", "8", "9", "÷", "DC"],
+  ["4", "5", "6", "x", "⌫"],
+  ["1", "2", "3", "-", " "],
+  [".", "0", "=", "+", " "],
+];
+const PREFIX = "strangle-calculator:";
+const MAX_EXPRESSION_LENGTH = 80;
+const COLLECTOR_DURATION = 5 * 60 * 1000;
+
+function makeRows(disabled = false) {
+  return KEYS.map((keys) => {
+    const row = new Discord.ActionRowBuilder();
+    for (const key of keys) {
+      const blank = key === " ";
+      let style = Discord.ButtonStyle.Secondary;
+      if (["AC", "DC", "⌫"].includes(key)) style = Discord.ButtonStyle.Danger;
+      else if (key === "=") style = Discord.ButtonStyle.Success;
+      else if (["(", ")", "^", "%", "÷", "x", "-", "+", "."].includes(key)) {
+        style = Discord.ButtonStyle.Primary;
+      }
+
+      const button = new Discord.ButtonBuilder()
+        .setCustomId(PREFIX + (blank ? "blank" : key))
+        .setLabel(blank ? "\u200b" : key)
+        .setStyle(style)
+        .setDisabled(disabled || blank);
+      row.addComponents(button);
+    }
+    return row;
+  });
+}
+
+function displayEmbed(screen, expired = false) {
+  return new Discord.EmbedBuilder()
+    .setColor(Discord.Colors.Greyple)
+    .setTitle("STRANGLE  /  CALCULATOR")
+    .setDescription(`\\`\\`\\`\n${String(screen || "0").slice(0, 180)}\n\\`\\`\\``)
+    .setFooter({
+      text: expired
+        ? "Session ended · Run /tools calculator to start again"
+        : "Private session · Controls expire after 5 minutes",
+    });
+}
 
 /**
  * @type {import("../../typings.d").Command}
  */
-module.exports = async (client, interaction, args) => {
-  const createButton = (label, disabled, getRandomString) => {
-    let style = Discord.ButtonStyle.Secondary;
-    if (label === "AC" || label === "DC" || label === "⌫") {
-      style = Discord.ButtonStyle.Danger;
-    } else if (label === "=") {
-      style = Discord.ButtonStyle.Success;
-    } else if (
-      label === "(" ||
-      label === ")" ||
-      label === "^" ||
-      label === "%" ||
-      label === "÷" ||
-      label === "x" ||
-      label === "-" ||
-      label === "+" ||
-      label === "."
-    ) {
-      style = Discord.ButtonStyle.Primary;
-    }
-    if (disabled) {
-      const btn = new Discord.ButtonBuilder()
-        .setLabel(label)
-        .setStyle(style)
-        .setDisabled();
-      if (label === "\u200b") {
-        btn.setCustomId(`${getRandomString(10)}`);
-      } else {
-        btn.setCustomId("cal" + label);
-      }
-      return btn;
-    } else {
-      const btn = new Discord.ButtonBuilder().setLabel(label).setStyle(style);
-      if (label === "\u200b") {
-        btn.setDisabled();
-        btn.setCustomId(`${getRandomString(10)}`);
-      } else {
-        btn.setCustomId("cal" + label);
-      }
-      return btn;
-    }
-  };
+module.exports = async (client, interaction) => {
+  let expression = "";
+  let screen = "0";
+  let justEvaluated = false;
 
-  const addRow = (btns) => {
-    const row = new Discord.ActionRowBuilder();
-    for (const btn of btns) {
-      row.addComponents(btn);
-    }
-    return row;
-  };
+  const message = await client.embed({
+    title: "STRANGLE  /  CALCULATOR",
+    desc: "0",
+    components: makeRows(),
+    type: "editreply",
+  }, interaction);
 
-  const getRandomString = (length) => {
-    const randomChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    let result = "";
-    for (let i = 0; i < length; i++) {
-      result += randomChars.charAt(
-        Math.floor(Math.random() * randomChars.length),
-      );
-    }
-    return result;
-  };
-
-  let str = " ";
-  let stringify = "```\n" + str + "\n```";
-
-  const row = [];
-  const rows = [];
-
-  const button = new Array([], [], [], [], []);
-  const buttons = new Array([], [], [], [], []);
-
-  const text = [
-    "(",
-    ")",
-    "^",
-    "%",
-    "AC",
-    "7",
-    "8",
-    "9",
-    "÷",
-    "DC",
-    "4",
-    "5",
-    "6",
-    "x",
-    "⌫",
-    "1",
-    "2",
-    "3",
-    "-",
-    "\u200b",
-    ".",
-    "0",
-    "=",
-    "+",
-    "\u200b",
-  ];
-
-  let cur = 0;
-  let current = 0;
-
-  for (let i = 0; i < text.length; i++) {
-    if (button[current].length === 5) current++;
-    button[current].push(createButton(text[i], false, getRandomString));
-    if (i === text.length - 1) {
-      for (const btn of button) row.push(addRow(btn));
-    }
+  if (!message?.edit || !interaction.channel?.createMessageComponentCollector) {
+    return;
   }
 
-  await client
-    .embed(
-      {
-        title: `🧮 Calculator`,
-        desc: stringify,
-        components: row,
-        type: "editreply",
-      },
-      interaction,
-    )
-    .then((msg) => {
-      function edit() {
-        client.embed(
-          {
-            title: `🧮 Calculator`,
-            desc: stringify,
-            components: row,
-            type: "editreply",
-          },
-          interaction,
-        );
+  const render = async (expired = false) => {
+    await message.edit({
+      embeds: [displayEmbed(screen, expired)],
+      components: expired ? makeRows(true) : makeRows(),
+    }).catch(() => null);
+  };
+
+  const collector = interaction.channel.createMessageComponentCollector({
+    componentType: Discord.ComponentType.Button,
+    time: COLLECTOR_DURATION,
+    filter: (component) => component.message.id === message.id
+      && component.customId.startsWith(PREFIX),
+  });
+
+  collector.on("collect", async (component) => {
+    if (component.user.id !== interaction.user.id) {
+      return component.reply({
+        content: "This calculator belongs to the person who opened it.",
+        flags: Discord.MessageFlags.Ephemeral,
+      }).catch(() => null);
+    }
+
+    await component.deferUpdate().catch(() => null);
+    const key = component.customId.slice(PREFIX.length);
+
+    if (key === "AC") {
+      expression = "";
+      screen = "0";
+      justEvaluated = false;
+    } else if (key === "DC") {
+      collector.stop("disabled");
+      return;
+    } else if (key === "⌫") {
+      expression = expression.slice(0, -1);
+      screen = expression || "0";
+      justEvaluated = false;
+    } else if (key === "=") {
+      const result = evaluateCalculatorExpression(expression);
+      if (!result.ok) {
+        screen = result.error;
+      } else {
+        expression = result.value;
+        screen = result.value;
+        justEvaluated = true;
       }
+    } else {
+      const value = key === "x" ? "*" : key === "÷" ? "/" : key;
+      if (justEvaluated && /^[0-9.]$/.test(value)) expression = "";
+      justEvaluated = false;
 
-      function lock() {
-        for (let i = 0; i < text.length; i++) {
-          if (buttons[cur].length === 5) cur++;
-          buttons[cur].push(createButton(text[i], true, getRandomString));
-          if (i === text.length - 1) {
-            for (const btn of buttons) rows.push(addRow(btn));
-          }
-        }
-
-        client.embed(
-          {
-            title: `🧮 Calculator`,
-            desc: stringify,
-            components: [rows],
-            type: "editreply",
-          },
-          interaction,
-        );
+      if (expression.length >= MAX_EXPRESSION_LENGTH) {
+        screen = "Expression limit reached. Press AC to clear.";
+      } else {
+        expression += value;
+        screen = expression;
       }
+    }
 
-      const calc = interaction.channel.createMessageComponentCollector({
-        componentType: Discord.ComponentType.Button,
-      });
+    await render();
+  });
 
-      calc.on("collect", async (btn) => {
-        if (btn.user.id !== interaction.user.id) return;
-
-        btn.deferUpdate();
-        if (btn.customId === "calAC") {
-          str += " ";
-          stringify = "```\n" + str + "\n```";
-          edit();
-        } else if (btn.customId === "calx") {
-          str += "*";
-          stringify = "```\n" + str + "\n```";
-          edit();
-        } else if (btn.customId === "cal÷") {
-          str += "/";
-          stringify = "```\n" + str + "\n```";
-          edit();
-        } else if (btn.customId === "cal⌫") {
-          if (str === " " || str === "" || str === null || str === undefined) {
-            return;
-          } else {
-            str = str.split("");
-            str.pop();
-            str = str.join("");
-            stringify = "```\n" + str + "\n```";
-            edit();
-          }
-        } else if (btn.customId === "cal=") {
-          if (str === " " || str === "" || str === null || str === undefined) {
-            return;
-          } else {
-            try {
-              str += " = " + math.evaluate(str);
-              stringify = "```\n" + str + "\n```";
-              edit();
-              str = " ";
-              stringify = "```\n" + str + "\n```";
-            } catch (e) {
-              str = "The provided equation is invalid!";
-              stringify = "```\n" + str + "\n```";
-              edit();
-              str = " ";
-              stringify = "```\n" + str + "\n```";
-            }
-          }
-        } else if (btn.customId === "calDC") {
-          str = "Calculator is disabled!";
-          stringify = "```\n" + str + "\n```";
-          edit();
-          calc.stop();
-          lock();
-        } else {
-          str += btn.customId.replace("cal", "");
-          stringify = "```\n" + str + "\n```";
-          edit();
-        }
-      });
-
-      client.embed(
-        {
-          title: `🧮 Calculator`,
-          desc: stringify,
-          components: row,
-          type: "editreply",
-        },
-        interaction,
-      );
-    });
+  collector.on("end", () => {
+    void render(true);
+  });
 };
