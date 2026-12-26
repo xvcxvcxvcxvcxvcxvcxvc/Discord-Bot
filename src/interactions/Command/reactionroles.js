@@ -6,12 +6,12 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("reactionroles")
-    .setDescription("Create interactive reaction and select-menu roles.")
+    .setDescription("Build interactive role menus for your community.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
         .setDescription(
-          "Get information about the reaction roles category commands",
+          "Open the Strangle guide for this category",
         ),
     )
     .addSubcommand((subcommand) =>
