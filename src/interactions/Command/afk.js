@@ -7,7 +7,7 @@ const Schema = require("../../database/models/music");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("afk")
-    .setDescription("Set your AFK")
+    .setDescription("Manage your away status and automatic replies.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
