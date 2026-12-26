@@ -27,7 +27,7 @@ async function handleDestructiveEvent(client, guild, target, auditType, actionLa
       Date.now() - item.createdTimestamp <= AUDIT_LOG_MAX_AGE
     );
     const executor = entry?.executor;
-    if (!executor || executor.bot || executor.id === guild.ownerId || executor.id === client.user.id) return;
+    if (!executor || executor.id === guild.ownerId || executor.id === client.user.id) return;
 
     const now = Date.now();
     const windowMs = Math.max(5, Math.min(60, Number(config.AntiNukeWindow) || 10)) * 1000;
