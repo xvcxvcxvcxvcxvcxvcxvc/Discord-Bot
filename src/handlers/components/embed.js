@@ -7,7 +7,7 @@ module.exports = (client) => {
         return new Discord.EmbedBuilder()
             .setColor(client.config.colors.normal)
             .setAuthor({
-                name: "STRANGLE  /  SERVER CONTROL",
+                name: client.user?.username || "STRANGLE",
                 iconURL: client.user?.displayAvatarURL({ size: 128 })
             })
             .setFooter({
