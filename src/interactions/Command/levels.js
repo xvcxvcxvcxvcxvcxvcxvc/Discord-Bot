@@ -6,7 +6,7 @@ const Schema = require("../../database/models/functions");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("levels")
-    .setDescription("View the level system")
+    .setDescription("Configure member activity, XP and leveling rewards.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
