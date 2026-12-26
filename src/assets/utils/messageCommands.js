@@ -97,7 +97,7 @@ function resolve(client, tokens) {
 }
 
 // Turns one word into the value of an option, or undefined if it doesn't fit.
-async function convert(option, token, guild, client) {
+async function convert(option, token, guild, client, message) {
   if (option.choices?.length) {
     const lower = token.toLowerCase();
     const choice = option.choices.find(
@@ -149,6 +149,19 @@ async function convert(option, token, guild, client) {
           );
       return role && { value: role.id, role };
     }
+    case 9: {
+      const role = id ? guild.roles.cache.get(id) : null;
+      if (role) return { value: role.id, role };
+      if (!id) return;
+      const user = await client.users.fetch(id).catch(() => null);
+      if (!user) return;
+      const member = await guild.members.fetch(id).catch(() => null);
+      return { value: id, user, member };
+    }
+    case 11: {
+      const attachment = message.attachments.first();
+      return attachment ? { value: attachment.id, attachment } : undefined;
+    }
   }
 }
 
@@ -171,7 +184,7 @@ async function parseOptions(definitions, tokens, input, message, client) {
       result = { value: rest.trim() };
       next = tokens.length;
     } else {
-      result = await convert(option, token.value, message.guild, client);
+      result = await convert(option, token.value, message.guild, client, message);
       if (result) next++;
     }
     if (!result) {
@@ -245,7 +258,7 @@ function createInteraction(client, message, target, parsed) {
       getBoolean: (name) => get(name),
       getUser: (name) => get(name, "user"),
       getChannel: (name) => get(name, "channel"),
-      getRole: (name) => get(name, "role"),
+      getRole: (name) => get(name, "role"),\n      getMentionable: (name) => get(name, "user") || get(name, "role"),\n      getAttachment: (name) => get(name, "attachment"),
     },
     deferReply: async () => {
       await message.channel.sendTyping().catch(() => {});
