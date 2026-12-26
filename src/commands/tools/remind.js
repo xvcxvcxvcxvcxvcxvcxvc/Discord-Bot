@@ -1,5 +1,5 @@
 const Schema = require("../../database/models/reminder");
-const { parseReminderDuration, MAX_REMINDER_DURATION } = require("../../utils/reminderUtils");
+const { parseReminderDuration } = require("../../utils/reminderUtils");
 
 /**
  * @type {import("../../typings.d").Command}
