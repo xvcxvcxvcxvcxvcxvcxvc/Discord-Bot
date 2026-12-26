@@ -32,7 +32,7 @@ module.exports = async (client, interaction) => {
         const subcommand = interaction.isChatInputCommand()
           ? interaction.options.getSubcommand(false)
           : null;
-        await client.logCommand({
+        void client.logCommand({
           command: `/${interaction.commandName}${subcommand ? ` ${subcommand}` : ""}`,
           user: interaction.user,
           guild: interaction.guild,
@@ -52,7 +52,7 @@ module.exports = async (client, interaction) => {
           .exec();
 
         if (custom) {
-          await client.logCommand?.({
+          void client.logCommand?.({
             command: `/${interaction.commandName}`,
             user: interaction.user,
             guild: interaction.guild,
