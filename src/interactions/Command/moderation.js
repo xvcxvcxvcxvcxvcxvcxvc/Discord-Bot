@@ -156,6 +156,8 @@ module.exports = {
           option
             .setName("time")
             .setDescription("Number of minutes")
+            .setMinValue(1)
+            .setMaxValue(525600)
             .setRequired(true),
         )
         .addStringOption((option) =>
