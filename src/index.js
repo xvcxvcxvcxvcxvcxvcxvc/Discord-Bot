@@ -12,7 +12,7 @@ if (process.env.STRANGLE_RELEASES_URL) {
         .get(process.env.STRANGLE_RELEASES_URL, { timeout: 5000 })
         .then((res) => {
             const latestTag = String(res.data?.tag_name || "").replace(/^v/, "");
-            const currentTag = String(version || "").replace(/^v/, "");
+            const currentTag = String(require(`${process.cwd()}/package.json`).version || "").replace(/^v/, "");
             if (latestTag && latestTag !== currentTag) {
                 console.log(
                     chalk.white("[STRANGLE UPDATE]"),
