@@ -28,7 +28,7 @@ function recordSpamMessage(map, key, now) {
 
 async function sendWarning(message, client) {
   const warning = await message.channel.send({
-    content: \x24{message.author},
+    content: message.author.toString(),
     embeds: [
       new Discord.EmbedBuilder()
         .setColor(client.config.colors.normal)
@@ -58,7 +58,7 @@ module.exports = (client) => {
 
       // A user's burst in one server must not count toward their activity in
       // another server. Include both IDs in the in-memory key.
-      const key = \x24{message.guild.id}:\x24{message.author.id};
+      const key = message.guild.id + ":" + message.author.id;
       const record = recordSpamMessage(usersMap, key, message.createdTimestamp || Date.now());
       if (record.count < LIMIT) return;
 
