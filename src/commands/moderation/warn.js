@@ -1,119 +1,92 @@
 const Discord = require("discord.js");
+const Warnings = require("../../database/models/warnings");
+const WarnCase = require("../../database/models/warnCase");
 
-const Schema = require("../../database/models/warnings");
-const Case = require("../../database/models/warnCase");
 /**
  * @type {import("../../typings.d").Command}
  */
-module.exports = async (client, interaction, args) => {
-  const perms = await client.checkUserPerms(
-    {
-      flags: [Discord.PermissionsBitField.Flags.ManageMessages],
-      perms: [Discord.PermissionsBitField.Flags.ManageMessages],
-    },
-    interaction,
-  );
+module.exports = async (client, interaction) => {
+  const allowed = await client.checkUserPerms({
+    flags: [Discord.PermissionFlagsBits.ManageMessages],
+  }, interaction);
+  if (allowed === false) return;
 
-  if (perms == false) {
-    client.errNormal(
-      {
-        error: "You don't have the required permissions to use this command!",
-        type: "editreply",
-      },
-      interaction,
-    );
-    return;
+  const user = interaction.options.getUser("user", true);
+  const reason = (interaction.options.getString("reason", true) || "No reason provided").trim().slice(0, 500);
+
+  if (user.bot) {
+    return client.errNormal({
+      error: "Warnings cannot be issued to bot accounts.",
+      type: "editreply",
+    }, interaction);
   }
 
-  var member = interaction.options.getUser("user");
-  var reason = interaction.options.getString("reason");
-  var caseNumber;
-  await Case.findOne({ Guild: interaction.guild.id }).then(async (data) => {
-    if (!data) {
-      new Case({
-        Guild: interaction.guild.id,
-        Case: 1,
-      }).save();
-      caseNumber = 1;
-    } else {
-      data.Case += 1;
-      data.save();
-      caseNumber = data.Case;
-    }
-  });
+  const member = await interaction.guild.members.fetch(user.id).catch(() => null);
+  if (!member) {
+    return client.errNormal({
+      error: "That user is not a member of this server.",
+      type: "editreply",
+    }, interaction);
+  }
 
-  Schema.findOne({ Guild: interaction.guild.id, User: member.id }).then(
-    async (data) => {
-      if (data) {
-        data.Warnings.push({
-          Moderator: interaction.user.id,
-          Reason: reason,
-          Date: Date.now(),
-          Case: caseNumber,
-        });
-        data.save();
-      } else {
-        new Schema({
-          Guild: interaction.guild.id,
-          User: member.id,
-          Warnings: [
-            {
-              Moderator: interaction.user.id,
-              Reason: reason,
-              Date: Date.now(),
-              Case: caseNumber,
-            },
-          ],
-        }).save();
-      }
-    },
-  );
+  try {
+    // Atomically increment the per-guild case counter so concurrent warnings
+    // don't receive the same case number once the counter exists.
+    const counter = await WarnCase.findOneAndUpdate(
+      { Guild: interaction.guildId },
+      { $inc: { Case: 1 }, $setOnInsert: { Guild: interaction.guildId } },
+      { new: true, upsert: true, setDefaultsOnInsert: true },
+    );
 
-  client
-    .embed(
+    const caseNumber = counter.Case;
+    await Warnings.findOneAndUpdate(
+      { Guild: interaction.guildId, User: user.id },
       {
-        title: `🔨 Warn`,
-        desc: `You've been warned in **${interaction.guild.name}**`,
-        fields: [
-          {
-            name: "👤 Moderator",
-            value: interaction.user.tag,
-            inline: true,
+        $setOnInsert: { Guild: interaction.guildId, User: user.id },
+        $push: {
+          Warnings: {
+            Moderator: interaction.user.id,
+            Reason: reason,
+            Date: Date.now(),
+            Case: caseNumber,
           },
-          {
-            name: "📄 Reason",
-            value: reason,
-            inline: true,
-          },
-        ],
+        },
       },
-      member,
-    )
-    .catch(() => {});
+      { new: true, upsert: true, setDefaultsOnInsert: true },
+    );
 
-  client.emit("warnAdd", member, interaction.user, reason);
-  client.succNormal(
-    {
-      text: `User has received a warning!`,
+    let notified = false;
+    try {
+      await user.send({
+        embeds: [
+          client.templateEmbed()
+            .setTitle("Server warning")
+            .setDescription("You received a warning in **" + interaction.guild.name + "**.")
+            .addFields(
+              { name: "Case", value: String(caseNumber), inline: true },
+              { name: "Moderator", value: interaction.user.tag, inline: true },
+              { name: "Reason", value: reason, inline: false },
+            ),
+        ],
+        allowedMentions: { parse: [] },
+      });
+      notified = true;
+    } catch {
+      // A closed DM doesn't invalidate a warning stored successfully.
+    }
+
+    client.emit("warnAdd", user, interaction.user, reason);
+    return client.succNormal({
+      text: "Warning recorded successfully.",
       fields: [
-        {
-          name: "👤 User",
-          value: `${member}`,
-          inline: true,
-        },
-        {
-          name: "👤 Moderator",
-          value: `${interaction.user}`,
-          inline: true,
-        },
-        {
-          name: "📄 Reason",
-          value: reason,
-          inline: false,
-        },
+        { name: "User", value: user.tag || user.username, inline: true },
+        { name: "Case", value: String(caseNumber), inline: true },
+        { name: "Notification", value: notified ? "DM delivered" : "DM could not be delivered", inline: true },
+        { name: "Reason", value: reason, inline: false },
       ],
       type: "editreply",
-    },
-    interaction,
-  );
+    }, interaction);
+  } catch (error) {
+    client.emit("errorCreate", error, "moderation warn", interaction);
+  }
 };
