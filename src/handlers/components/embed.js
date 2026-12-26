@@ -1,11 +1,5 @@
 const Discord = require('discord.js');
 
-/** 
- * Easy to send errors because im lazy to do the same things :p
- * @param {String} text - Message which is need to send
- * @param {TextChannel} channel - A Channel to send error
- */
-
 const Schema = require("../../database/models/functions");
 
 module.exports = (client) => {
@@ -13,289 +7,104 @@ module.exports = (client) => {
         return new Discord.EmbedBuilder()
             .setColor(client.config.colors.normal)
             .setFooter({
-                text: `${client.config.discord.footer} • COMMUNITY MANAGEMENT`,
-                iconURL: client.user.avatarURL({ size: 1024 })
+                text: "STRANGLE  /  SERVER MANAGEMENT",
+                iconURL: client.user.displayAvatarURL({ size: 128 })
             })
             .setTimestamp();
-    }
+    };
 
-    //----------------------------------------------------------------//
-    //                        ERROR MESSAGES                          //
-    //----------------------------------------------------------------//
+    client.errNormal = async function ({ embed = client.templateEmbed(), error, type, content, components }, interaction) {
+        embed
+            .setAuthor({ name: "STRANGLE  /  SOMETHING WENT WRONG", iconURL: client.user.displayAvatarURL({ size: 128 }) })
+            .setDescription(`**Unable to complete that.**\n\n${error}`)
+            .setColor(client.config.colors.error);
+        return client.sendEmbed({ embeds: [embed], content, components, type }, interaction);
+    };
 
-    // Normal error 
-    client.errNormal = async function ({
-        embed: embed = client.templateEmbed(),
-        error: error,
-        type: type,
-        content: content,
-        components: components
-    }, interaction) {
-        embed.setTitle(`${client.emotes.normal.error} STRANGLE  •  ERROR`)
-        embed.setDescription(`${error}`)
-        embed.setColor(client.config.colors.error)
+    client.errUsage = async function ({ embed = client.templateEmbed(), usage, type, content, components }, interaction) {
+        embed
+            .setAuthor({ name: "STRANGLE  /  COMMAND GUIDE", iconURL: client.user.displayAvatarURL({ size: 128 }) })
+            .setDescription(`Use the command with the correct format:\n\n\\`\\`\\`\n${usage}\n\\`\\`\\``)
+            .setColor(client.config.colors.error);
+        return client.sendEmbed({ embeds: [embed], content, components, type }, interaction);
+    };
 
-        return client.sendEmbed({
-            embeds: [embed],
-            content: content,
-            components: components,
-            type: type
-        }, interaction)
-    }
+    client.errMissingPerms = async function ({ embed = client.templateEmbed(), perms, type, content, components }, interaction) {
+        embed
+            .setAuthor({ name: "STRANGLE  /  ACCESS REQUIRED", iconURL: client.user.displayAvatarURL({ size: 128 }) })
+            .setDescription(`You need the **${perms}** permission to use this command.`)
+            .setColor(client.config.colors.error);
+        return client.sendEmbed({ embeds: [embed], content, components, type }, interaction);
+    };
 
-    // Missing args
-    client.errUsage = async function ({
-        embed: embed = client.templateEmbed(),
-        usage: usage,
-        type: type,
-        content: content,
-        components: components
-    }, interaction) {
-        embed.setTitle(`${client.emotes.normal.error} STRANGLE  •  COMMAND USAGE`)
-        embed.setDescription(`\`\`\`${usage}\`\`\``)
-        embed.setColor(client.config.colors.error)
+    client.errNoPerms = async function ({ embed = client.templateEmbed(), perms, type, content, components }, interaction) {
+        embed
+            .setAuthor({ name: "STRANGLE  /  BOT PERMISSIONS", iconURL: client.user.displayAvatarURL({ size: 128 }) })
+            .setDescription(`Strangle needs the **${perms}** permission to do that. Update my role permissions and try again.`)
+            .setColor(client.config.colors.error);
+        return client.sendEmbed({ embeds: [embed], content, components, type }, interaction);
+    };
 
-        return client.sendEmbed({
-            embeds: [embed],
-            content: content,
-            components: components,
-            type: type
-        }, interaction)
-    }
+    client.errWait = async function ({ embed = client.templateEmbed(), time, type, content, components }, interaction) {
+        embed
+            .setAuthor({ name: "STRANGLE  /  COOLDOWN", iconURL: client.user.displayAvatarURL({ size: 128 }) })
+            .setDescription(`This command is on cooldown. Try again <t:${time}:R>.`)
+            .setColor(client.config.colors.error);
+        return client.sendEmbed({ embeds: [embed], content, components, type }, interaction);
+    };
 
-    // Missing perms
-
-    client.errMissingPerms = async function ({
-        embed: embed = client.templateEmbed(),
-        perms: perms,
-        type: type,
-        content: content,
-        components: components
-    }, interaction) {
-        embed.setTitle(`🔒 STRANGLE  •  PERMISSION REQUIRED`)
-        embed.setDescription(`You need the **${perms}** permission for this.`)
-        embed.setColor(client.config.colors.error)
-
-        return client.sendEmbed({
-            embeds: [embed],
-            content: content,
-            components: components,
-            type: type
-        }, interaction)
-    }
-
-    // No bot perms
-
-    client.errNoPerms = async function ({
-        embed: embed = client.templateEmbed(),
-        perms: perms,
-        type: type,
-        content: content,
-        components: components
-    }, interaction) {
-        embed.setTitle(`🔒 STRANGLE  •  BOT PERMISSION REQUIRED`)
-        embed.setDescription(`Give me the **${perms}** permission and try again.`)
-        embed.setColor(client.config.colors.error)
-
-        return client.sendEmbed({
-            embeds: [embed],
-            content: content,
-            components: components,
-            type: type
-        }, interaction)
-    }
-
-    // Wait error
-
-    client.errWait = async function ({
-        embed: embed = client.templateEmbed(),
-        time: time,
-        type: type,
-        content: content,
-        components: components
-    }, interaction) {
-        embed.setTitle(`⏰ STRANGLE  •  SLOW DOWN`)
-        embed.setDescription(`You can try again <t:${time}:R>.`)
-        embed.setColor(client.config.colors.error)
-
-        return client.sendEmbed({
-            embeds: [embed],
-            content: content,
-            components: components,
-            type: type
-        }, interaction)
-    }
-
-    //----------------------------------------------------------------//
-    //                        SUCCES MESSAGES                         //
-    //----------------------------------------------------------------//
-
-    // Normal succes
-    client.succNormal = async function ({
-        embed: embed = client.templateEmbed(),
-        text: text,
-        fields: fields,
-        type: type,
-        content: content,
-        components: components
-    }, interaction) {
-        embed.setTitle(`${client.emotes.normal.check} STRANGLE  •  COMPLETE`)
-        embed.setDescription(`${text}`)
-        embed.setColor(client.config.colors.succes)
-
+    client.succNormal = async function ({ embed = client.templateEmbed(), text, fields, type, content, components }, interaction) {
+        embed
+            .setAuthor({ name: "STRANGLE  /  COMPLETED", iconURL: client.user.displayAvatarURL({ size: 128 }) })
+            .setDescription(text)
+            .setColor(client.config.colors.succes);
         if (fields) embed.addFields(fields);
+        return client.sendEmbed({ embeds: [embed], content, components, type }, interaction);
+    };
 
-        return client.sendEmbed({
-            embeds: [embed],
-            content: content,
-            components: components,
-            type: type
-        }, interaction)
-    }
-
-    //----------------------------------------------------------------//
-    //                        BASIC MESSAGES                          //
-    //----------------------------------------------------------------//
-
-    // Default
-    client.embed = async function ({
-        embed: embed = client.templateEmbed(),
-        title: title,
-        desc: desc,
-        color: color,
-        image: image,
-        author: author,
-        url: url,
-        footer: footer,
-        thumbnail: thumbnail,
-        fields: fields,
-        content: content,
-        components: components,
-        type: type
-    }, interaction) {
-        if (interaction.guild == undefined) interaction.guild = { id: "0" };
-        const functiondata = await Schema.findOne({ Guild: interaction.guild.id })
+    client.embed = async function ({ embed = client.templateEmbed(), title, desc, color, image, author, url, footer, thumbnail, fields, content, components, type }, interaction) {
+        if (!interaction.guild) interaction.guild = { id: "0" };
+        const functiondata = await Schema.findOne({ Guild: interaction.guild.id });
 
         if (title) embed.setTitle(title);
-        if (desc && desc.length >= 2048) embed.setDescription(desc.substr(0, 2044) + "...");
+        if (desc && desc.length >= 2048) embed.setDescription(desc.slice(0, 2044) + "...");
         else if (desc) embed.setDescription(desc);
         if (image) embed.setImage(image);
         if (thumbnail) embed.setThumbnail(thumbnail);
         if (fields) embed.addFields(fields);
         if (author) embed.setAuthor(author);
         if (url) embed.setURL(url);
-        if (footer) embed.setFooter({ text: footer });
+        if (footer) embed.setFooter({ text: footer, iconURL: client.user.displayAvatarURL({ size: 128 }) });
         if (color) embed.setColor(color);
-        if (functiondata && functiondata.Color && !color) embed.setColor(functiondata.Color)
-        return client.sendEmbed({
-            embeds: [embed],
-            content: content,
-            components: components,
-            type: type
-        }, interaction)
-    }
+        else if (functiondata?.Color) embed.setColor(functiondata.Color);
+        return client.sendEmbed({ embeds: [embed], content, components, type }, interaction);
+    };
 
-    client.simpleEmbed = async function ({
-        title: title,
-        desc: desc,
-        color: color,
-        image: image,
-        author: author,
-        thumbnail: thumbnail,
-        fields: fields,
-        url: url,
-        content: content,
-        components: components,
-        type: type
-    }, interaction) {
-        const functiondata = await Schema.findOne({ Guild: interaction.guild.id })
-
-        let embed = client.templateEmbed()
+    client.simpleEmbed = async function ({ title, desc, color, image, author, thumbnail, fields, url, content, components, type }, interaction) {
+        const functiondata = await Schema.findOne({ Guild: interaction.guild.id });
+        const embed = client.templateEmbed();
 
         if (title) embed.setTitle(title);
-        if (desc && desc.length >= 2048) embed.setDescription(desc.substr(0, 2044) + "...");
+        if (desc && desc.length >= 2048) embed.setDescription(desc.slice(0, 2044) + "...");
         else if (desc) embed.setDescription(desc);
         if (image) embed.setImage(image);
         if (thumbnail) embed.setThumbnail(thumbnail);
         if (fields) embed.addFields(fields);
-        if (author) embed.setAuthor(author[0], author[1]);
+        if (author) embed.setAuthor(Array.isArray(author) ? { name: author[0], iconURL: author[1] } : author);
         if (url) embed.setURL(url);
         if (color) embed.setColor(color);
-        if (functiondata && functiondata.Color && !color) embed.setColor(functiondata.Color)
+        else if (functiondata?.Color) embed.setColor(functiondata.Color);
+        return client.sendEmbed({ embeds: [embed], content, components, type }, interaction);
+    };
 
-        return client.sendEmbed({
-            embeds: [embed],
-            content: content,
-            components: components,
-            type: type
-        }, interaction)
-    }
-
-    client.sendEmbed = async function ({
-        embeds: embeds,
-        content: content,
-        components: components,
-        type: type
-    }, interaction) {
-        if (type && type.toLowerCase() == "edit") {
-            return await interaction.edit({
-                embeds: embeds,
-                content: content,
-                components: components,
-                withResponse: true
-            }).catch(e => { });
-        }
-        else if (type && type.toLowerCase() == "editreply") {
-            return await interaction.editReply({
-                embeds: embeds,
-                content: content,
-                components: components,
-                withResponse: true
-            }).catch(e => { });
-        }
-        else if (type && type.toLowerCase() == "reply") {
-            return await interaction.reply({
-                embeds: embeds,
-                content: content,
-                components: components,
-                withResponse: true
-            }).catch(e => { });
-        }
-        else if (type && type.toLowerCase() == "update") {
-            return await interaction.update({
-                embeds: embeds,
-                content: content,
-                components: components,
-                withResponse: true
-            }).catch(e => { });
-        }
-        else if (type && type.toLowerCase() == "ephemeraledit") {
-            return await interaction.editReply({
-                embeds: embeds,
-                content: content,
-                components: components,
-                withResponse: true,
-                flags: Discord.MessageFlags.Ephemeral
-            }).catch(e => { });
-        }
-        else if (type && type.toLowerCase() == "ephemeral") {
-            return await interaction.reply({
-                embeds: embeds,
-                content: content,
-                components: components,
-                withResponse: true,
-                flags: Discord.MessageFlags.Ephemeral
-            }).catch(e => { });
-        }
-        else {
-            return await interaction.send({
-                embeds: embeds,
-                content: content,
-                components: components,
-                withResponse: true
-            }).catch(e => { });
-        }
-    }
-}
-
- 
+    client.sendEmbed = async function ({ embeds, content, components, type }, interaction) {
+        const payload = { embeds, content, components, withResponse: true };
+        if (type && type.toLowerCase() === "edit") return interaction.edit(payload).catch(() => {});
+        if (type && type.toLowerCase() === "editreply") return interaction.editReply(payload).catch(() => {});
+        if (type && type.toLowerCase() === "reply") return interaction.reply(payload).catch(() => {});
+        if (type && type.toLowerCase() === "update") return interaction.update(payload).catch(() => {});
+        if (type && type.toLowerCase() === "ephemeraledit") return interaction.editReply({ ...payload, flags: Discord.MessageFlags.Ephemeral }).catch(() => {});
+        if (type && type.toLowerCase() === "ephemeral") return interaction.reply({ ...payload, flags: Discord.MessageFlags.Ephemeral }).catch(() => {});
+        return interaction.send(payload).catch(() => {});
+    };
+};
