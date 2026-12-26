@@ -9,7 +9,9 @@ module.exports = async (client, interaction) => {
 
   if (record.Owner) {
     const owner = await interaction.guild.members.fetch(record.Owner).catch(() => null);
-    if (owner) return client.errNormal({ error: "This room already has an active owner.", type: "editreply" }, interaction);
+    if (owner?.voice.channelId === channel.id) {
+      return client.errNormal({ error: "This room already has an active owner.", type: "editreply" }, interaction);
+    }
   }
 
   try {
