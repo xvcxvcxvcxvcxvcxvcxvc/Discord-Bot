@@ -7,7 +7,7 @@ const Schema = require("../../database/models/music");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("family")
-    .setDescription("Create a family in Strangle")
+    .setDescription("Build and manage your community family profiles.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
