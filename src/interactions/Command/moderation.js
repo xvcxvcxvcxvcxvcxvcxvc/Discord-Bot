@@ -152,7 +152,7 @@ module.exports = {
             .setDescription("Select a user")
             .setRequired(true),
         )
-        .addNumberOption((option) =>
+        .addIntegerOption((option) =>
           option
             .setName("time")
             .setDescription("Number of minutes")
