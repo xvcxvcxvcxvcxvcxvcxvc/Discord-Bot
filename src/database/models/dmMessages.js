@@ -9,5 +9,7 @@ const Schema = new mongoose.Schema({
 });
 
 Schema.index({ User: 1, CreatedAt: -1 });
+// Keep the support inbox useful without retaining private user-to-bot messages forever.
+Schema.index({ CreatedAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 30 });
 
 module.exports = mongoose.model("dmMessages", Schema);
