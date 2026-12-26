@@ -7,6 +7,26 @@ module.exports = async (client, oldState, newState) => {
   if (!guild || oldState.channelId === newState.channelId) return;
 
   try {
+    try {
+      const member = newState.member || oldState.member;
+      const logsChannel = await client.getLogs(guild.id);
+      if (logsChannel) {
+        const from = oldState.channelId ? `<#${oldState.channelId}>` : "No voice channel";
+        const to = newState.channelId ? `<#${newState.channelId}>` : "Disconnected";
+        await client.embed({
+          title: "Voice activity",
+          desc: `<@${newState.id}> ${oldState.channelId ? "moved from" : "joined"} ${from} ${newState.channelId ? "to" : "and left"} ${to}.`,
+          fields: [
+            { name: "Member", value: `${member?.user?.tag || newState.id} (${newState.id})`, inline: true },
+            { name: "From", value: from, inline: true },
+            { name: "To", value: to, inline: true },
+          ],
+        }, logsChannel);
+      }
+    } catch (logError) {
+      console.error("[STRANGLE LOGGING] Voice activity log failed:", logError);
+    }
+
     const settings = await voiceSchema.findOne({ Guild: guild.id });
     if (!settings) return;
 
