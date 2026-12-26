@@ -5,11 +5,11 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("tools")
-    .setDescription("Use some cool tools")
+    .setDescription("Access practical utilities and productivity tools.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
-        .setDescription("Get information about the tools category commands"),
+        .setDescription("Open the Strangle guide for this category"),
     )
     .addSubcommand((subcommand) =>
       subcommand
