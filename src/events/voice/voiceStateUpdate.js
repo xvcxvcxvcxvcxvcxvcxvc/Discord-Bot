@@ -4,28 +4,55 @@ const channelSchema = require("../../database/models/voiceChannels");
 
 module.exports = async (client, oldState, newState) => {
   const guild = newState.guild || oldState.guild;
-  if (!guild || oldState.channelId === newState.channelId) return;
+  if (!guild) return;
+  const channelChanged = oldState.channelId !== newState.channelId;
+  const voiceChanges = [
+    ["Server mute", oldState.serverMute, newState.serverMute],
+    ["Server deaf", oldState.serverDeaf, newState.serverDeaf],
+    ["Self mute", oldState.selfMute, newState.selfMute],
+    ["Self deaf", oldState.selfDeaf, newState.selfDeaf],
+    ["Video", oldState.selfVideo, newState.selfVideo],
+    ["Streaming", oldState.streaming, newState.streaming],
+  ].filter(([, before, after]) => before !== after);
+
+  if (!channelChanged && !voiceChanges.length) return;
 
   try {
     try {
       const member = newState.member || oldState.member;
       const logsChannel = await client.getLogs(guild.id);
       if (logsChannel) {
-        const from = oldState.channelId ? `<#${oldState.channelId}>` : "No voice channel";
+        const from = oldState.channelId ? `<#${oldState.channelId}>` : "Not connected";
         const to = newState.channelId ? `<#${newState.channelId}>` : "Disconnected";
-        await client.embed({
-          title: "Voice activity",
-          desc: `<@${newState.id}> ${oldState.channelId ? "moved from" : "joined"} ${from} ${newState.channelId ? "to" : "and left"} ${to}.`,
-          fields: [
-            { name: "Member", value: `${member?.user?.tag || newState.id} (${newState.id})`, inline: true },
+        const fields = [
+          { name: "Member", value: `${member?.user?.tag || newState.id} (${newState.id})`, inline: true },
+        ];
+        if (channelChanged) {
+          fields.push(
             { name: "From", value: from, inline: true },
             { name: "To", value: to, inline: true },
-          ],
+          );
+        }
+        if (voiceChanges.length) {
+          fields.push({
+            name: "Voice settings",
+            value: voiceChanges.map(([label, before, after]) => `${label}: ${before ? "On" : "Off"} → ${after ? "On" : "Off"}`).join("\\n").slice(0, 1000),
+          });
+        }
+        const description = channelChanged
+          ? `<@${newState.id}> ${oldState.channelId ? "moved from" : "joined"} ${from} ${newState.channelId ? "to" : "and left"} ${to}.`
+          : `Voice settings changed for <@${newState.id}>.`;
+        await client.embed({
+          title: "Voice activity",
+          desc: description,
+          fields,
         }, logsChannel);
       }
     } catch (logError) {
       console.error("[STRANGLE LOGGING] Voice activity log failed:", logError);
     }
+
+    if (!channelChanged) return;
 
     const settings = await voiceSchema.findOne({ Guild: guild.id });
     if (!settings) return;
