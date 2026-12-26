@@ -15,6 +15,7 @@ const CommandsSchema = require("../../database/models/customCommandAdvanced");
 const fetch = require("node-fetch");
 const {
   DEFAULT_PREFIX,
+  resolveMessagePrefix,
   runMessageCommand,
 } = require("../../assets/utils/messageCommands");
 
@@ -302,7 +303,7 @@ module.exports = async (client, message) => {
   } catch {}
 
   // Prefix
-  const commandPrefix = guildSettings?.CommandPrefix || DEFAULT_PREFIX;
+  const commandPrefix = resolveMessagePrefix(guildSettings, client.config.discord.prefix);
   const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const prefixRegex = new RegExp(
     `^(<@!?${client.user.id}>|${escapeRegex(commandPrefix)})\\s*`,
