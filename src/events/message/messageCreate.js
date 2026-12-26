@@ -1,4 +1,5 @@
 const Discord = require("discord.js");
+const createWebhook = require("../../utils/webhook");
 
 const Functions = require("../../database/models/functions");
 const afk = require("../../database/models/afk");
@@ -24,10 +25,7 @@ const {
  * @returns
  */
 module.exports = async (client, message) => {
-  const dmlog = new Discord.WebhookClient({
-    id: client.webhooks.dmLogs.id,
-    token: client.webhooks.dmLogs.token,
-  });
+  const dmlog = createWebhook(client.webhooks.dmLogs);
 
   if (message.author.bot) return;
 
