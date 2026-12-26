@@ -1,78 +1,27 @@
-const Discord = require('discord.js');
+const Discord = require("discord.js");
 
 module.exports = (client) => {
     client.buttonReactions = async function (id, reactions) {
-        const labels = [];
-        const sendComponents = [];
+        if (!Array.isArray(reactions) || reactions.length === 0) return [];
 
-        reactions.map((emoji) => {
-            let btn = new Discord.ButtonBuilder()
+        // Discord supports at most five action rows with five buttons each.
+        // Keep the helper predictable and never build an invalid component payload.
+        const buttons = reactions.slice(0, 25).map((emoji) =>
+            new Discord.ButtonBuilder()
                 .setStyle(Discord.ButtonStyle.Secondary)
-                .setEmoji(`${emoji}`)
-                .setCustomId(`reaction_button-${emoji}`);
-            return labels.push(btn);
-        })
+                .setEmoji(String(emoji))
+                .setCustomId(`reaction_button-${emoji}`)
+        );
 
-        if (labels.length < 5 || labels.length == 5) {
-            const row = new Discord.ActionRowBuilder()
-
-            row.addComponents(labels.slice(0, 5))
-
-            sendComponents = [row];
+        const rows = [];
+        for (let index = 0; index < buttons.length; index += 5) {
+            rows.push(
+                new Discord.ActionRowBuilder().addComponents(
+                    buttons.slice(index, index + 5)
+                )
+            );
         }
 
-        if (labels.length < 10 && labels.length > 5 || labels.length == 10) {
-            const row = new Discord.ActionRowBuilder()
-            const row2 = new Discord.ActionRowBuilder()
-
-            row.addComponents(labels.slice(0, 5))
-            row2.addComponents(labels.slice(5, 10))
-
-            sendComponents = [row, row2];
-        }
-
-        if (labels.length < 15 && labels.length > 10 || labels.length == 15) {
-            const row = new Discord.ActionRowBuilder()
-            const row2 = new Discord.ActionRowBuilder()
-            const row3 = new Discord.ActionRowBuilder()
-
-            row.addComponents(labels.slice(0, 5))
-            row2.addComponents(labels.slice(5, 10))
-            row3.addComponents(labels.slice(10, 15))
-
-            sendComponents = [row, row2, row3];
-        }
-
-        if (labels.length < 20 && labels.length > 15 || labels.length == 20) {
-            const row = new Discord.ActionRowBuilder()
-            const row2 = new Discord.ActionRowBuilder()
-            const row3 = new Discord.ActionRowBuilder()
-            const row4 = new Discord.ActionRowBuilder()
-
-            row.addComponents(labels.slice(0, 5))
-            row2.addComponents(labels.slice(5, 10))
-            row3.addComponents(labels.slice(10, 15))
-            row4.addComponents(labels.slice(15, 20))
-
-            sendComponents = [row, row2, row3, row4];
-        }
-
-        if (labels.length < 25 && labels.length > 20 || labels.length == 25) {
-            const row = new Discord.ActionRowBuilder()
-            const row2 = new Discord.ActionRowBuilder()
-            const row3 = new Discord.ActionRowBuilder()
-            const row4 = new Discord.ActionRowBuilder()
-            const row5 = new Discord.ActionRowBuilder()
-
-            row.addComponents(labels.slice(0, 5))
-            row2.addComponents(labels.slice(5, 10))
-            row3.addComponents(labels.slice(10, 15))
-            row4.addComponents(labels.slice(15, 20))
-            row5.addComponents(labels.slice(20, 25))
-
-            sendComponents = [row, row2, row3, row4, row5];
-        }
-
-        return await sendComponents;
-    }
-}
+        return rows;
+    };
+};
