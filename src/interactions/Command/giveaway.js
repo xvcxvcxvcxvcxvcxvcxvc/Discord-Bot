@@ -7,7 +7,7 @@ const ms = require("ms");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("giveaway")
-    .setDescription("Host a giveaway in your server")
+    .setDescription("Create, manage and finish community giveaways.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
