@@ -12,6 +12,8 @@ const levelRewards = require("../../database/models/levelRewards");
 const levelLogs = require("../../database/models/levelChannels");
 const Commands = require("../../database/models/customCommand");
 const CommandsSchema = require("../../database/models/customCommandAdvanced");
+const DmMessages = require("../../database/models/dmMessages");
+const DmContacts = require("../../database/models/dmContacts");
 const fetch = require("node-fetch");
 const {
   DEFAULT_PREFIX,
@@ -31,34 +33,75 @@ module.exports = async (client, message) => {
   if (message.author.bot) return;
 
   if (message.channel.type === Discord.ChannelType.DM) {
-    let embedLogs = new Discord.EmbedBuilder()
-      .setTitle(`💬 New DM message!`)
-      .setDescription(`Strangle has received a new DM message!`)
+    const attachments = [...message.attachments.values()]
+      .slice(0, 10)
+      .map((attachment) => attachment.url);
+
+    await DmMessages.create({
+      User: message.author.id,
+      Username: message.author.tag || message.author.username,
+      Content: String(message.content || "").slice(0, 4000),
+      Attachments: attachments,
+      CreatedAt: message.createdAt || new Date(),
+    });
+
+    const contact = await DmContacts.findOneAndUpdate(
+      { User: message.author.id },
+      {
+        $set: {
+          Username: message.author.tag || message.author.username,
+          LastMessageAt: new Date(),
+        },
+        $setOnInsert: { NoticeSentAt: null },
+      },
+      { new: true, upsert: true },
+    ).lean();
+
+    // Tell users clearly that messages sent to the bot are stored for staff support review.
+    if (!contact?.NoticeSentAt) {
+      await message.author.send({
+        content:
+          "Thanks for contacting Strangle. Messages you send directly to this bot are stored and may be reviewed by authorized server staff for support and moderation. Please don't send passwords, payment details, or other sensitive information.",
+        allowedMentions: { parse: [] },
+      }).then(() =>
+        DmContacts.updateOne(
+          { User: message.author.id },
+          { $set: { NoticeSentAt: new Date() } },
+        ),
+      ).catch(() => {});
+    }
+
+    const embedLogs = new Discord.EmbedBuilder()
+      .setTitle("New Strangle DM")
+      .setDescription("A user sent a message directly to Strangle.")
       .addFields(
         {
-          name: "👤 Send By",
-          value: `${message.author} (${message.author.tag})`,
+          name: "Sender",
+          value: `${message.author.tag || message.author.username} (${message.author.id})`.slice(0, 1024),
           inline: true,
         },
         {
-          name: `💬 Message`,
-          value: `${message.content || "None"}`,
-          inline: true,
+          name: "Message",
+          value: String(message.content || "[No text content]").slice(0, 1024),
+          inline: false,
         },
       )
       .setColor(client.config.colors.normal)
       .setTimestamp();
 
-    if (message.attachments.size > 0)
+    if (attachments.length) {
       embedLogs.addFields({
-        name: `📃 Attachments`,
-        value: `${message.attachments.first()?.url}`,
+        name: "Attachments",
+        value: attachments.map((url, index) => `[File ${index + 1}](${url})`).join("\\n").slice(0, 1024),
         inline: false,
       });
-    return dmlog.send({
+    }
+
+    await dmlog.send({
       username: "Strangle DM",
       embeds: [embedLogs],
-    });
+    }).catch(() => null);
+    return;
   }
 
   const guildId = message.guild.id;
