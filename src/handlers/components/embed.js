@@ -13,7 +13,7 @@ module.exports = (client) => {
         return new Discord.EmbedBuilder()
             .setColor(client.config.colors.normal)
             .setFooter({
-                text: client.config.discord.footer,
+                text: `${client.config.discord.footer} • COMMUNITY MANAGEMENT`,
                 iconURL: client.user.avatarURL({ size: 1024 })
             })
             .setTimestamp();
@@ -31,7 +31,7 @@ module.exports = (client) => {
         content: content,
         components: components
     }, interaction) {
-        embed.setTitle(`${client.emotes.normal.error} Error`)
+        embed.setTitle(`${client.emotes.normal.error} STRANGLE  •  ERROR`)
         embed.setDescription(`${error}`)
         embed.setColor(client.config.colors.error)
 
@@ -51,7 +51,7 @@ module.exports = (client) => {
         content: content,
         components: components
     }, interaction) {
-        embed.setTitle(`${client.emotes.normal.error} Wrong usage`)
+        embed.setTitle(`${client.emotes.normal.error} STRANGLE  •  COMMAND USAGE`)
         embed.setDescription(`\`\`\`${usage}\`\`\``)
         embed.setColor(client.config.colors.error)
 
@@ -72,7 +72,7 @@ module.exports = (client) => {
         content: content,
         components: components
     }, interaction) {
-        embed.setTitle(`🔒 Missing permission`)
+        embed.setTitle(`🔒 STRANGLE  •  PERMISSION REQUIRED`)
         embed.setDescription(`You need the **${perms}** permission for this.`)
         embed.setColor(client.config.colors.error)
 
@@ -93,7 +93,7 @@ module.exports = (client) => {
         content: content,
         components: components
     }, interaction) {
-        embed.setTitle(`🔒 I need a permission`)
+        embed.setTitle(`🔒 STRANGLE  •  BOT PERMISSION REQUIRED`)
         embed.setDescription(`Give me the **${perms}** permission and try again.`)
         embed.setColor(client.config.colors.error)
 
@@ -114,7 +114,7 @@ module.exports = (client) => {
         content: content,
         components: components
     }, interaction) {
-        embed.setTitle(`⏰ Slow down`)
+        embed.setTitle(`⏰ STRANGLE  •  SLOW DOWN`)
         embed.setDescription(`You can try again <t:${time}:R>.`)
         embed.setColor(client.config.colors.error)
 
@@ -139,7 +139,7 @@ module.exports = (client) => {
         content: content,
         components: components
     }, interaction) {
-        embed.setTitle(`${client.emotes.normal.check} Done`)
+        embed.setTitle(`${client.emotes.normal.check} STRANGLE  •  COMPLETE`)
         embed.setDescription(`${text}`)
         embed.setColor(client.config.colors.succes)
 
@@ -210,8 +210,7 @@ module.exports = (client) => {
     }, interaction) {
         const functiondata = await Schema.findOne({ Guild: interaction.guild.id })
 
-        let embed = new Discord.EmbedBuilder()
-            .setColor(client.config.colors.normal)
+        let embed = client.templateEmbed()
 
         if (title) embed.setTitle(title);
         if (desc && desc.length >= 2048) embed.setDescription(desc.substr(0, 2044) + "...");
