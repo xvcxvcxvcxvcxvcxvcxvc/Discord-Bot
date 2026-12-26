@@ -28,6 +28,18 @@ module.exports = async (client, interaction) => {
       }
 
       const cmd = client.commands.get(interaction.commandName);
+      if (cmd && client.logCommand) {
+        const subcommand = interaction.isChatInputCommand()
+          ? interaction.options.getSubcommand(false)
+          : null;
+        await client.logCommand({
+          command: `/${interaction.commandName}${subcommand ? ` ${subcommand}` : ""}`,
+          user: interaction.user,
+          guild: interaction.guild,
+          channel: interaction.channel,
+          source: "Slash command",
+        });
+      }
 
       // Custom commands are guild-only. Never assume a DM interaction has a guild.
       if (!cmd && interaction.guildId) {
@@ -40,6 +52,13 @@ module.exports = async (client, interaction) => {
           .exec();
 
         if (custom) {
+          await client.logCommand?.({
+            command: `/${interaction.commandName}`,
+            user: interaction.user,
+            guild: interaction.guild,
+            channel: interaction.channel,
+            source: "Custom slash command",
+          });
           return interaction.reply({
             content: String(custom.Responce ?? "").slice(0, 2000),
           });
@@ -54,6 +73,13 @@ module.exports = async (client, interaction) => {
           .exec();
 
         if (advanced) {
+          await client.logCommand?.({
+            command: `/${interaction.commandName}`,
+            user: interaction.user,
+            guild: interaction.guild,
+            channel: interaction.channel,
+            source: "Advanced custom slash command",
+          });
           if (advanced.Action === "Normal") {
             return interaction.reply({
               content: String(advanced.Responce ?? "").slice(0, 2000),
