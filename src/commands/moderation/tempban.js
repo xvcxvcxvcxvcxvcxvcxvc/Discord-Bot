@@ -32,6 +32,11 @@ module.exports = async (client, interaction) => {
     }, interaction);
   }
 
+  const existingBan = await guild.bans.fetch(target.id).catch(() => null);
+  if (existingBan) {
+    return client.errNormal({ error: "That user is already banned. Use /moderation unban first if you need to replace an existing ban.", type: "editreply" }, interaction);
+  }
+
   let member = await guild.members.fetch(target.id).catch(() => null);
   if (member) {
     const actor = await guild.members.fetch(interaction.user.id).catch(() => null);
