@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("report")
-    .setDescription("Report a bug or user to the developers")
+    .setDescription("Send a report or share feedback with the Strangle team.")
     .addStringOption((option) =>
       option
         .setName("type")
