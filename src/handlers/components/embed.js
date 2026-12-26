@@ -32,7 +32,7 @@ module.exports = (client) => {
     client.errUsage = async function ({ embed = client.templateEmbed(), usage, type, content, components }, interaction) {
         embed
             .setAuthor({ name: "STRANGLE  /  COMMAND GUIDE", iconURL: client.user?.displayAvatarURL({ size: 128 }) })
-            .setDescription(`Use the command with the correct format:\n\n\\`\\`\\`\n${String(usage || "See /help for usage.").slice(0, 1800)}\n\\`\\`\\``)
+            .setDescription("Use the command with the correct format:\n\n```\n" + String(usage || "See /help for usage.").slice(0, 1800) + "\n```")
             .setColor(client.config.colors.error);
         return client.sendEmbed({ embeds: [embed], content, components, type }, interaction);
     };
