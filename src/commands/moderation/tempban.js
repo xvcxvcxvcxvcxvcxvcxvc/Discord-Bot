@@ -85,10 +85,10 @@ module.exports = async (client, interaction) => {
 
   try {
     if (member) {
-      await member.ban({ reason: \`Temporary ban by \${interaction.user.tag}: \${reason}\` });
+      await member.ban({ reason: `Temporary ban by ${interaction.user.tag}: ${reason}` });
     } else {
       await guild.members.ban(target.id, {
-        reason: \`Temporary ban by \${interaction.user.tag}: \${reason}\`,
+        reason: `Temporary ban by ${interaction.user.tag}: ${reason}`,
       });
     }
   } catch (error) {
@@ -105,10 +105,10 @@ module.exports = async (client, interaction) => {
       embeds: [
         client.templateEmbed()
           .setTitle("Temporary server ban")
-          .setDescription(\`You were temporarily banned from **\${guild.name}**.\`)
+          .setDescription(`You were temporarily banned from **${guild.name}**.`)
           .addFields(
             { name: "Reason", value: reason || "Not given", inline: false },
-            { name: "Expires", value: \`<t:\${Math.floor(expires.getTime() / 1000)}:F>\`, inline: false },
+            { name: "Expires", value: `<t:${Math.floor(expires.getTime() / 1000)}:F>`, inline: false },
           ),
       ],
       allowedMentions: { parse: [] },
@@ -119,9 +119,9 @@ module.exports = async (client, interaction) => {
   }
 
   return client.succNormal({
-    text: \`Successfully temp-banned **\${target.tag || target.username}**.\`,
+    text: `Successfully temp-banned **${target.tag || target.username}**.`,
     fields: [
-      { name: "Expires", value: \`<t:\${Math.floor(expires.getTime() / 1000)}:F>\`, inline: true },
+      { name: "Expires", value: `<t:${Math.floor(expires.getTime() / 1000)}:F>`, inline: true },
       { name: "Notification", value: notified ? "DM delivered" : "DM could not be delivered", inline: true },
       { name: "Reason", value: reason || "Not given", inline: false },
     ],
