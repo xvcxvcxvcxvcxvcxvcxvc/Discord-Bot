@@ -166,8 +166,13 @@ module.exports = async (client, interaction) => {
           filter: (message) => message.author.id === interaction.user.id,
           max: 1,
           time: 60_000,
-          errors: ["time"],
         });
+        if (!collected.size) {
+          await prompt.delete().catch(() => null);
+          return interaction.editReply({
+            content: "Verification timed out. Press the button when you're ready to try again.",
+          });
+        }
         const answer = collected.first();
         await answer.delete().catch(() => null);
         await prompt.delete().catch(() => null);
@@ -192,11 +197,6 @@ module.exports = async (client, interaction) => {
         });
       } catch (error) {
         await prompt.delete().catch(() => null);
-        if (error?.name === "CollectorTimeout") {
-          return interaction.editReply({
-            content: "Verification timed out. Press the button when you're ready to try again.",
-          });
-        }
         throw error;
       }
     } catch (error) {
