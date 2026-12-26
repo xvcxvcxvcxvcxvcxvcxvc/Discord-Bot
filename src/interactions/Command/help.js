@@ -29,6 +29,7 @@ const COMMANDS = {
     "moderation",
     "music",
     "notepad",
+    "prefix",
     "profile",
     "radio",
     "reactionroles",
@@ -483,6 +484,13 @@ const COMMANDS = {
         "stealemoji",
         "userinfo",
         "youngestmember"
+      ]
+    },
+    {
+      "name": "Server Settings",
+      "command": "prefix",
+      "items": [
+        "new"
       ]
     },
     {
