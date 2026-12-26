@@ -129,155 +129,169 @@ module.exports = async (client, interaction) => {
     }
   }
 
-  // Verify system
-  if (interaction.isButton() && interaction.customId == "Bot_verify") {
-    const data = await verify
-      .findOne({ Guild: interaction.guild.id, Channel: interaction.channel.id })
-      .lean();
-    if (data) {
-      let captcha = new Captcha();
+  // Verification: expire unanswered CAPTCHAs and handle API/database failures.
+  if (interaction.isButton() && interaction.customId === "Bot_verify") {
+    if (!interaction.inGuild() || !interaction.guild || !interaction.channel) {
+      return interaction.reply({
+        content: "Verification can only be completed inside a server.",
+        flags: Discord.MessageFlags.Ephemeral,
+      });
+    }
+
+    try {
+      const data = await verify
+        .findOne({ Guild: interaction.guildId, Channel: interaction.channelId })
+        .lean();
+
+      if (!data || !data.Role) {
+        return interaction.reply({
+          content: "Verification is not configured in this channel.",
+          flags: Discord.MessageFlags.Ephemeral,
+        });
+      }
+
+      await interaction.deferReply({ flags: Discord.MessageFlags.Ephemeral });
+
+      const captcha = new Captcha();
+      const image = new Discord.AttachmentBuilder(captcha.JPEGStream, {
+        name: "captcha.jpeg",
+      });
+      const prompt = await interaction.channel.send({
+        content: `${interaction.user}, solve this CAPTCHA within 60 seconds by sending the text in this channel.`,
+        files: [image],
+      });
 
       try {
-        var image = new Discord.AttachmentBuilder(captcha.JPEGStream, {
-          name: "captcha.jpeg",
+        const collected = await interaction.channel.awaitMessages({
+          filter: (message) => message.author.id === interaction.user.id,
+          max: 1,
+          time: 60_000,
+          errors: ["time"],
         });
+        const answer = collected.first();
+        await answer.delete().catch(() => null);
+        await prompt.delete().catch(() => null);
 
-        interaction
-          .reply({ files: [image], withResponse: true })
-          .then(function (msg) {
-            const filter = (s) => s.author.id == interaction.user.id;
-
-            interaction.channel
-              .awaitMessages({ filter, max: 1 })
-              .then((response) => {
-                if (response.first().content === captcha.value) {
-                  response.first().delete();
-                  msg.resource.message.delete();
-
-                  client
-                    .succNormal(
-                      {
-                        text: "You have been successfully verified!",
-                      },
-                      interaction.user,
-                    )
-                    .catch((error) => {});
-
-                  var verifyUser = interaction.guild.members.cache.get(
-                    interaction.user.id,
-                  );
-                  verifyUser.roles.add(data.Role);
-                } else {
-                  response.first().delete();
-                  msg.resource.message.delete();
-
-                  client
-                    .errNormal(
-                      {
-                        error: "You have answered the captcha incorrectly!",
-                        type: "editreply",
-                      },
-                      interaction,
-                    )
-                    .then((msgError) => {
-                      setTimeout(() => {
-                        msgError.delete();
-                      }, 2000);
-                    });
-                }
-              });
+        if (answer.content.trim() !== String(captcha.value).trim()) {
+          return interaction.editReply({
+            content: "CAPTCHA incorrect. Press the verification button to try again.",
           });
+        }
+
+        const member = await interaction.guild.members.fetch(interaction.user.id);
+        const role = await interaction.guild.roles.fetch(data.Role);
+        if (!role) {
+          return interaction.editReply({
+            content: "The verification role no longer exists. Please contact a server administrator.",
+          });
+        }
+
+        await member.roles.add(role, "Completed Strangle server verification");
+        return interaction.editReply({
+          content: "Verification complete. You're all set.",
+        });
       } catch (error) {
-        console.log(error);
+        await prompt.delete().catch(() => null);
+        if (error?.name === "CollectorTimeout") {
+          return interaction.editReply({
+            content: "Verification timed out. Press the button when you're ready to try again.",
+          });
+        }
+        throw error;
       }
-    } else {
-      client.errNormal(
-        {
-          error:
-            "Verify is disabled in this server! Or you are using the wrong channel!",
-          type: "ephemeral",
-        },
-        interaction,
-      );
+    } catch (error) {
+      client.emit("errorCreate", error, "verification", interaction);
+      return;
     }
   }
 
-  // Reaction roles button
-  if (interaction.isButton()) {
-    var buttonID = interaction.customId.split("-");
+  // Reaction-role buttons: use fetched members and await role changes.
+  if (interaction.isButton() && interaction.customId.startsWith("reaction_button-")) {
+    try {
+      await interaction.deferReply({ flags: Discord.MessageFlags.Ephemeral });
+      if (!interaction.inGuild()) {
+        return interaction.editReply({ content: "Reaction roles only work inside a server." });
+      }
 
-    if (buttonID[0] == "reaction_button") {
-      reactionSchema
-        .findOne({ Message: interaction.message.id })
-        .lean()
-        .then(async (data) => {
-          if (!data) return;
+      const data = await reactionSchema.findOne({
+        Message: interaction.message.id,
+        Guild: interaction.guildId,
+      }).lean();
+      const key = interaction.customId.slice("reaction_button-".length);
+      const roleEntry = data?.Roles?.[key];
+      const roleId = Array.isArray(roleEntry) ? roleEntry[0] : roleEntry;
+      if (!roleId) {
+        return interaction.editReply({ content: "That reaction role is no longer configured." });
+      }
 
-          const [roleid] = data.Roles[buttonID[1]];
+      const [member, role] = await Promise.all([
+        interaction.guild.members.fetch(interaction.user.id),
+        interaction.guild.roles.fetch(roleId),
+      ]);
+      if (!role) {
+        return interaction.editReply({ content: "That role no longer exists. Please contact a server administrator." });
+      }
 
-          if (interaction.member.roles.cache.get(roleid)) {
-            interaction.guild.members.cache
-              .get(interaction.user.id)
-              .roles.remove(roleid)
-              .catch((error) => {});
-
-            interaction.reply({
-              content: `<@&${roleid}> was removed!`,
-              flags: Discord.MessageFlags.Ephemeral,
-            });
-          } else {
-            interaction.guild.members.cache
-              .get(interaction.user.id)
-              .roles.add(roleid)
-              .catch((error) => {});
-
-            interaction.reply({
-              content: `<@&${roleid}> was added!`,
-              flags: Discord.MessageFlags.Ephemeral,
-            });
-          }
-        });
+      const hasRole = member.roles.cache.has(roleId);
+      await (hasRole ? member.roles.remove(role, "Reaction role toggle") : member.roles.add(role, "Reaction role toggle"));
+      return interaction.editReply({
+        content: hasRole ? `Removed <@&${roleId}>.` : `Added <@&${roleId}>.`,
+      });
+    } catch (error) {
+      client.emit("errorCreate", error, "reaction-role-button", interaction);
+      return;
     }
   }
 
-  // Reaction roles select
-  if (interaction.isStringSelectMenu()) {
-    if (interaction.customId == "reaction_select") {
-      reactionSchema
-        .findOne({ Message: interaction.message.id })
-        .lean()
-        .then(async (data) => {
-          if (!data) return;
+  // Reaction-role select menus: toggle each selected role and report actual results.
+  if (interaction.isStringSelectMenu() && interaction.customId === "reaction_select") {
+    try {
+      await interaction.deferReply({ flags: Discord.MessageFlags.Ephemeral });
+      if (!interaction.inGuild()) {
+        return interaction.editReply({ content: "Reaction roles only work inside a server." });
+      }
 
-          let roles = "";
+      const data = await reactionSchema.findOne({
+        Message: interaction.message.id,
+        Guild: interaction.guildId,
+      }).lean();
+      if (!data?.Roles) {
+        return interaction.editReply({ content: "These reaction roles are no longer configured." });
+      }
 
-          for (let i = 0; i < interaction.values.length; i++) {
-            const [roleid] = data.Roles[interaction.values[i]];
+      const member = await interaction.guild.members.fetch(interaction.user.id);
+      const changed = [];
+      const unavailable = [];
 
-            roles += `<@&${roleid}> `;
+      for (const value of interaction.values) {
+        const roleEntry = data.Roles[value];
+        const roleId = Array.isArray(roleEntry) ? roleEntry[0] : roleEntry;
+        if (!roleId) continue;
 
-            if (interaction.member.roles.cache.get(roleid)) {
-              interaction.guild.members.cache
-                .get(interaction.user.id)
-                .roles.remove(roleid)
-                .catch((error) => {});
-            } else {
-              interaction.guild.members.cache
-                .get(interaction.user.id)
-                .roles.add(roleid)
-                .catch((error) => {});
-            }
+        const role = await interaction.guild.roles.fetch(roleId);
+        if (!role) {
+          unavailable.push(roleId);
+          continue;
+        }
 
-            if (i + 1 === interaction.values.length) {
-              interaction.reply({
-                content: `I have updated the following roles for you: ${roles}`,
-                flags: Discord.MessageFlags.Ephemeral,
-              });
-            }
-          }
-        });
+        const hasRole = member.roles.cache.has(roleId);
+        await (hasRole ? member.roles.remove(role, "Reaction role menu toggle") : member.roles.add(role, "Reaction role menu toggle"));
+        changed.push(`${hasRole ? "−" : "+"} <@&${roleId}>`);
+      }
+
+      const summary = changed.length
+        ? `Updated your roles:\n${changed.join("\n")}`
+        : "No roles were changed.";
+      const missing = unavailable.length
+        ? `\n\nUnavailable roles: ${unavailable.map((id) => `<@&${id}>`).join(", ")}`
+        : "";
+      return interaction.editReply({ content: summary + missing });
+    } catch (error) {
+      client.emit("errorCreate", error, "reaction-role-select", interaction);
+      return;
     }
   }
+
   // Tickets
   if (interaction.customId == "Bot_openticket") {
     return require(`${process.cwd()}/src/commands/tickets/create.js`)(
