@@ -16,17 +16,18 @@ module.exports = async (client, interaction) => {
   }
 
   try {
-    await channel.permissionOverwrites.edit(interaction.user.id, {
-      ManageChannels: null,
-      MoveMembers: null,
-    });
     await channel.permissionOverwrites.edit(target.id, {
+      ViewChannel: true,
       Connect: true,
       ManageChannels: true,
       MoveMembers: true,
     });
     record.Owner = target.id;
     await record.save();
+    await channel.permissionOverwrites.edit(interaction.user.id, {
+      ManageChannels: null,
+      MoveMembers: null,
+    }).catch(() => {});
     return client.succNormal({ text: `Room ownership transferred to **${target.user.username}**.`, type: "editreply" }, interaction);
   } catch (error) {
     await channel.permissionOverwrites.edit(interaction.user.id, {
