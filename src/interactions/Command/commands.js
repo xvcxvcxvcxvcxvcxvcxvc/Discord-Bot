@@ -7,7 +7,7 @@ const Schema = require("../../database/models/music");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("custom-commands")
-    .setDescription("Create and manage custom server commands.")
+    .setDescription("Create and manage custom commands for your server.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
