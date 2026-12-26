@@ -56,7 +56,7 @@ async function handleDestructiveEvent(client, guild, target, auditType, actionLa
 
     const now = Date.now();
     const windowMs = Math.max(5, Math.min(60, Number(config.AntiNukeWindow) || 10)) * 1000;
-    const key = ${guild.id}:${executor.id};
+    const key = String(guild.id) + ":" + String(executor.id);
     const recent = recordActivity(activity, key, now, windowMs);
     const threshold = Math.max(2, Math.min(10, Number(config.AntiNukeThreshold) || 3));
     if (recent.count < threshold || recent.alerted) return;
@@ -78,19 +78,19 @@ async function handleDestructiveEvent(client, guild, target, auditType, actionLa
       channel = await Promise.resolve(client.getLogs(guild.id)).catch(() => null);
     }
     if (!canSend(channel)) {
-      console.warn(\`[STRANGLE ANTINUKE] No accessible alert channel is configured for guild \${guild.id}.\`);
+      console.warn("[STRANGLE ANTINUKE] No accessible alert channel is configured for guild " + guild.id + ".");
       return;
     }
 
     const embed = new EmbedBuilder()
       .setColor(0x777777)
       .setTitle("Security alert · Anti-Nuke")
-      .setDescription(\`An administrator or moderator triggered the destructive-action threshold. Executor: \${executor.tag || executor.username} (\${executor.id}).\`)
+      .setDescription("An administrator or moderator triggered the destructive-action threshold. Executor: " + (executor.tag || executor.username) + " (" + executor.id + ").")
       .addFields(
         { name: "Activity", value: String(actionLabel).slice(0, 100), inline: true },
         { name: "Actions detected", value: String(recent.count), inline: true },
         { name: "Threshold", value: String(threshold), inline: true },
-        { name: "Detection window", value: \`\${Math.round(windowMs / 1000)} seconds\`, inline: true },
+        { name: "Detection window", value: String(Math.round(windowMs / 1000)) + " seconds", inline: true },
         { name: "Response", value: "Alert only. No member was automatically punished and no permissions were changed.", inline: false },
       )
       .setTimestamp();
