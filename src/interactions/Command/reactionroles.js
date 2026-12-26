@@ -6,7 +6,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("reactionroles")
-    .setDescription("Manage the server reaction roles")
+    .setDescription("Create interactive reaction and select-menu roles.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
