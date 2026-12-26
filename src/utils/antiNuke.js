@@ -5,19 +5,29 @@ const activity = new Map();
 const AUDIT_LOG_MAX_AGE = 15_000;
 const AUDIT_LOG_ATTEMPTS = 3;
 const AUDIT_LOG_RETRY_DELAY = 350;
+const MAX_ACTIVITY_KEYS = 5000;
 
 function recordActivity(map, key, now, windowMs) {
   // Bound this in-memory map so unique executors cannot accumulate forever.
   for (const [activityKey, entry] of map) {
-    if (now - entry.startedAt > windowMs * 2) map.delete(activityKey);
+    const entryWindow = Number(entry.windowMs) || windowMs;
+    if (now - entry.startedAt > entryWindow * 2) map.delete(activityKey);
   }
 
   const previous = map.get(key);
-  const recent = previous && now - previous.startedAt <= windowMs
-    ? previous
-    : { startedAt: now, count: 0, alerted: false };
+  const recent = previous
+    && previous.windowMs === windowMs
+    && now - previous.startedAt <= windowMs
+      ? previous
+      : { startedAt: now, count: 0, alerted: false, windowMs };
   recent.count += 1;
   map.set(key, recent);
+
+  while (map.size > MAX_ACTIVITY_KEYS) {
+    const oldestKey = map.keys().next().value;
+    if (oldestKey === undefined) break;
+    map.delete(oldestKey);
+  }
   return recent;
 }
 
