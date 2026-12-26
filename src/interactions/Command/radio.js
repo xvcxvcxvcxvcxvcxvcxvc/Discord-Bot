@@ -11,7 +11,7 @@ module.exports = {
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
-        .setDescription("Get information about the radio category commands"),
+        .setDescription("Open the Strangle guide for this category"),
     )
     .addSubcommand((subcommand) =>
       subcommand.setName("play").setDescription("Start the radio"),
