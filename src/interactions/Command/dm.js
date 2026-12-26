@@ -4,8 +4,7 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("dm")
     .setDescription("Send a member a DM or review messages sent to Strangle.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addSubcommand((sub) =>
+        .addSubcommand((sub) =>
       sub
         .setName("send")
         .setDescription("Send a direct message to a server member")
@@ -14,6 +13,25 @@ module.exports = {
         )
         .addStringOption((option) =>
           option.setName("message").setDescription("Message to send").setRequired(true),
+        ),
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName("all")
+        .setDescription("Send one announcement DM to members who opted in")
+        .addStringOption((option) =>
+          option.setName("message").setDescription("Announcement to send").setRequired(true),
+        )
+        .addBooleanOption((option) =>
+          option.setName("confirm").setDescription("Confirm sending to all opted-in members").setRequired(true),
+        ),
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName("optin")
+        .setDescription("Choose whether you receive server announcement DMs")
+        .addBooleanOption((option) =>
+          option.setName("enabled").setDescription("Enable or disable announcement DMs").setRequired(true),
         ),
     )
     .addSubcommand((sub) =>
