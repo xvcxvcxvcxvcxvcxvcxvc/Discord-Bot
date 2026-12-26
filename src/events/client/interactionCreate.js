@@ -28,6 +28,26 @@ module.exports = async (client, interaction) => {
       }
 
       const cmd = client.commands.get(interaction.commandName);
+
+      // Personal installs can invoke commands in bot DMs and private channels.
+      // Keep guild-dependent systems out of DMs instead of letting them fail noisily.
+      if (!interaction.guildId) {
+        const personalInstallCommands = new Set([
+          "help",
+          "bot",
+          "fun",
+          "games",
+          "images",
+          "search",
+          "tools",
+        ]);
+        if (!personalInstallCommands.has(interaction.commandName)) {
+          return interaction.reply({
+            content: "This command needs a server. Try it in a server where Strangle is installed.",
+            flags: Discord.MessageFlags.Ephemeral,
+          });
+        }
+      }
       if (cmd && client.logCommand) {
         const subcommand = interaction.isChatInputCommand()
           ? interaction.options.getSubcommand(false)
