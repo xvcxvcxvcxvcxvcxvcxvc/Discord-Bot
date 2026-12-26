@@ -30,7 +30,7 @@ module.exports = async (client, interaction) => {
       { name: "PERFORMANCE", value: `**Uptime**  ${duration}\n**Gateway**  ${Math.round(client.ws.ping)} ms\n**Memory**  ${(process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1)} MB`, inline: false },
       { name: "RUNTIME", value: `Node.js ${process.version}\nDiscord.js v${Discord.version}\nStrangle v${require(`${process.cwd()}/package.json`).version}`, inline: true },
       { name: "IDENTITY", value: `**Bot**  ${client.user.username}\n**ID**  \`${client.user.id}\`\n**Created**  <t:${Math.floor(client.user.createdTimestamp / 1000)}:D>`, inline: true },
-      { name: "GET STARTED", value: `[Invite Strangle](${client.config.discord.botInvite})  ·  [Support server](https://discord.gg/)`, inline: false },
+      { name: "GET STARTED", value: `[Invite Strangle](${client.config.discord.botInvite})  ·  Run `/help` for setup`, inline: false },
     )
     .setFooter({ text: "STRANGLE  /  SERVER MANAGEMENT", iconURL: client.user.displayAvatarURL({ size: 128 }) })
     .setTimestamp();
