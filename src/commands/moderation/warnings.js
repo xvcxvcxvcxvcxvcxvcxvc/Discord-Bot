@@ -1,73 +1,55 @@
 const Discord = require("discord.js");
-
-const Schema = require("../../database/models/warnings");
+const Warnings = require("../../database/models/warnings");
 
 /**
  * @type {import("../../typings.d").Command}
  */
-module.exports = async (client, interaction, args) => {
-  const perms = await client.checkUserPerms(
-    {
-      flags: [Discord.PermissionsBitField.Flags.ManageMessages],
-      perms: [Discord.PermissionsBitField.Flags.ManageMessages],
-    },
-    interaction,
-  );
+module.exports = async (client, interaction) => {
+  const allowed = await client.checkUserPerms({
+    flags: [Discord.PermissionFlagsBits.ManageMessages],
+  }, interaction);
+  if (allowed === false) return;
 
-  if (perms == false) {
-    client.errNormal(
-      {
-        error: "You don't have the required permissions to use this command!",
+  const user = interaction.options.getUser("user", true);
+
+  try {
+    const record = await Warnings.findOne({
+      Guild: interaction.guildId,
+      User: user.id,
+    }).lean();
+
+    const entries = Array.isArray(record?.Warnings) ? record.Warnings : [];
+    if (!entries.length) {
+      return client.embed({
+        title: "Warnings",
+        desc: user.tag + " has no active warnings in this server.",
         type: "editreply",
-      },
-      interaction,
-    );
-    return;
+      }, interaction);
+    }
+
+    // Discord embeds have strict field and total-character limits. Show the
+    // twenty most recent cases, with reasons bounded before building the embed.
+    const recent = entries.slice(-20).reverse();
+    const fields = [
+      { name: "Total active warnings", value: String(entries.length), inline: true },
+      { name: "Showing", value: String(recent.length) + " most recent", inline: true },
+      ...recent.map((item) => ({
+        name: "Case #" + String(item.Case || "unknown"),
+        value: [
+          "Reason: " + String(item.Reason || "Not recorded").slice(0, 650),
+          "Moderator: <@" + String(item.Moderator || "") + ">",
+          item.Date ? "Date: <t:" + Math.floor(new Date(item.Date).getTime() / 1000) + ":R>" : null,
+        ].filter(Boolean).join("\\n").slice(0, 950),
+        inline: false,
+      })),
+    ];
+
+    return client.embed({
+      title: "Warnings · " + (user.tag || user.username),
+      desc: "Active moderation history for this member.",
+      fields,
+    }, interaction);
+  } catch (error) {
+    client.emit("errorCreate", error, "moderation warnings", interaction);
   }
-
-  const member = interaction.options.getUser("user");
-
-  Schema.findOne({ Guild: interaction.guild.id, User: member.id }).then(
-    async (data) => {
-      if (data) {
-        var fields = [];
-        data.Warnings.forEach((element) => {
-          fields.push({
-            name: "Warning **" + element.Case + "**",
-            value:
-              "Reason: " +
-              element.Reason +
-              "\nModerator <@!" +
-              element.Moderator +
-              ">",
-            inline: true,
-          });
-        });
-        client.embed(
-          {
-            title: `${client.emotes.normal.error} Warnings`,
-            desc: `The warnings of **${member.tag}**`,
-            fields: [
-              {
-                name: "Total",
-                value: `${data.Warnings.length}`,
-              },
-              ...fields,
-            ],
-            type: "editreply",
-          },
-          interaction,
-        );
-      } else {
-        client.embed(
-          {
-            title: `${client.emotes.normal.error} Warnings`,
-            desc: `User ${member.user.tag} has no warnings!`,
-            type: "editreply",
-          },
-          interaction,
-        );
-      }
-    },
-  );
 };
