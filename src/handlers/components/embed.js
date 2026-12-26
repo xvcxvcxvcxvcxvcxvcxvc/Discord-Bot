@@ -6,6 +6,10 @@ module.exports = (client) => {
     client.templateEmbed = function () {
         return new Discord.EmbedBuilder()
             .setColor(client.config.colors.normal)
+            .setAuthor({
+                name: "STRANGLE  /  SERVER CONTROL",
+                iconURL: client.user?.displayAvatarURL({ size: 128 })
+            })
             .setFooter({
                 text: "STRANGLE  /  SERVER MANAGEMENT",
                 iconURL: client.user?.displayAvatarURL({ size: 128 })
