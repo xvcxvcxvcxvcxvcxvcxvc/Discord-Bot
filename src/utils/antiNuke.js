@@ -42,7 +42,7 @@ async function handleDestructiveEvent(client, guild, target, auditType, actionLa
       ? await guild.channels.fetch(config.SecurityLogChannel).catch(() => null)
       : null;
     if (!channel?.isTextBased()) {
-      channel = await client.getLogs(guild.id).catch(() => null);
+      channel = await Promise.resolve(client.getLogs(guild.id)).catch(() => null);
     }
     if (!channel?.isTextBased()) return;
 
