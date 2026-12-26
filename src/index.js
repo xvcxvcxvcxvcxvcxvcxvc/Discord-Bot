@@ -6,56 +6,24 @@ const createWebhook = require("./src/utils/webhook");
 require("dotenv").config();
 const axios = require("axios");
 const Topgg = require("@top-gg/sdk");
-// Check if is up to date
-const { version } = require(".././package.json");
-axios
-    .get("https://api.github.com/repos/CorwinDev/Discord-Bot/releases/latest")
-    .then((res) => {
-        if (res.data.tag_name !== version) {
-            // Verify if the GitHub release is newer than the local package version
-            const currentVersion = version
-                .replace(/^v/, "")
-                .split(".")
-                .map(Number);
-            const latestVersion = res.data.tag_name
-                .replace(/^v/, "")
-                .split(".")
-                .map(Number);
-            let isNewer = false;
-
-            for (
-                let i = 0;
-                i < Math.max(currentVersion.length, latestVersion.length);
-                i++
-            ) {
-                const current = currentVersion[i] || 0;
-                const latest = latestVersion[i] || 0;
-
-                if (latest > current) {
-                    isNewer = true;
-                    break;
-                }
-
-                if (latest < current) {
-                    break;
-                }
-            }
-
-            if (isNewer) {
+// Optional release check. Keep startup offline by default; set STRANGLE_RELEASES_URL to enable it.
+if (process.env.STRANGLE_RELEASES_URL) {
+    axios
+        .get(process.env.STRANGLE_RELEASES_URL, { timeout: 5000 })
+        .then((res) => {
+            const latestTag = String(res.data?.tag_name || "").replace(/^v/, "");
+            const currentTag = String(version || "").replace(/^v/, "");
+            if (latestTag && latestTag !== currentTag) {
                 console.log(
-                    chalk.red.bgYellow(
-                        `Your bot is not up to date! Please update to the latest version!`,
-                        version + " -> " + res.data.tag_name,
-                    ),
+                    chalk.white("[STRANGLE UPDATE]"),
+                    chalk.gray(`A release is available: ${currentTag} -> ${latestTag}`),
                 );
             }
-        }
-    })
-    .catch((err) => {
-        console.log(
-            chalk.red.bgYellow(`Failed to check if bot is up to date!`),
-        );
-    });
+        })
+        .catch(() => {
+            console.log(chalk.gray("[STRANGLE] Release check unavailable; continuing startup."));
+        });
+}
 
 const webhook = require("./config/webhooks.json");
 const config = require("./config/bot.js");
@@ -143,14 +111,14 @@ console.log(
     chalk.white(`...`),
 );
 console.log(`\u001b[0m`);
-console.log(chalk.red(`© CorwinDev | 2021 - ${new Date().getFullYear()}`));
-console.log(chalk.red(`All rights reserved`));
+console.log(chalk.white(`STRANGLE | ${new Date().getFullYear()}`));
+console.log(chalk.gray(`COMMUNITY MANAGEMENT SYSTEM`));
 console.log(`\u001b[0m`);
 console.log(`\u001b[0m`);
 console.log(
     chalk.blue(chalk.bold(`System`)),
     chalk.white(`>>`),
-    chalk.red(`Version ${require(`${process.cwd()}/package.json`).version}`),
+    chalk.white(`Version ${require(`${process.cwd()}/package.json`).version}`),
     chalk.green(`loaded`),
 );
 console.log(`\u001b[0m`);
