@@ -384,6 +384,21 @@ module.exports = async (client, message) => {
       .catch(() => {});
   }
 
+  // Give real bot commands priority so a custom command cannot shadow a built-in.
+  try {
+    const handled = await runMessageCommand(
+      client,
+      message,
+      commandInput,
+      commandPrefix,
+    );
+    if (handled) return;
+  } catch (error) {
+    client.emit("errorCreate", error, "message-command", message);
+    await message.reply("That command ran into an error. Please try again.").catch(() => null);
+    return;
+  }
+
   const cmd = await Commands.findOne({
     Guild: message.guild.id,
     Name: command,
@@ -424,16 +439,4 @@ module.exports = async (client, message) => {
     }
   }
 
-  // The slash commands, typed as a message
-  try {
-    await runMessageCommand(
-      client,
-      message,
-      commandInput,
-      commandPrefix,
-    );
-  } catch (error) {
-    client.emit("errorCreate", error, "message-command", message);
-    await message.reply("That command ran into an error. Please try again.").catch(() => null);
-  }
 };
