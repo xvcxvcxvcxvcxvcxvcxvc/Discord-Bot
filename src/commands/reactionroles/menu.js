@@ -1,97 +1,96 @@
 const Discord = require("discord.js");
-
 const Schema = require("../../database/models/reactionRoles");
 
 /**
  * @type {import("../../typings.d").Command}
  */
-module.exports = async (client, interaction, args) => {
-  const category = interaction.options.getString("category");
-  const channel =
-    interaction.options.getChannel("channel") || interaction.channel;
+module.exports = async (client, interaction) => {
+  try {
+    const category = interaction.options.getString("category");
+    const channel = interaction.options.getChannel("channel") || interaction.channel;
+    const data = await Schema.findOne({
+      Guild: interaction.guild.id,
+      Category: category,
+    });
 
-  const lower = category.toLowerCase();
-  const upper = lower.charAt(0).toUpperCase() + lower.substring(1);
-
-  Schema.findOne({ Guild: interaction.guild.id, Category: category }).then(
-    async (data) => {
-      if (!data)
-        return client.errNormal(
-          {
-            error: `No data found!`,
-            type: "editreply",
-          },
-          interaction,
-        );
-
-      const map = Object.keys(data.Roles)
-        .map((value, index) => {
-          const role = interaction.guild.roles.cache.get(data.Roles[value][0]);
-          if (!role) return;
-
-          return `${data.Roles[value][1].raw} | ${role}`;
-        })
-        .join("\n");
-
-      const menu = new Discord.StringSelectMenuBuilder()
-        .setCustomId("reaction_select")
-        .setPlaceholder("❌ Nothing selected")
-        .setMinValues(1);
-
-      var labels = [];
-
-      const mapped = Object.keys(data.Roles)
-        .map((value, index) => {
-          const role = interaction.guild.roles.cache.get(data.Roles[value][0]);
-          if (!role) return;
-
-          const generated = {
-            label: `${role.name}`,
-            description: `Add or remove the role ${role.name}`,
-            emoji: data.Roles[value][1].raw,
-            value: data.Roles[value][1].raw,
-          };
-
-          return labels.push(generated);
-        })
-        .join("\n");
-
-      await menu.addOptions(labels);
-
-      const row = new Discord.ActionRowBuilder().addComponents(menu);
-
-      client
-        .embed(
-          {
-            title: `${upper} Roles`,
-            desc: `Choose your roles in the menu! \n\n${map}`,
-            components: [row],
-          },
-          channel,
-        )
-        .then(async (msg) => {
-          if (!msg) {
-            client.errNormal(
-              {
-                error:
-                  "I couldn't send the message!\nMake sure I have the correct permissions!",
-                type: "editreply",
-              },
-              interaction,
-            );
-            return;
-          }
-          data.Message = msg.id;
-          data.save();
-        });
-
-      client.succNormal(
-        {
-          text: "Reaction panel successfully created!",
-          type: "ephemeraledit",
-        },
+    if (!data?.Roles) {
+      return client.errNormal(
+        { error: "No reaction roles were found for that category.", type: "editreply" },
         interaction,
       );
-    },
-  );
+    }
+
+    const entries = Object.entries(data.Roles);
+    const options = [];
+
+    for (const [key, entry] of entries) {
+      const roleId = Array.isArray(entry) ? entry[0] : entry;
+      const emojiRaw = Array.isArray(entry) ? entry[1]?.raw : null;
+      const role = await interaction.guild.roles.fetch(roleId).catch(() => null);
+      if (!role) continue;
+
+      const parsedEmoji = emojiRaw ? Discord.parseEmoji(emojiRaw) : null;
+      options.push({
+        label: role.name.slice(0, 100),
+        description: `Toggle the ${role.name}`.slice(0, 100),
+        value: key.slice(0, 100),
+        ...(parsedEmoji
+          ? {
+              emoji: parsedEmoji.id
+                ? { id: parsedEmoji.id, name: parsedEmoji.name, animated: parsedEmoji.animated }
+                : { name: emojiRaw },
+            }
+          : {}),
+      });
+    }
+
+    if (!options.length) {
+      return client.errNormal(
+        { error: "This category has no valid roles. Check that the roles still exist.", type: "editreply" },
+        interaction,
+      );
+    }
+
+    if (options.length > 25) {
+      return client.errNormal(
+        { error: "Discord menus support up to 25 roles. Remove some roles from this category and try again.", type: "editreply" },
+        interaction,
+      );
+    }
+
+    const menu = new Discord.StringSelectMenuBuilder()
+      .setCustomId("reaction_select")
+      .setPlaceholder("Select roles to toggle")
+      .setMinValues(1)
+      .setMaxValues(options.length)
+      .addOptions(options);
+
+    const row = new Discord.ActionRowBuilder().addComponents(menu);
+    const upper = category.charAt(0).toUpperCase() + category.slice(1);
+    const message = await client.embed(
+      {
+        title: `STRANGLE • ${upper} ROLES`,
+        desc: "Select one or more roles below. Selecting a role toggles it on or off.",
+        components: [row],
+      },
+      channel,
+    );
+
+    if (!message) {
+      return client.errNormal(
+        { error: "I couldn't send the role menu. Check my channel permissions.", type: "editreply" },
+        interaction,
+      );
+    }
+
+    data.Message = message.id;
+    await data.save();
+
+    return client.succNormal(
+      { text: "Reaction-role menu created successfully.", type: "ephemeraledit" },
+      interaction,
+    );
+  } catch (error) {
+    client.emit("errorCreate", error, "reactionroles-menu", interaction);
+  }
 };
