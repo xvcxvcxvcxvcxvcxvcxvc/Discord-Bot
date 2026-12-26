@@ -109,6 +109,44 @@ module.exports = {
     )
     .addSubcommand((subcommand) =>
       subcommand
+        .setName("roblox")
+        .setDescription("Look up a public Roblox user profile")
+        .addStringOption((option) =>
+          option
+            .setName("username")
+            .setDescription("Roblox username or user ID")
+            .setRequired(true),
+        ),
+    )
+    .addSubcommand((subcommand) =>
+      subcommand
+        .setName("social")
+        .setDescription("Find public social profile links for a username")
+        .addStringOption((option) =>
+          option
+            .setName("username")
+            .setDescription("Username or handle to look up")
+            .setRequired(true),
+        )
+        .addStringOption((option) =>
+          option
+            .setName("platform")
+            .setDescription("Limit the lookup to one platform")
+            .addChoices(
+              { name: "All platforms", value: "all" },
+              { name: "Instagram", value: "instagram" },
+              { name: "TikTok", value: "tiktok" },
+              { name: "X (Twitter)", value: "x" },
+              { name: "YouTube", value: "youtube" },
+              { name: "Twitch", value: "twitch" },
+              { name: "GitHub", value: "github" },
+              { name: "Reddit", value: "reddit" },
+              { name: "Threads", value: "threads" },
+            ),
+        ),
+    )
+    .addSubcommand((subcommand) =>
+      subcommand
         .setName("hexcolour")
         .setDescription("Get info from a color")
         .addStringOption((option) =>
