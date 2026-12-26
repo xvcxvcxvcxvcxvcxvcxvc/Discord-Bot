@@ -223,15 +223,8 @@ manager.on("shardCreate", (shard) => {
 manager.spawn();
 
 // Webhooks
-const consoleLogs = new Discord.WebhookClient({
-    id: webhook.consoleLogs.id,
-    token: webhook.consoleLogs.token,
-});
-
-const warnLogs = new Discord.WebhookClient({
-    id: webhook.warnLogs.id,
-    token: webhook.warnLogs.token,
-});
+const consoleLogs = createWebhook(webhook.consoleLogs);
+const warnLogs = createWebhook(webhook.warnLogs);
 
 process.on("unhandledRejection", (error) => {
     console.error("Unhandled promise rejection:", error);
