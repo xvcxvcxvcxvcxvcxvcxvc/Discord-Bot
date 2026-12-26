@@ -5,12 +5,12 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("serverstats")
-    .setDescription("Track server activity and display community statistics.")
+    .setDescription("Monitor server activity and community statistics.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
         .setDescription(
-          "Get information about the server stats category commands",
+          "Open the Strangle guide for this category",
         ),
     )
     .addSubcommand((subcommand) =>
