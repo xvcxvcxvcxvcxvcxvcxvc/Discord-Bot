@@ -20,6 +20,7 @@ function supportsPersonalInstall(commandName) {
 
 function isPersonalCommandAllowed(commandName, subcommand) {
   if (commandName === "help") return true;
+  if (subcommand === "help" && supportsPersonalInstall(commandName)) return true;
   const allowed = PERSONAL_COMMANDS[commandName];
   return Array.isArray(allowed) && typeof subcommand === "string" && allowed.includes(subcommand);
 }
