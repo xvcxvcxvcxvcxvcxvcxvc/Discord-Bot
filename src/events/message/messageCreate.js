@@ -218,27 +218,28 @@ module.exports = async (client, message) => {
   }
 
   // AFK system
-  afk.findOneAndDelete({ Guild: guildId, User: userId }).then(async (data) => {
-    if (data) {
-      client
-        .simpleEmbed(
-          {
-            desc: `${message.author} is no longer afk!`,
-          },
-          message.channel,
-        )
-        .then(async (m) => {
-          setTimeout(() => {
-            m.delete();
-          }, 5000);
-        });
+  afk.findOneAndDelete({ Guild: guildId, User: userId })
+    .then(async (data) => {
+      if (!data) return;
 
-      if (message.member.displayName.startsWith(`[AFK] `)) {
-        let name = message.member.displayName.replace(`[AFK] `, ``);
-        message.member.setNickname(name).catch(() => {});
+      const notice = await client.simpleEmbed(
+        { desc: message.author.toString() + " is no longer AFK!" },
+        message.channel,
+      ).catch(() => null);
+
+      if (notice) {
+        const timer = setTimeout(() => notice.delete().catch(() => null), 5_000);
+        timer.unref?.();
       }
-    }
-  });
+
+      const displayName = message.member?.displayName || "";
+      if (displayName.startsWith("[AFK] ")) {
+        await message.member.setNickname(displayName.slice(6)).catch(() => {});
+      }
+    })
+    .catch((error) => {
+      console.error("[STRANGLE AFK] Could not clear the user's AFK state:", error);
+    });
 
   if (
     !message.content.includes("@here") &&
@@ -251,80 +252,90 @@ module.exports = async (client, message) => {
       .find({ Guild: guildId, User: { $in: mentionedUserIds } })
       .lean()
       .exec()
-      .then((afkUsers) => {
+      .then(async (afkUsers) => {
         if (!afkUsers?.length) return;
 
         for (const afkUser of afkUsers) {
           const user = message.mentions.users.get(afkUser.User);
           if (!user) continue;
 
-          client.simpleEmbed(
-            { desc: `${user} is currently afk! **Reason:** ${afkUser.Message}` },
+          await client.simpleEmbed(
+            { desc: user.toString() + " is currently AFK! **Reason:** " + String(afkUser.Message || "Not provided").slice(0, 500) },
             message.channel,
-          );
+          ).catch(() => null);
         }
+      })
+      .catch((error) => {
+        console.error("[STRANGLE AFK] Could not check mentioned users:", error);
       });
   }
 
-  // Chat bot
+  // Chat bot: handle API and network failures without interrupting command handling.
   chatBotSchema
-    .findOne({ Guild: message.guild.id })
+    .findOne({ Guild: guildId })
     .lean()
     .cache("60 seconds")
     .exec()
-    .then(async (data) => {
-      if (!data) return;
-      if (message.channel.id !== data.Channel) return;
-      if (process.env.OPENAI) {
-        fetch(`https://api.openai.com/v1/chat/completions`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + process.env.OPENAI,
-          },
-          body: JSON.stringify({
-            model: "gpt-3.5-turbo",
-            messages: [
-              {
-                role: "user",
-                content: message.content,
-              },
-            ],
-          }),
-        })
-          .catch(() => {})
-          .then((res) => {
-            res.json().then((data) => {
-              if (data.error) return;
-              message.reply({ content: data.choices[0].message.content });
-            });
-          });
+    .then(async (settings) => {
+      if (!settings || message.channel.id !== settings.Channel || !process.env.OPENAI) return;
+
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        timeout: 15_000,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + process.env.OPENAI,
+        },
+        body: JSON.stringify({
+          model: process.env.STRANGLE_CHAT_MODEL || "gpt-3.5-turbo",
+          messages: [{ role: "user", content: String(message.content || "").slice(0, 4000) }],
+        }),
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error("Chat API returned HTTP " + response.status + ": " + String(payload?.error?.message || "request failed").slice(0, 300));
       }
+
+      const answer = String(payload?.choices?.[0]?.message?.content || "").trim();
+      if (!answer) return;
+
+      await message.reply({
+        content: answer.slice(0, 2000),
+        allowedMentions: { parse: [] },
+      });
+    })
+    .catch((error) => {
+      console.warn("[STRANGLE CHATBOT] Request failed:", error?.message || error);
     });
 
-  // Sticky messages
-  try {
-    Schema.findOne({
-      Guild: message.guild.id,
+  // Sticky messages: if the previous post was removed manually, recreate it.
+  void (async () => {
+    const data = await Schema.findOne({
+      Guild: guildId,
       Channel: message.channel.id,
-    }).then(async (data) => {
-      if (!data) return;
-
-      const lastStickyMessage = await message.channel.messages
-        .fetch(data.LastMessage)
-        .catch(() => {});
-      if (!lastStickyMessage) return;
-      await lastStickyMessage.delete({ timeout: 1000 });
-
-      const newMessage = await client.simpleEmbed(
-        { desc: `${data.Content}` },
-        message.channel,
-      );
-
-      data.LastMessage = newMessage.id;
-      data.save();
     });
-  } catch {}
+
+    if (!data) return;
+
+    if (data.LastMessage) {
+      const previous = await message.channel.messages.fetch(data.LastMessage).catch(() => null);
+      if (previous) await previous.delete().catch(() => null);
+    }
+
+    const newMessage = await client.simpleEmbed(
+      { desc: String(data.Content || "").slice(0, 4000) },
+      message.channel,
+    );
+    if (!newMessage?.id) return;
+
+    await Schema.updateOne(
+      { _id: data._id },
+      { $set: { LastMessage: newMessage.id } },
+    );
+  })().catch((error) => {
+    console.error("[STRANGLE STICKY] Could not refresh sticky message:", error);
+  });
 
   // Prefix
   const commandPrefix = prefix;
