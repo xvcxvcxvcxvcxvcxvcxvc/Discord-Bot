@@ -192,7 +192,7 @@ module.exports = async (client, interaction) => {
           return `**/${command.name}** — ${description}`;
         });
 
-        const description = lines.join("\\n").slice(0, 4000);
+        const description = lines.join("\n").slice(0, 4000);
         embed
           .setTitle("COMMAND DIRECTORY")
           .setDescription(description || "No commands are currently loaded.")
@@ -203,13 +203,13 @@ module.exports = async (client, interaction) => {
           .setTitle("ADD STRANGLE")
           .setDescription(
             invite
-              ? `Bring Strangle into your server and keep everything under control.\\n\\n[**Add Strangle to your server**](${invite})`
+              ? `Bring Strangle into your server and keep everything under control.\n\n[**Add Strangle to your server**](${invite})`
               : "The invite link is not configured yet. Please contact the bot administrator.",
           );
       } else if (choice === "changelogs-Bothelp") {
         embed
           .setTitle("WHAT'S NEW")
-          .setDescription("**STRANGLE  /  LATEST UPDATES**\\n\\n• Improved command handling and interaction reliability.\\n• Updated help and server-management experience.\\n• Ongoing performance and stability improvements.");
+          .setDescription("**STRANGLE  /  LATEST UPDATES**\n\n• Improved command handling and interaction reliability.\n• Updated help and server-management experience.\n• Ongoing performance and stability improvements.");
       } else {
         embed
           .setTitle("COMMAND CENTER")
