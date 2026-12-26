@@ -1,82 +1,71 @@
-const Discord = require('discord.js');
-
+const Discord = require("discord.js");
+const createWebhook = require("../../utils/webhook");
 const Functions = require("../../database/models/functions");
 
 module.exports = async (client, guild) => {
-    const webhookClient = new Discord.WebhookClient({
-        id: client.webhooks.serverLogs.id,
-        token: client.webhooks.serverLogs.token,
-    });
-
-    if (guild == undefined) return;
-
-    new Functions({
-        Guild: guild.id,
-        Prefix: client.config.discord.prefix
-    }).save();
+    if (!guild) return;
 
     try {
-        const promises = [
-            client.shard.broadcastEval(client => client.guilds.cache.size),
-            client.shard.broadcastEval(client => client.guilds.cache.reduce((acc, guild) => acc + guild.memberCount, 0)),
-        ];
-        Promise.all(promises)
-            .then(async (results) => {
-                const totalGuilds = results[0].reduce((acc, guildCount) => acc + guildCount, 0);
-                const embed = new Discord.EmbedBuilder()
-                    .setTitle("🟢 Added to a new server!")
-                    .addFields(
-                        { name: "Total servers:", value: `${totalGuilds}`, inline: true },
-                        { name: "Server name", value: `${guild.name}`, inline: true },
-                        { name: "Server ID", value: `${guild.id}`, inline: true },
-                        { name: "Server members", value: `${guild.memberCount}`, inline: true },
-                        { name: "Server owner", value: `<@!${guild.ownerId}> (${guild.ownerId})`, inline: true },
-                    )
-                    .setColor(client.config.colors.normal)
-                webhookClient.send({
-                    username: 'Strangle Logs',
-                    avatarURL: client.user.avatarURL(),
-                    embeds: [embed],
-                });
-            })
+        await Functions.updateOne(
+            { Guild: guild.id },
+            { $setOnInsert: { Prefix: client.config.discord.prefix } },
+            { upsert: true },
+        );
+    } catch (error) {
+        console.error("[STRANGLE] Could not initialize new server settings:", error);
+    }
 
-        let defaultChannel = "";
-        guild.channels.cache.forEach((channel) => {
-            if (channel.type == Discord.ChannelType.GuildText && defaultChannel == "") {
-                if (channel.permissionsFor(guild.members.me).has(Discord.PermissionFlagsBits.SendMessages)) {
-                    defaultChannel = channel;
-                }
-            }
-        })
+    try {
+        const results = await Promise.all([
+            client.shard.broadcastEval((shardClient) => shardClient.guilds.cache.size),
+        ]);
+        const totalGuilds = results[0].reduce((total, count) => total + count, 0);
+        const embed = new Discord.EmbedBuilder()
+            .setTitle("Strangle joined a server")
+            .addFields(
+                { name: "Total servers", value: String(totalGuilds), inline: true },
+                { name: "Server", value: `${guild.name} (${guild.id})`, inline: false },
+                { name: "Members", value: String(guild.memberCount), inline: true },
+                { name: "Owner", value: `<@${guild.ownerId}> (${guild.ownerId})`, inline: true },
+            )
+            .setColor(client.config.colors.normal)
+            .setTimestamp();
 
-        let row = new Discord.ActionRowBuilder()
-            .addComponents(
-                new Discord.ButtonBuilder()
-                    .setLabel("Invite")
-                    .setURL(client.config.discord.botInvite)
-                    .setStyle(Discord.ButtonStyle.Link),
-            );
+        await createWebhook(client.webhooks.serverLogs).send({
+            username: "Strangle Logs",
+            embeds: [embed],
+        }).catch((error) => console.warn("[STRANGLE LOGGING] Server join webhook unavailable:", error));
+    } catch (error) {
+        console.error("[STRANGLE] Server join reporting failed:", error);
+    }
 
-        client.embed({
-            title: "👋 Thanks for adding Strangle",
+    try {
+        const defaultChannel = guild.channels.cache.find((channel) =>
+            channel.type === Discord.ChannelType.GuildText &&
+            channel.permissionsFor(guild.members.me)?.has([
+                Discord.PermissionFlagsBits.ViewChannel,
+                Discord.PermissionFlagsBits.SendMessages,
+                Discord.PermissionFlagsBits.EmbedLinks,
+            ]),
+        );
+        if (!defaultChannel) return;
+
+        const row = new Discord.ActionRowBuilder().addComponents(
+            new Discord.ButtonBuilder()
+                .setLabel("Invite")
+                .setURL(client.config.discord.botInvite)
+                .setStyle(Discord.ButtonStyle.Link),
+        );
+        await client.embed({
+            title: "Thanks for adding Strangle",
             desc: "Moderation, music, economy, games, tickets and more.",
-            fields: [{
-                name: "Get started",
-                value: "`/help` or `.help` shows every command",
-                inline: false,
-            },
-            {
-                name: "Set up your server",
-                value: "`/setup help` for features, `.setprefix` to change the prefix",
-                inline: false,
-            },
+            fields: [
+                { name: "Get started", value: "`/help` or `.help` shows available commands." },
+                { name: "Set up your server", value: "`/setup help` shows setup options. Use `/setup logs` to choose a log channel." },
             ],
-            components: [row], 
-        }, defaultChannel)
+            components: [row],
+        }, defaultChannel);
+    } catch (error) {
+        console.error("[STRANGLE] Welcome message failed:", error);
     }
-    catch (err) {
-        console.log(err);
-    }
-
-
 };
