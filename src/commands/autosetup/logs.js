@@ -16,6 +16,15 @@ module.exports = async (client, interaction) => {
   }
 
   try {
+    const existing = await setup.schema.findOne({ Guild: interaction.guild.id }).lean();
+    if (existing?.Channel) {
+      const existingChannel = await interaction.guild.channels.fetch(existing.Channel).catch(() => null);
+      if (existingChannel?.isTextBased?.() && existingChannel.send) {
+        await client.createChannelSetup(setup.schema, existingChannel, interaction);
+        return;
+      }
+    }
+
     const everyone = interaction.guild.roles.everyone;
     const botMember = interaction.guild.members.me || await interaction.guild.members.fetchMe();
     const permissions = [
