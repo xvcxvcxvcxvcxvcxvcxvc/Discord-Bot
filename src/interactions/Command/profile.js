@@ -6,11 +6,11 @@ const ms = require("ms");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("profile")
-    .setDescription("View and customize member profiles and stats.")
+    .setDescription("View member profiles, activity and community stats.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
-        .setDescription("Get information about the profile category commands"),
+        .setDescription("Open the Strangle guide for this category"),
     )
     .addSubcommand((subcommand) =>
       subcommand.setName("create").setDescription("Create your profile"),
