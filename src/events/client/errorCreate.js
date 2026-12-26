@@ -71,7 +71,7 @@ module.exports = async (client, err, command, interaction) => {
 
     const userEmbed = new Discord.EmbedBuilder()
         .setTitle("STRANGLE • SOMETHING WENT WRONG")
-        .setDescription("That command couldn't be completed. Your server hasn't been changed by this error handler.")
+        .setDescription("That command could not be completed. Check the relevant channel or moderation log before retrying.")
         .setColor(client.config.colors.error)
         .addFields(
             {
