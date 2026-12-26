@@ -1,3 +1,5 @@
+const botClientId = process.env.DISCORD_ID || "1586437672610832524";
+
 module.exports = {
     colors: {
         succes: '#D4D4D4',
@@ -6,10 +8,10 @@ module.exports = {
     },
 
     discord: {
-        id: process.env.DISCORD_ID,
+        id: botClientId,
         prefix: '!',
         footer: "STRANGLE",
-        botInvite: `https://discord.com/oauth2/authorize?client_id=${process.env.DISCORD_ID}&scope=bot+applications.commands&permissions=8`,
+        botInvite: `https://discord.com/oauth2/authorize?client_id=${botClientId}&permissions=8&integration_type=0&scope=applications.commands+bot`,
     },
 
     wordList: `Airplane
