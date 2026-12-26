@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("fun")
-    .setDescription("Run fun commands in Strangle")
+    .setDescription("Bring more fun and interaction to your server.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
