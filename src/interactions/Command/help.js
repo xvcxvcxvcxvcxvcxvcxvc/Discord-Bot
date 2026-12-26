@@ -13,6 +13,7 @@ const COMMANDS = {
     "commands",
     "config",
     "developers",
+    "dm",
     "economy",
     "embed",
     "family",
@@ -152,6 +153,14 @@ const COMMANDS = {
       ]
     },
     {
+      "name": "Direct Messages",
+      "command": "dm",
+      "items": [
+        "history",
+        "send"
+      ]
+    },
+    {
       "name": "Economy",
       "command": "economy",
       "items": [
@@ -253,22 +262,6 @@ const COMMANDS = {
         "reroll",
         "start",
         "unpause"
-      ]
-    },
-    {
-      "name": "Server & Members",
-      "command": "guild",
-      "items": [
-        "channelinfo",
-        "emojis",
-        "info",
-        "inviteinfo",
-        "members",
-        "oldestmember",
-        "roleinfo",
-        "stealemoji",
-        "userinfo",
-        "youngestmember"
       ]
     },
     {
@@ -474,6 +467,22 @@ const COMMANDS = {
         "translate",
         "weather",
         "youtube"
+      ]
+    },
+    {
+      "name": "Server & Members",
+      "command": "guild",
+      "items": [
+        "channelinfo",
+        "emojis",
+        "info",
+        "inviteinfo",
+        "members",
+        "oldestmember",
+        "roleinfo",
+        "stealemoji",
+        "userinfo",
+        "youngestmember"
       ]
     },
     {
