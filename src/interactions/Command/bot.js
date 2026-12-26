@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("bot")
-    .setDescription("Information about the bot")
+    .setDescription("View Strangle system information, status and tools.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
