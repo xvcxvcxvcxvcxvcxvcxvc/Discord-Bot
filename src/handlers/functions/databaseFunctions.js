@@ -1,53 +1,47 @@
 module.exports = (client) => {
     client.createChannelSetup = async function (Schema, channel, interaction) {
-        Schema.findOne({ Guild: interaction.guild.id }).then(async (data) => {
-            if (data) {
-                data.Channel = channel.id;
-                data.save();
-            }
-            else {
-                new Schema({
-                    Guild: interaction.guild.id,
-                    Channel: channel.id
-                }).save();
-            }
-        });
+        if (!Schema || !channel || !interaction?.guildId || channel.guildId !== interaction.guildId) {
+            return client.errNormal({ error: "Choose a valid channel from this server.", type: "editreply" }, interaction);
+        }
 
-        client.succNormal({
-            text: `Channel has been set up successfully!`,
-            fields: [
-                {
-                    name: `📘 Channel`,
-                    value: `${channel} (${channel.id})`
-                }
-            ],
-            type: 'editreply'
-        }, interaction);
-    }
+        try {
+            await Schema.findOneAndUpdate(
+                { Guild: interaction.guildId },
+                { $set: { Channel: channel.id } },
+                { upsert: true, new: true, setDefaultsOnInsert: true },
+            );
+
+            return client.succNormal({
+                text: "Channel has been set up successfully!",
+                fields: [{ name: "📘 Channel", value: `${channel} (${channel.id})` }],
+                type: "editreply",
+            }, interaction);
+        } catch (error) {
+            console.error("[STRANGLE SETUP] Could not save channel configuration:", error);
+            return client.errNormal({ error: "I couldn't save that channel configuration. Please try again.", type: "editreply" }, interaction);
+        }
+    };
 
     client.createRoleSetup = async function (Schema, role, interaction) {
-        Schema.findOne({ Guild: interaction.guild.id }).then(async (data) => {
-            if (data) {
-                data.Role = role.id;
-                data.save();
-            }
-            else {
-                new Schema({
-                    Guild: interaction.guild.id,
-                    Role: role.id
-                }).save();
-            }
-        });
+        if (!Schema || !role || !interaction?.guildId || role.guild.id !== interaction.guildId) {
+            return client.errNormal({ error: "Choose a valid role from this server.", type: "editreply" }, interaction);
+        }
 
-        client.succNormal({
-            text: `Role has been set up successfully!`,
-            fields: [
-                {
-                    name: `📘 Role`,
-                    value: `${role} (${role.id})`
-                }
-            ],
-            type: 'editreply'
-        }, interaction);
-    }
-}
+        try {
+            await Schema.findOneAndUpdate(
+                { Guild: interaction.guildId },
+                { $set: { Role: role.id } },
+                { upsert: true, new: true, setDefaultsOnInsert: true },
+            );
+
+            return client.succNormal({
+                text: "Role has been set up successfully!",
+                fields: [{ name: "📘 Role", value: `${role} (${role.id})` }],
+                type: "editreply",
+            }, interaction);
+        } catch (error) {
+            console.error("[STRANGLE SETUP] Could not save role configuration:", error);
+            return client.errNormal({ error: "I couldn't save that role configuration. Please try again.", type: "editreply" }, interaction);
+        }
+    };
+};
