@@ -6,7 +6,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("automod")
-    .setDescription("Manage the auto mod")
+    .setDescription("Configure automated moderation and server protection.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
