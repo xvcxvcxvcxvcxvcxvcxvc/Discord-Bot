@@ -5,11 +5,11 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("fun")
-    .setDescription("Bring more fun and interaction to your server.")
+    .setDescription("Bring more interaction and entertainment to your server.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
-        .setDescription("Get information about the fun category commands"),
+        .setDescription("Open the Strangle guide for this category"),
     )
 
     // Meme Commands
