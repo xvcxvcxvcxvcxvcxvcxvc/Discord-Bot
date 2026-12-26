@@ -1,15 +1,15 @@
 <div align="center">
 
-# Discord-Bot
+# Strangle
 
-**400+ commands for running a Discord community**
+**Your server. Under control.**
 
-Manage tickets, automate moderation, host giveaways, and play music with one bot.
+A complete Discord toolkit for moderation, automation, community management, music, and more — unified under one clean Strangle experience.
 
-[![Version](https://img.shields.io/github/package-json/v/CorwinDev/Discord-Bot?style=flat-square&color=5865F2)](package.json)
+[![Version](https://img.shields.io/github/package-json/v/CorwinDev/Discord-Bot?style=flat-square&color=A3A3A3)](package.json)
 [![discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?style=flat-square&logo=discord&logoColor=white)](https://github.com/discordjs/discord.js)
 [![License](https://img.shields.io/badge/license-MIT-16826C?style=flat-square)](LICENSE)
-[![Contributors](https://img.shields.io/github/contributors/CorwinDev/Discord-Bot?style=flat-square&color=16826C)](https://github.com/CorwinDev/Discord-Bot/graphs/contributors)
+[![Contributors](https://img.shields.io/github/contributors/CorwinDev/Discord-Bot?style=flat-square&color=737373)](https://github.com/CorwinDev/Discord-Bot/graphs/contributors)
 
 **[Invite the public bot](https://discord.com/api/oauth2/authorize?client_id=860390761307439114&permissions=8&scope=bot%20applications.commands)** · **[Self-host](#self-host)** · **[Join the support server](https://discord.gg/techpoint-1016942011024158782)**
 
@@ -20,7 +20,7 @@ Manage tickets, automate moderation, host giveaways, and play music with one bot
 
 ## Features
 
-Type `/help` in Discord to browse commands by category.
+Type `/help` in Discord to open the Strangle Command Center and explore every category.
 
 | What you want to do | Tools |
 | --- | --- |
