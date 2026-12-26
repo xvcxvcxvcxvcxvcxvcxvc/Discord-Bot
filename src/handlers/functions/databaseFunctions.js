@@ -1,7 +1,17 @@
 module.exports = (client) => {
     client.createChannelSetup = async function (Schema, channel, interaction) {
-        if (!Schema || !channel || !interaction?.guildId || channel.guildId !== interaction.guildId) {
-            return client.errNormal({ error: "Choose a valid channel from this server.", type: "editreply" }, interaction);
+        if (!Schema || !channel || !interaction?.guildId || channel.guildId !== interaction.guildId || !channel.isTextBased?.() || !channel.send) {
+            return client.errNormal({ error: "Choose a valid text channel from this server.", type: "editreply" }, interaction);
+        }
+
+        const botMember = interaction.guild.members.me;
+        const botPermissions = botMember ? channel.permissionsFor(botMember) : null;
+        if (!botPermissions?.has([
+            require("discord.js").PermissionFlagsBits.ViewChannel,
+            require("discord.js").PermissionFlagsBits.SendMessages,
+            require("discord.js").PermissionFlagsBits.EmbedLinks,
+        ])) {
+            return client.errNormal({ error: "I need View Channel, Send Messages, and Embed Links in that channel to deliver logs.", type: "editreply" }, interaction);
         }
 
         try {
