@@ -12,6 +12,10 @@ const levelLogs = require("../../database/models/levelChannels");
 const Commands = require("../../database/models/customCommand");
 const CommandsSchema = require("../../database/models/customCommandAdvanced");
 const fetch = require("node-fetch");
+const {
+  DEFAULT_PREFIX,
+  runMessageCommand,
+} = require("../../assets/utils/messageCommands");
 
 /**
  *
@@ -300,13 +304,15 @@ module.exports = async (client, message) => {
   } catch {}
 
   // Prefix
+  const commandPrefix = guildSettings?.CommandPrefix || DEFAULT_PREFIX;
   const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const prefixRegex = new RegExp(
-    `^(<@!?${client.user.id}>|${escapeRegex(prefix)})\\s*`,
+    `^(<@!?${client.user.id}>|${escapeRegex(commandPrefix)})\\s*`,
+    "i",
   );
 
-  if (!prefixRegex.test(message.content.toLowerCase())) return;
-  const [, matchedPrefix] = message.content.toLowerCase().match(prefixRegex);
+  if (!prefixRegex.test(message.content)) return;
+  const [, matchedPrefix] = message.content.match(prefixRegex);
 
   const args = message.content.slice(matchedPrefix.length).trim().split(/ +/g);
   const command = args.shift().toLowerCase();
@@ -332,7 +338,7 @@ module.exports = async (client, message) => {
       .embed(
         {
           title: "Hi, i'm Bot",
-          desc: `Use with commands via Discord ${client.emotes.normal.slash} commands`,
+          desc: `Use with commands via Discord ${client.emotes.normal.slash} commands, or with the prefix \`${commandPrefix}\` (for example \`${commandPrefix}help\`)`,
           fields: [
             {
               name: "📨┆Invite me",
@@ -398,4 +404,12 @@ module.exports = async (client, message) => {
       });
     }
   }
+
+  // The slash commands, typed as a message
+  await runMessageCommand(
+    client,
+    message,
+    message.content.slice(matchedPrefix.length).trim(),
+    commandPrefix,
+  );
 };

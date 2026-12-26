@@ -36,6 +36,17 @@ module.exports = {
     )
     .addSubcommand((subcommand) =>
       subcommand
+        .setName("setprefix")
+        .setDescription("Change the prefix for message commands")
+        .addStringOption((option) =>
+          option
+            .setName("prefix")
+            .setDescription("The new prefix, for example . or !")
+            .setRequired(true),
+        ),
+    )
+    .addSubcommand((subcommand) =>
+      subcommand
         .setName("setverify")
         .setDescription("Setup the verify panel")
         .addBooleanOption((option) =>
