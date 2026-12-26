@@ -5,12 +5,12 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("announcement")
-    .setDescription("Create polished announcements for your community.")
+    .setDescription("Publish clean, polished announcements to your server.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
         .setDescription(
-          "Get information about the announcement category commands",
+          "Open the Strangle guide for this category",
         ),
     )
     .addSubcommand((subcommand) =>
