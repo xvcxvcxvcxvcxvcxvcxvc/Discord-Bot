@@ -1,8 +1,11 @@
 const discord = require('discord.js');
 
 const ticketChannels = require("../../database/models/ticketChannels");
+const { handleDestructiveEvent } = require("../../utils/antiNuke");
+const { AuditLogEvent } = require("discord.js");
 
 module.exports = async (client, channel) => {
+    await handleDestructiveEvent(client, channel.guild, channel, AuditLogEvent.ChannelDelete, "Channel deletions");
     let types = {
         0: "Text Channel",
         2: "Voice Channel",
