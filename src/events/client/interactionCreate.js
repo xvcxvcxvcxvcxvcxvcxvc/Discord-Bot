@@ -13,104 +13,120 @@ const CommandsSchema = require("../../database/models/customCommandAdvanced");
  * @returns 
  */
 module.exports = async (client, interaction) => {
-  // Commands
-  if (interaction.isCommand() || interaction.isUserContextMenuCommand()) {
-    banSchema.findOne({ User: interaction.user.id }).then(async (data) => {
-      if (data) {
+  // Slash commands and context-menu commands
+  if (interaction.isChatInputCommand() || interaction.isUserContextMenuCommand()) {
+    try {
+      const banned = await banSchema.findOne({ User: interaction.user.id }).lean();
+      if (banned) {
         return client.errNormal(
           {
-            error: "You have been banned by the developers of this bot",
+            error: "You have been banned by the developers of Strangle.",
             type: "ephemeral",
           },
           interaction,
         );
-      } else {
-        const cmd = client.commands.get(interaction.commandName);
-        if (!cmd) {
-          const cmdd = await Commands.findOne({
-            Guild: interaction.guild.id,
-            Name: interaction.commandName,
-          })
-            .lean()
-            .cache("60 seconds")
-            .exec();
-          if (cmdd) {
-            return interaction.channel.send({ content: cmdd.Responce });
+      }
+
+      const cmd = client.commands.get(interaction.commandName);
+
+      // Custom commands are guild-only. Never assume a DM interaction has a guild.
+      if (!cmd && interaction.guildId) {
+        const custom = await Commands.findOne({
+          Guild: interaction.guildId,
+          Name: interaction.commandName,
+        })
+          .lean()
+          .cache("60 seconds")
+          .exec();
+
+        if (custom) {
+          return interaction.reply({
+            content: String(custom.Responce ?? "").slice(0, 2000),
+          });
+        }
+
+        const advanced = await CommandsSchema.findOne({
+          Guild: interaction.guildId,
+          Name: interaction.commandName,
+        })
+          .lean()
+          .cache("60 seconds")
+          .exec();
+
+        if (advanced) {
+          if (advanced.Action === "Normal") {
+            return interaction.reply({
+              content: String(advanced.Responce ?? "").slice(0, 2000),
+            });
           }
 
-          const cmdx = await CommandsSchema.findOne({
-            Guild: interaction.guild.id,
-            Name: interaction.commandName,
-          })
-            .lean()
-            .cache("60 seconds")
-            .exec();
-          if (cmdx) {
-            // Remove interaction
-            if (cmdx.Action == "Normal") {
-              return interaction.reply({ content: cmdx.Responce });
-            } else if (cmdx.Action == "Embed") {
-              return client.simpleEmbed(
-                {
-                  desc: `${cmdx.Responce}`,
-                  type: "reply",
-                },
-                interaction,
-              );
-            } else if (cmdx.Action == "DM") {
-              await interaction.deferReply({ flags: Discord.MessageFlags.Ephemeral });
-              interaction.editReply({
-                content: "I have sent you something in your DMs",
+          if (advanced.Action === "Embed") {
+            return client.simpleEmbed(
+              {
+                desc: String(advanced.Responce ?? ""),
+                type: "reply",
+              },
+              interaction,
+            );
+          }
+
+          if (advanced.Action === "DM") {
+            await interaction.deferReply({
+              flags: Discord.MessageFlags.Ephemeral,
+            });
+
+            try {
+              await interaction.user.send({
+                content: String(advanced.Responce ?? "").slice(0, 2000),
               });
-              return interaction.user
-                .send({ content: cmdx.Responce })
-                .catch((e) => {
-                  client.errNormal(
-                    {
-                      error: "I can't DM you, maybe you have DM turned off!",
-                      type: "ephemeral",
-                    },
-                    interaction,
-                  );
-                });
+              return interaction.editReply({
+                content: "I've sent you a direct message.",
+              });
+            } catch {
+              return interaction.editReply({
+                content: "I couldn't DM you. Check your server privacy settings and try again.",
+              });
             }
           }
         }
-        if (
-          interaction.options._subcommand !== null &&
-          interaction.options.getSubcommand() == "help"
-        ) {
-          const commands = interaction.client.commands
-            .filter((x) => x.data.name == interaction.commandName)
-            .map((x) =>
-              x.data.options
-                .map((c) => "`" + c.name + "` - " + c.description)
-                .join("\n"),
-            );
-
-          return client.embed(
-            {
-              title: `STRANGLE  •  COMMAND GUIDE`,
-              desc: `Explore the available commands in **/${interaction.commandName}**.\n\n${commands}`,
-              type: "reply",
-            },
-            interaction,
-          );
-        }
-
-        if (cmd)
-          cmd
-            .run(client, interaction, interaction.options._hoistedOptions)
-            .catch((err) => {
-              client.emit(
-                "errorCreate",
-                err,
-                interaction.commandName,
-                interaction,
-              );
-            });
       }
-    });
+
+      // Use the public options API rather than discord.js internal properties.
+      if (
+        interaction.isChatInputCommand() &&
+        interaction.options.getSubcommand(false) === "help"
+      ) {
+        const command = client.commands.get(interaction.commandName);
+        const commands = (command?.data.options ?? [])
+          .filter((option) => option.type === Discord.ApplicationCommandOptionType.Subcommand)
+          .map((option) => `\`\`${option.name}\`\` — ${option.description}`)
+          .join("\n");
+
+        return client.embed(
+          {
+            title: "STRANGLE  •  COMMAND GUIDE",
+            desc: `Explore the available commands in **/${interaction.commandName}**.\n\n${commands || "No subcommands are listed for this command."}`,
+            type: "reply",
+          },
+          interaction,
+        );
+      }
+
+      if (cmd) {
+        try {
+          return await cmd.run(
+            client,
+            interaction,
+            interaction.options?._hoistedOptions ?? [],
+          );
+        } catch (error) {
+          client.emit("errorCreate", error, interaction.commandName, interaction);
+          return;
+        }
+      }
+    } catch (error) {
+      client.emit("errorCreate", error, interaction.commandName, interaction);
+    }
   }
 
   // Verify system
