@@ -7,11 +7,11 @@ module.exports = {
 
   data: new SlashCommandBuilder()
     .setName("images")
-    .setDescription("Create, find and share images with your community.")
+    .setDescription("Find and share images with your community.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
-        .setDescription("Get information about the message category commands"),
+        .setDescription("Open the Strangle guide for this category"),
     )
     .addSubcommandGroup((group) =>
       group
