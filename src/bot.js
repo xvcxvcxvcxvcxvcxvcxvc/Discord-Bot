@@ -1,5 +1,6 @@
 const Discord = require("discord.js");
 const fs = require("fs");
+const createWebhook = require("./utils/webhook");
 
 const { Connectors } = require("shoukaku");
 const { Kazagumo } = require("kazagumo");
@@ -126,15 +127,9 @@ client.playerManager = new Map();
 client.queue = new Map();
 
 // Webhooks
-const consoleLogs = new Discord.WebhookClient({
-    id: client.webhooks.consoleLogs.id,
-    token: client.webhooks.consoleLogs.token,
-});
+const consoleLogs = createWebhook(client.webhooks.consoleLogs);
 
-const warnLogs = new Discord.WebhookClient({
-    id: client.webhooks.warnLogs.id,
-    token: client.webhooks.warnLogs.token,
-});
+const warnLogs = createWebhook(client.webhooks.warnLogs);
 
 // Load handlers
 fs.readdirSync("./src/handlers").forEach((dir) => {
