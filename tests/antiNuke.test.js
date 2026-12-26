@@ -38,3 +38,21 @@ test("Anti-Nuke removes stale executor entries to bound memory use", () => {
   assert.equal(activity.has("old:user"), false);
   assert.equal(activity.has("active:user"), true);
 });
+
+test("Anti-Nuke preserves activity using each guild's own configured window", () => {
+  const activity = new Map();
+  recordActivity(activity, "long-window:guild", 1000, 60_000);
+  recordActivity(activity, "short-window:guild", 12_000, 5_000);
+
+  assert.equal(activity.has("long-window:guild"), true);
+  assert.equal(activity.has("short-window:guild"), true);
+});
+
+test("Anti-Nuke resets a counter when that guild's configured window changes", () => {
+  const activity = new Map();
+  recordActivity(activity, "guild:user", 1000, 60_000);
+  const next = recordActivity(activity, "guild:user", 2000, 5_000);
+
+  assert.equal(next.count, 1);
+  assert.equal(next.windowMs, 5_000);
+});
