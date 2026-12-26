@@ -31,7 +31,7 @@ module.exports = {
       },
       interaction,
     );
-    if (!allowed) return;
+    if (allowed === false) return;
 
     await interaction.deferReply({ ephemeral: true });
     const enabled = interaction.options.getBoolean("enabled", true);
