@@ -2,12 +2,12 @@ const Discord = require('discord.js');
 
 module.exports = (client) => {
     client.buttonReactions = async function (id, reactions) {
-        var labels = [];
-        var sendComponents = [];
+        const labels = [];
+        const sendComponents = [];
 
         reactions.map((emoji) => {
             let btn = new Discord.ButtonBuilder()
-                .setStyle(Discord.ButtonStyle.Primary)
+                .setStyle(Discord.ButtonStyle.Secondary)
                 .setEmoji(`${emoji}`)
                 .setCustomId(`reaction_button-${emoji}`);
             return labels.push(btn);
