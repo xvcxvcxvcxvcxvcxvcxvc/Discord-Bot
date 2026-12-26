@@ -1,9 +1,11 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-const Schema = new mongoose.Schema({
-    Guild: String,
-    User: String,
-    Messages: Number,
+const schema = new mongoose.Schema({
+  Guild: { type: String, required: true },
+  User: { type: String, required: true },
+  Messages: { type: Number, default: 0 },
 });
 
-module.exports = mongoose.model("messages", Schema);
+schema.index({ Guild: 1, User: 1 });
+
+module.exports = mongoose.models.messages || mongoose.model("messages", schema);
