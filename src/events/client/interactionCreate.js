@@ -129,6 +129,66 @@ module.exports = async (client, interaction) => {
     }
   }
 
+  // Main /help panel: handle every option exposed by the help select menu.
+  if (interaction.isStringSelectMenu() && interaction.customId === "Bot-helppanel") {
+    try {
+      const choice = interaction.values?.[0];
+      const embed = new Discord.EmbedBuilder()
+        .setColor(client.config.colors.normal)
+        .setAuthor({
+          name: "STRANGLE  /  COMMAND CENTER",
+          iconURL: client.user.displayAvatarURL({ size: 256 }),
+        })
+        .setTimestamp();
+
+      if (choice === "commands-Bothelp") {
+        const commands = [...client.commands.values()]
+          .map((command) => command?.data?.toJSON?.() ?? command?.data)
+          .filter((command) => command?.name)
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        const lines = commands.map((command) => {
+          const description = String(command.description || "No description available").replace(/\\s+/g, " ").trim();
+          return `**/${command.name}** — ${description}`;
+        });
+
+        const description = lines.join("\\n").slice(0, 4000);
+        embed
+          .setTitle("COMMAND DIRECTORY")
+          .setDescription(description || "No commands are currently loaded.")
+          .setFooter({ text: `${commands.length} commands available  /  STRANGLE` });
+      } else if (choice === "invite-Bothelp") {
+        const invite = client.config.discord.botInvite;
+        embed
+          .setTitle("ADD STRANGLE")
+          .setDescription(
+            invite
+              ? `Bring Strangle into your server and keep everything under control.\\n\\n[**Add Strangle to your server**](${invite})`
+              : "The invite link is not configured yet. Please contact the bot administrator.",
+          );
+      } else if (choice === "changelogs-Bothelp") {
+        embed
+          .setTitle("WHAT'S NEW")
+          .setDescription("**STRANGLE  /  LATEST UPDATES**\\n\\n• Improved command handling and interaction reliability.\\n• Updated help and server-management experience.\\n• Ongoing performance and stability improvements.");
+      } else {
+        embed
+          .setTitle("COMMAND CENTER")
+          .setDescription("Choose a section from the menu to continue.");
+      }
+
+      return interaction.update({ embeds: [embed], components: interaction.message.components });
+    } catch (error) {
+      client.emit("errorCreate", error, "help-panel", interaction);
+      if (!interaction.replied && !interaction.deferred) {
+        return interaction.reply({
+          content: "I couldn't load that help section. Please try again.",
+          flags: Discord.MessageFlags.Ephemeral,
+        }).catch(() => null);
+      }
+      return;
+    }
+  }
+
   // Verification: expire unanswered CAPTCHAs and handle API/database failures.
   if (interaction.isButton() && interaction.customId === "Bot_verify") {
     if (!interaction.inGuild() || !interaction.guild || !interaction.channel) {
