@@ -1,7 +1,31 @@
 const Schema = require("../../database/models/logChannels");
 const Discord = require("discord.js");
+const createWebhook = require("../../utils/webhook");
 
 module.exports = async (client) => {
+    const commandLogs = createWebhook(client.webhooks?.commandLogs);
+
+    client.logCommand = async function ({ command, user, guild, channel, source }) {
+        try {
+            if (!commandLogs || !user) return;
+            const embed = new Discord.EmbedBuilder()
+                .setTitle("Command used")
+                .addFields(
+                    { name: "Command", value: String(command || "Unknown").slice(0, 250), inline: true },
+                    { name: "Source", value: String(source || "Unknown"), inline: true },
+                    { name: "User", value: `${user.tag || user.username || "Unknown"} (${user.id})`.slice(0, 1024), inline: false },
+                    { name: "Server", value: guild ? `${guild.name} (${guild.id})`.slice(0, 1024) : "Direct message", inline: false },
+                    { name: "Channel", value: channel?.id ? `#${channel.name || "channel"} (${channel.id})`.slice(0, 1024) : "Unavailable", inline: false },
+                )
+                .setColor(client.config.colors.normal)
+                .setTimestamp();
+
+            await commandLogs.send({ username: "Strangle Command Logs", embeds: [embed] });
+        } catch (error) {
+            console.error("[STRANGLE LOGGING] Command usage log failed:", error);
+        }
+    };
+
     // Resolve the configured server log channel from cache or API. A stale or
     // inaccessible channel should disable logging for that server, not crash events.
     client.getLogs = async function (guildId) {
