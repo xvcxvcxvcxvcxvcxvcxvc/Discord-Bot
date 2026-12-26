@@ -6,7 +6,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("embed")
-    .setDescription("Create and publish custom embedded messages.")
+    .setDescription("Design and publish custom Discord embeds.")
     .addChannelOption((option) =>
       option
         .setName("channel")
