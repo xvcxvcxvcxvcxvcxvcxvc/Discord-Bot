@@ -37,7 +37,7 @@ async function checkMessage(client, message) {
       : "Links are not allowed in this server.";
 
     const warning = await message.channel.send({
-      content: \x24{message.author},
+      content: message.author.toString(),
       embeds: [
         new Discord.EmbedBuilder()
           .setColor(client.config.colors.normal)
