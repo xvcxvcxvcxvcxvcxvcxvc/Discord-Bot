@@ -2,7 +2,7 @@
 // an object that behaves like the interaction the command files expect.
 const banSchema = require("../../database/models/userBans");
 
-const DEFAULT_PREFIX = ".";
+const DEFAULT_PREFIX = "!";
 const SUBCOMMAND = 1;
 const GROUP = 2;
 // Which category wins when several have a subcommand with the same name.
@@ -322,4 +322,19 @@ async function runMessageCommand(client, message, input, prefix) {
   return true;
 }
 
-module.exports = { DEFAULT_PREFIX, runMessageCommand, resolve, tokenize };
+function resolveMessagePrefix(guildSettings, configuredPrefix) {
+  return [
+    guildSettings?.CommandPrefix,
+    guildSettings?.Prefix,
+    configuredPrefix,
+    DEFAULT_PREFIX,
+  ].find((prefix) => typeof prefix === "string" && prefix.length > 0);
+}
+
+module.exports = {
+  DEFAULT_PREFIX,
+  resolveMessagePrefix,
+  runMessageCommand,
+  resolve,
+  tokenize,
+};
