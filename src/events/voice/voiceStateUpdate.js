@@ -2,145 +2,57 @@ const Discord = require("discord.js");
 const voiceSchema = require("../../database/models/voice");
 const channelSchema = require("../../database/models/voiceChannels");
 
-module.exports = (client, oldState, newState) => {
-  if (oldState.channelId == newState.channelId) {
-    if (oldState.serverDeaf == false && newState.selfDeaf == true) return;
-    if (oldState.serverDeaf == true && newState.selfDeaf == false) return;
-    if (oldState.serverMute == false && newState.serverMute == true) return;
-    if (oldState.serverMute == true && newState.serverMute == false) return;
-    if (oldState.selfDeaf == false && newState.selfDeaf == true) return;
-    if (oldState.selfDeaf == true && newState.selfDeaf == false) return;
-    if (oldState.selfMute == false && newState.selfMute == true) return;
-    if (oldState.selfMute == true && newState.selfMute == false) return;
-    if (oldState.selfVideo == false && newState.selfVideo == true) return;
-    if (oldState.selfVideo == true && newState.selfVideo == false) return;
-    if (oldState.streaming == false && newState.streaming == true) return;
-    if (oldState.streaming == true && newState.streaming == false) return;
-  }
+module.exports = async (client, oldState, newState) => {
+  const guild = newState.guild || oldState.guild;
+  if (!guild || oldState.channelId === newState.channelId) return;
 
-  var guildID = newState.guild.id || oldState.guild.id;
+  try {
+    const settings = await voiceSchema.findOne({ Guild: guild.id });
+    if (!settings) return;
 
-  voiceSchema.findOne({ Guild: guildID }).then(async (data) => {
-    if (data) {
-      channelSchema
-        .findOne({ Guild: guildID, Channel: oldState.channelId })
-        .then(async (err, data2) => {
-          if (data2) {
-            let channel = client.channels.cache.get(data2.Channel);
-            let memberCount = channel.members.size;
-
-            if (memberCount < 1 || memberCount == 0) {
-              if (data.ChannelCount) {
-                try {
-                  try {
-                    data.ChannelCount -= 1;
-                    data.save().catch((e) => {});
-                  } catch {}
-                } catch {}
-              }
-
-              try {
-                var remove = await channelSchema.deleteOne({
-                  Channel: oldState.channelId,
-                });
-                return oldState.channel.delete().catch((e) => {});
-              } catch {}
-            }
-          }
-        });
-
-      const user = await client.users.fetch(newState.id);
-      const member = newState.guild.members.cache.get(user.id);
-
-      try {
-        if (newState.channel.id === data.Channel) {
-          channelSchema
-            .findOne({ Guild: guildID, Channel: oldState.channelId })
-            .then(async (data2) => {
-              if (data2) {
-                let channel = client.channels.cache.get(data2.Channel);
-                let memberCount = channel.members.size;
-
-                if (memberCount < 1 || memberCount == 0) {
-                  if (data.ChannelCount) {
-                    try {
-                      data.ChannelCount -= 1;
-                      data.save().catch((e) => {});
-                    } catch {}
-                  }
-
-                  try {
-                    var remove = await channelSchema.deleteOne({
-                      Channel: oldState.channelId,
-                    });
-                    return oldState.channel.delete().catch((e) => {});
-                  } catch {}
-                }
-              }
-            });
-
-          if (data.ChannelCount) {
-            data.ChannelCount += 1;
-            data.save();
-          } else {
-            data.ChannelCount = 1;
-            data.save();
-          }
-
-          let channelName = data.ChannelName;
-          channelName = channelName.replace(`{emoji}`, "🔊");
-          channelName = channelName.replace(
-            `{channel name}`,
-            `Voice ${data.ChannelCount}`,
-          );
-          channelName = channelName.replace(
-            `{channel count}`,
-            `${data.ChannelCount}`,
-          );
-          channelName = channelName.replace(`{member}`, `${user.username}`);
-          channelName = channelName.replace(`{member tag}`, `${user.tag}`);
-
-          const channel = await newState.guild.channels.create({
-            name: "⌛",
-            type: Discord.ChannelType.GuildVoice,
-            parent: data.Category,
-          });
-
-          if (member.voice.setChannel(channel)) {
-            channel.edit({ name: channelName });
-          }
-
-          new channelSchema({
-            Guild: guildID,
-            Channel: channel.id,
-          }).save();
-        } else {
-          channelSchema
-            .findOne({ Guild: guildID, Channel: oldState.channelID })
-            .then(async (data2) => {
-              if (data2) {
-                let channel = client.channels.cache.get(data2.Channel);
-                let memberCount = channel.members.size;
-
-                if (memberCount < 1 || memberCount == 0) {
-                  if (data.ChannelCount) {
-                    try {
-                      data.ChannelCount -= 1;
-                      data.save().catch((e) => {});
-                    } catch {}
-                  }
-
-                  try {
-                    var remove = await channelSchema.deleteOne({
-                      Channel: oldState.channelID,
-                    });
-                    return oldState.channel.delete().catch((e) => {});
-                  } catch {}
-                }
-              }
-            });
-        }
-      } catch {}
+    // Delete an empty temporary room after its last member leaves.
+    if (oldState.channelId) {
+      const tracked = await channelSchema.findOne({ Guild: guild.id, Channel: oldState.channelId });
+      const oldChannel = oldState.channel || await guild.channels.fetch(oldState.channelId).catch(() => null);
+      if (tracked && oldChannel && oldChannel.members.size === 0) {
+        await channelSchema.deleteOne({ Guild: guild.id, Channel: oldState.channelId });
+        await oldChannel.delete("Temporary voice channel is empty").catch(() => {});
+      }
     }
-  });
+
+    // Joining the configured trigger creates a private room owned by the member.
+    if (newState.channelId && newState.channelId === settings.Channel) {
+      const member = newState.member || await guild.members.fetch(newState.id);
+      const category = settings.Category ? await guild.channels.fetch(settings.Category).catch(() => null) : null;
+      const count = (settings.ChannelCount || 0) + 1;
+      settings.ChannelCount = count;
+      await settings.save();
+
+      let name = (settings.ChannelName || "🔊 Voice {channel count}")
+        .replaceAll("{emoji}", "🔊")
+        .replaceAll("{channel name}", `Voice ${count}`)
+        .replaceAll("{channel count}", String(count))
+        .replaceAll("{member}", member.user.username)
+        .replaceAll("{member tag}", member.user.tag || member.user.username)
+        .slice(0, 100);
+
+      const room = await guild.channels.create({
+        name,
+        type: Discord.ChannelType.GuildVoice,
+        parent: category?.type === Discord.ChannelType.GuildCategory ? category.id : null,
+        permissionOverwrites: [
+          { id: member.id, allow: [Discord.PermissionFlagsBits.Connect, Discord.PermissionFlagsBits.ManageChannels, Discord.PermissionFlagsBits.MoveMembers] }
+        ],
+        reason: `Temporary voice room for ${member.user.tag || member.id}`
+      });
+
+      await channelSchema.create({ Guild: guild.id, Channel: room.id, Owner: member.id });
+      await member.voice.setChannel(room).catch(async () => {
+        await channelSchema.deleteOne({ Guild: guild.id, Channel: room.id });
+        await room.delete("Could not move owner into temporary voice channel").catch(() => {});
+      });
+    }
+  } catch (error) {
+    console.error("[STRANGLE] VoiceMaster handler error:", error);
+  }
 };
