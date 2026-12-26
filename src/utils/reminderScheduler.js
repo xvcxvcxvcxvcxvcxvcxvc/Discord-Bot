@@ -13,13 +13,19 @@ async function deliverDueReminders(client) {
     const now = Date.now();
     const due = await Reminder.find({
       endTime: { $lte: now },
-      $or: [
-        { NextAttemptAt: { $lte: now } },
-        { NextAttemptAt: { $exists: false } },
-      ],
-      $or: [
-        { Attempts: { $lt: MAX_ATTEMPTS } },
-        { Attempts: { $exists: false } },
+      $and: [
+        {
+          $or: [
+            { NextAttemptAt: { $lte: now } },
+            { NextAttemptAt: { $exists: false } },
+          ],
+        },
+        {
+          $or: [
+            { Attempts: { $lt: MAX_ATTEMPTS } },
+            { Attempts: { $exists: false } },
+          ],
+        },
       ],
     })
       .sort({ endTime: 1 })
