@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("economy")
-    .setDescription("Play the economy game in your server")
+    .setDescription("Manage your community economy, balance and rewards.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
