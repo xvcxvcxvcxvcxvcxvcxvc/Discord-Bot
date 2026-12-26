@@ -6,6 +6,7 @@ const createWebhook = require("../../utils/webhook");
 
 module.exports = async (client) => {
   const startLogs = createWebhook(client.webhooks.startLogs);
+  require("../../utils/reminderScheduler").startReminderScheduler(client);
 
   console.log(`\u001b[0m`);
   console.log(
