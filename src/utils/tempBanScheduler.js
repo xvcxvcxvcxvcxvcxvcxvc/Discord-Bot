@@ -89,7 +89,7 @@ async function sweepExpiredTempBans(client) {
           console.error("[STRANGLE TEMPBAN] Could not schedule a retry:", updateError);
         });
         console.error(
-          \`[STRANGLE TEMPBAN] Could not expire \${claimed.userId} in \${claimed.guildId}; retry \${retries} scheduled.\`,
+          `[STRANGLE TEMPBAN] Could not expire ${claimed.userId} in ${claimed.guildId}; retry ${retries} scheduled.`,
           error?.message || error,
         );
       }
