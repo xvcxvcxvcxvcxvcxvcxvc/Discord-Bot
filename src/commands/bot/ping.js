@@ -1,53 +1,43 @@
-const Discord = require("discord.js");
 const mongoose = require("mongoose");
 
 /**
  * @type {import("../../typings.d").Command}
  */
-module.exports = async (client, interaction, args) => {
-  client
-    .simpleEmbed(
-      {
-        desc: `${client.emotes.animated.loading} Calculating ping...`,
-        type: "editreply",
-      },
-      interaction,
-    )
-    .then((resultMessage) => {
-      const ping = Math.floor(
-        resultMessage.createdTimestamp - interaction.createdTimestamp,
-      );
+module.exports = async (client, interaction) => {
+  const startedAt = Date.now();
 
-      mongoose.connection.db.admin().ping(function (err, result) {
-        var mongooseSeconds = (result.ok % 60000) / 1000;
-        var pingSeconds = (ping % 60000) / 1000;
-        var apiSeconds = (client.ws.ping % 60000) / 1000;
+  await client.simpleEmbed(
+    {
+      desc: "Checking Strangle's connections…",
+      type: "editreply",
+    },
+    interaction,
+  );
 
-        client.embed(
-          {
-            title: `${client.emotes.normal.pong} STRANGLE  •  CONNECTION STATUS`,
-            desc: `Live response times across Strangle services.`,
-            fields: [
-              {
-                name: "◈ STRANGLE RESPONSE",
-                value: `${ping}ms (${pingSeconds}s)`,
-                inline: true,
-              },
-              {
-                name: "◈ DISCORD API",
-                value: `${client.ws.ping}ms (${apiSeconds}s)`,
-                inline: true,
-              },
-              {
-                name: "◈ DATABASE",
-                value: `${result.ok}ms (${mongooseSeconds}s)`,
-                inline: true,
-              },
-            ],
-            type: "editreply",
-          },
-          interaction,
-        );
-      });
-    });
+  const responseMs = Date.now() - startedAt;
+  const gatewayMs = Number.isFinite(client.ws.ping) ? Math.round(client.ws.ping) : null;
+
+  let databaseMs = null;
+  try {
+    const databaseStartedAt = Date.now();
+    await mongoose.connection.db.admin().ping();
+    databaseMs = Date.now() - databaseStartedAt;
+  } catch (error) {
+    client.emit("errorCreate", error, "bot-ping-database", interaction);
+  }
+
+  const format = (value) => value === null ? "Unavailable" : `${value} ms`;
+  return client.embed(
+    {
+      title: "STRANGLE  /  CONNECTION STATUS",
+      desc: "A live health check of the services Strangle depends on.",
+      fields: [
+        { name: "BOT RESPONSE", value: format(responseMs), inline: true },
+        { name: "DISCORD GATEWAY", value: format(gatewayMs), inline: true },
+        { name: "DATABASE", value: format(databaseMs), inline: true },
+      ],
+      type: "editreply",
+    },
+    interaction,
+  );
 };
