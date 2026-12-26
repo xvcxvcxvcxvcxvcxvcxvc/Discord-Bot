@@ -7,7 +7,7 @@ module.exports = {
 
   data: new SlashCommandBuilder()
     .setName("images")
-    .setDescription("See all the images in Strangle")
+    .setDescription("Create, find and share images with your community.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
