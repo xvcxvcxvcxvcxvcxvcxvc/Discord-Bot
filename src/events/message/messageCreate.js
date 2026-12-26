@@ -428,6 +428,14 @@ module.exports = async (client, message) => {
     .cache("60 seconds")
     .exec();
   if (cmdx) {
+    void client.logCommand?.({
+      command: commandPrefix + command,
+      user: message.author,
+      guild: message.guild,
+      channel: message.channel,
+      source: "Advanced custom prefix command",
+    }).catch(() => {});
+
     if (cmdx.Action == "Normal") {
       return message.channel.send({ content: cmdx.Responce });
     } else if (cmdx.Action == "Embed") {
