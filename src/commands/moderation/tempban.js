@@ -1,5 +1,6 @@
 const Discord = require("discord.js");
 const TempSchema = require("../../database/models/tempban");
+const { getModerationHierarchyError } = require("../../utils/moderationChecks");
 
 const MAX_DURATION_MINUTES = 525_600;
 
@@ -14,7 +15,7 @@ module.exports = async (client, interaction) => {
 
   const guild = interaction.guild;
   const target = interaction.options.getUser("user", true);
-  const time = interaction.options.getNumber("time", true);
+  const time = interaction.options.getInteger("time", true);
   const reason = (interaction.options.getString("reason") || "Not given").trim().slice(0, 500);
 
   if (!Number.isFinite(time) || time < 1 || time > MAX_DURATION_MINUTES) {
@@ -32,27 +33,12 @@ module.exports = async (client, interaction) => {
   }
 
   let member = await guild.members.fetch(target.id).catch(() => null);
-  const actor = await guild.members.fetch(interaction.user.id).catch(() => null);
-  if (!actor) {
-    return client.errNormal({ error: "I couldn't verify your server role hierarchy. Please try again.", type: "editreply" }, interaction);
-  }
-  const actorIsOwner = interaction.user.id === guild.ownerId;
-  const actorIsAdmin = actor.permissions.has(Discord.PermissionFlagsBits.Administrator);
-
-  if (member && !actorIsOwner && !actorIsAdmin) {
-    if (actor?.roles?.highest?.comparePositionTo(member.roles.highest) <= 0) {
-      return client.errNormal({
-        error: "Your highest role must be above the target's highest role to temp-ban them.",
-        type: "editreply",
-      }, interaction);
+  if (member) {
+    const actor = await guild.members.fetch(interaction.user.id).catch(() => null);
+    const hierarchyError = getModerationHierarchyError(guild, actor, member, "ban");
+    if (hierarchyError) {
+      return client.errNormal({ error: hierarchyError, type: "editreply" }, interaction);
     }
-  }
-
-  if (member && !member.bannable) {
-    return client.errNormal({
-      error: "I cannot ban that member. Check my Ban Members permission and make sure my highest role is above theirs.",
-      type: "editreply",
-    }, interaction);
   }
 
   const expires = new Date(Date.now() + Math.floor(time * 60_000));
