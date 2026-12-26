@@ -1,6 +1,9 @@
 const discord = require('discord.js');
+const { handleDestructiveEvent } = require('../../utils/antiNuke');
+const { AuditLogEvent } = require('discord.js');
 
 module.exports = async (client, role) => {
+    await handleDestructiveEvent(client, role.guild, role, AuditLogEvent.RoleDelete, "Role deletions");
     const logsChannel = await client.getLogs(role.guild.id);
     if (!logsChannel) return;
 
