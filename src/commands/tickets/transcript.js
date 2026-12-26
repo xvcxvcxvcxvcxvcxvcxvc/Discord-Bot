@@ -46,7 +46,7 @@ module.exports = async (client, interaction, args) => {
                 return client
                   .simpleEmbed(
                     {
-                      desc: `${client.emotes.animated.loading}・Transcript saving...`,
+                      desc: `${client.emotes.animated.loading} Transcript saving...`,
                       type: type,
                     },
                     interaction,

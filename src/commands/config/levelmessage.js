@@ -21,7 +21,7 @@ module.exports = async (client, interaction, args) => {
   if (message.toUpperCase() == "HELP") {
     return client.embed(
       {
-        title: `ℹ️・Level message options`,
+        title: `ℹ️ Level message options`,
         desc: `These are the level message name options: \n
             \`{user:username}\` - User's username
             \`{user:discriminator}\` - User's discriminator
@@ -67,7 +67,7 @@ module.exports = async (client, interaction, args) => {
           text: `The level message has been set successfully`,
           fields: [
             {
-              name: `💬┆Message`,
+              name: `💬 Message`,
               value: `${message}`,
               inline: true,
             },

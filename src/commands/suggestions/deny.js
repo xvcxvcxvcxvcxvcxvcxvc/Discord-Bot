@@ -28,7 +28,7 @@ module.exports = async (client, interaction, args) => {
 
     client.embed(
       {
-        title: `${client.emotes.normal.error}・Suggestion denied`,
+        title: `${client.emotes.normal.error} Suggestion denied`,
         desc: `\`\`\`${embedData.description}\`\`\``,
         color: client.config.colors.error,
         author: {
@@ -49,11 +49,11 @@ module.exports = async (client, interaction, args) => {
         client
           .embed(
             {
-              title: `${client.emotes.normal.check}・Suggestion denied`,
+              title: `${client.emotes.normal.check} Suggestion denied`,
               desc: `Your suggestion in ${interaction.guild.name} has been denied by a moderator!`,
               fields: [
                 {
-                  name: `💬┆Suggestion`,
+                  name: `💬 Suggestion`,
                   value: `${embedData.description}`,
                 },
               ],
@@ -69,7 +69,7 @@ module.exports = async (client, interaction, args) => {
         text: "Suggestion successfully denied",
         fields: [
           {
-            name: `💬┆Suggestion`,
+            name: `💬 Suggestion`,
             value: `${embedData.description}`,
           },
         ],

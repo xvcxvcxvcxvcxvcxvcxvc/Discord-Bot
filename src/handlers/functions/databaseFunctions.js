@@ -17,7 +17,7 @@ module.exports = (client) => {
             text: `Channel has been set up successfully!`,
             fields: [
                 {
-                    name: `📘┆Channel`,
+                    name: `📘 Channel`,
                     value: `${channel} (${channel.id})`
                 }
             ],
@@ -43,7 +43,7 @@ module.exports = (client) => {
             text: `Role has been set up successfully!`,
             fields: [
                 {
-                    name: `📘┆Role`,
+                    name: `📘 Role`,
                     value: `${role} (${role.id})`
                 }
             ],

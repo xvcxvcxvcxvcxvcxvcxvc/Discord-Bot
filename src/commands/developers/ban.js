@@ -49,10 +49,10 @@ module.exports = async (client, interaction, args) => {
         );
 
         let embedLogs = new Discord.EmbedBuilder()
-          .setTitle(`🔨・Ban added`)
+          .setTitle(`🔨 Ban added`)
           .setDescription(`<@!${member.id}> (${member.id}) banned from the bot`)
           .addFields({
-            name: "👤┆Banned By",
+            name: "👤 Banned By",
             value: `${interaction.user} (${interaction.user.tag})`,
             inline: true,
           })
@@ -60,7 +60,7 @@ module.exports = async (client, interaction, args) => {
           .setFooter({ text: client.config.discord.footer })
           .setTimestamp();
         webhookClientLogs.send({
-          username: "Bot Bans",
+          username: "Strangle Bans",
           embeds: [embedLogs],
         });
       }
@@ -78,12 +78,12 @@ module.exports = async (client, interaction, args) => {
           );
 
           let embedLogs = new Discord.EmbedBuilder()
-            .setTitle(`🔨・Ban removed`)
+            .setTitle(`🔨 Ban removed`)
             .setDescription(
               `<@!${member.id}> (${member.id}) unbanned from the bot`,
             )
             .addFields({
-              name: "👤┆Unbanned By",
+              name: "👤 Unbanned By",
               value: `${interaction.user} (${interaction.user.tag})`,
               inline: true,
             })
@@ -91,7 +91,7 @@ module.exports = async (client, interaction, args) => {
             .setFooter({ text: client.config.discord.footer })
             .setTimestamp();
           webhookClientLogs.send({
-            username: "Bot Bans",
+            username: "Strangle Bans",
             embeds: [embedLogs],
           });
         });

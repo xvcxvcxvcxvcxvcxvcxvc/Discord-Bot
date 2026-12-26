@@ -75,7 +75,7 @@ module.exports = async (client, interaction, args) => {
       text: `Jumped to ${formatTime(position)}`,
       fields: [
         {
-          name: `${client.emotes.normal.music}┆Progress`,
+          name: `${client.emotes.normal.music} Progress`,
           value: `${formatTime(position)} ┃ ${bar} ┃ ${formatTime(duration)}`,
           inline: false,
         },

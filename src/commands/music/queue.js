@@ -48,7 +48,7 @@ module.exports = async (client, interaction, args) => {
   const rows = [];
   for (let index = start; index < Math.min(start + PAGE_SIZE, queue.length); index += 1) {
     const track = queue[index];
-    rows.push(`**[#${index + 1}]**┆${shortTitle(track.title, 45)} (${requestedBy(track)})`);
+    rows.push(`**[#${index + 1}]** ${shortTitle(track.title, 45)} (${requestedBy(track)})`);
   }
 
   const status = rows.length
@@ -58,7 +58,7 @@ module.exports = async (client, interaction, args) => {
 
   return client.embed(
     {
-      title: `${client.emotes.normal.music}・Songs queue - ${interaction.guild.name}`,
+      title: `${client.emotes.normal.music} Songs queue - ${interaction.guild.name}`,
       desc: status,
       thumbnail,
       fields: [

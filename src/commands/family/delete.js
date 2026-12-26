@@ -20,7 +20,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `${client.emotes.normal.error}・Reset family`,
+      title: `${client.emotes.normal.error} Reset family`,
       desc: `Are you sure you want to reset your family?`,
       components: [row],
       type: "editreply",

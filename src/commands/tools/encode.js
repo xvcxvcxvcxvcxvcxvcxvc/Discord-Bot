@@ -13,16 +13,16 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `${client.emotes.normal.check}・Success!`,
+      title: `${client.emotes.normal.check} Success!`,
       desc: `I converted text to binary text`,
       fields: [
         {
-          name: "📥┇Input",
+          name: "📥 Input",
           value: `\`\`\`${text}\`\`\``,
           inline: false,
         },
         {
-          name: "📤┇Output",
+          name: "📤 Output",
           value: `\`\`\`${encode}\`\`\``,
           inline: false,
         },

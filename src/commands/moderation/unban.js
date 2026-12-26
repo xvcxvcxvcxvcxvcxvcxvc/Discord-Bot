@@ -25,7 +25,7 @@ module.exports = async (client, interaction, args) => {
           text: "The specified user has been successfully unbanned!",
           fields: [
             {
-              name: "👤┆User",
+              name: "👤 User",
               value: member
                 ? member.user.tag
                 : interaction.options.getString("user"),

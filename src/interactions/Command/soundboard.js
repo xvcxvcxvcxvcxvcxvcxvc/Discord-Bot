@@ -6,7 +6,7 @@ module.exports = {
 
   data: new SlashCommandBuilder()
     .setName("soundboard")
-    .setDescription("Play all the sounds in Bot")
+    .setDescription("Play all the sounds in Strangle")
 
     .addSubcommand((subcommand) =>
       subcommand
@@ -20,7 +20,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("windows")
-        .setDescription("Play the windows sounds in Bot")
+        .setDescription("Play the windows sounds in Strangle")
         .addSubcommand((subcommand) =>
           subcommand
             .setName("windowserror")
@@ -43,7 +43,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("earrape")
-        .setDescription("Play the earrape sounds in Bot")
+        .setDescription("Play the earrape sounds in Strangle")
         .addSubcommand((subcommand) =>
           subcommand.setName("reee").setDescription("Play the reee sound"),
         )
@@ -72,7 +72,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("songs")
-        .setDescription("Play the song sounds in Bot")
+        .setDescription("Play the song sounds in Strangle")
         .addSubcommand((subcommand) =>
           subcommand
             .setName("dancememe")
@@ -110,7 +110,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("discord")
-        .setDescription("Play the discord sounds in Bot")
+        .setDescription("Play the discord sounds in Strangle")
         .addSubcommand((subcommand) =>
           subcommand
             .setName("discordcall")
@@ -138,7 +138,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("memes")
-        .setDescription("Play the meme sounds in Bot")
+        .setDescription("Play the meme sounds in Strangle")
         .addSubcommand((subcommand) =>
           subcommand.setName("fbi").setDescription("Play the fbi sound"),
         )

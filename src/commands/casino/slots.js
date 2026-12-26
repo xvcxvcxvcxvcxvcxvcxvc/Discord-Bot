@@ -63,7 +63,7 @@ module.exports = async (client, interaction, args) => {
         if (win) {
           client.embed(
             {
-              title: `🎰・Slots`,
+              title: `🎰 Slots`,
               desc: `You won **${client.emotes.economy.coins} $${money}**`,
               color: client.config.colors.succes,
               components: [row],
@@ -77,7 +77,7 @@ module.exports = async (client, interaction, args) => {
         } else {
           client.embed(
             {
-              title: `🎰・Slots`,
+              title: `🎰 Slots`,
               desc: `You lost **${client.emotes.economy.coins} $${money}**`,
               components: [row],
               color: client.config.colors.error,

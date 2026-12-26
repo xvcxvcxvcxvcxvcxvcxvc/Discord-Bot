@@ -7,7 +7,7 @@ const model = require("../../database/models/badge");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("developers")
-    .setDescription("Commands for the Bot developers")
+    .setDescription("Commands for the Strangle developers")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
@@ -92,26 +92,6 @@ module.exports = {
     )
     .addSubcommand((subcommand) =>
       subcommand
-        .setName("args")
-        .setDescription("Post preset messages")
-        .addStringOption((option) =>
-          option
-            .setName("message")
-            .setDescription("Select a message")
-            .setRequired(true)
-            .addChoices(
-              { name: "Information", value: "information" },
-              { name: "Rules", value: "rules" },
-              { name: "Applications", value: "applications" },
-              { name: "Booster perks", value: "boosterperks" },
-              { name: "Links", value: "links" },
-              { name: "Rewards", value: "rewards" },
-              { name: "Our bots", value: "ourbots" },
-            ),
-        ),
-    )
-    .addSubcommand((subcommand) =>
-      subcommand
         .setName("servers")
         .setDescription("See all servers from this shard"),
     ),
@@ -129,7 +109,7 @@ module.exports = {
       } else {
         return client.errNormal(
           {
-            error: "Only Bot developers are allowed to do this",
+            error: "Only Strangle developers are allowed to do this",
             type: "ephemeral",
           },
           interaction,

@@ -27,16 +27,16 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `${client.emotes.normal.ball}・8ball`,
+      title: `${client.emotes.normal.ball} 8ball`,
       desc: `See the answer on your question!`,
       fields: [
         {
-          name: `💬┆Your Question`,
+          name: `💬 Your Question`,
           value: `\`\`\`${question}\`\`\``,
           inline: false,
         },
         {
-          name: `🤖┆Bot Answer`,
+          name: `🤖 Strangle Answer`,
           value: `\`\`\`${antwoorden[resultaat]}\`\`\``,
           inline: false,
         },

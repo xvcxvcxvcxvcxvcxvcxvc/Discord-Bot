@@ -27,12 +27,12 @@ module.exports = async (client, interaction, args) => {
           text: `Your reminder is set!`,
           fields: [
             {
-              name: `${client.emotes.normal.clock}┇End Time`,
+              name: `${client.emotes.normal.clock} End Time`,
               value: `${new Date(endtime).toLocaleTimeString()}`,
               inline: true,
             },
             {
-              name: `💭┇Reminder`,
+              name: `💭 Reminder`,
               value: `${text}`,
               inline: true,
             },
@@ -47,11 +47,11 @@ module.exports = async (client, interaction, args) => {
   setTimeout(async () => {
     client.embed(
       {
-        title: `🔔・Reminder`,
+        title: `🔔 Reminder`,
         desc: `Your reminder just ended!`,
         fields: [
           {
-            name: `💭┇Reminder`,
+            name: `💭 Reminder`,
             value: `${text}`,
             inline: true,
           },

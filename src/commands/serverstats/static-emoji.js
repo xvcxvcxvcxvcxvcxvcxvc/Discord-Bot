@@ -60,7 +60,7 @@ module.exports = async (client, interaction, args) => {
           text: `Static emoji count created!`,
           fields: [
             {
-              name: `📘┆Channel`,
+              name: `📘 Channel`,
               value: `${channel}`,
             },
           ],

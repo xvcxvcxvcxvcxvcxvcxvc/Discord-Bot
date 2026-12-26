@@ -12,7 +12,7 @@ module.exports = async (client, user, mod, reason) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🔨・Member warned`,
+        title: `🔨 Member warned`,
         desc: `A user has been warned`,
         fields: [
             {

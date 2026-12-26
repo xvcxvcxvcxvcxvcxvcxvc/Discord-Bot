@@ -24,7 +24,7 @@ module.exports = async (client, guild) => {
             .then(async (results) => {
                 const totalGuilds = results[0].reduce((acc, guildCount) => acc + guildCount, 0);
                 const embed = new Discord.EmbedBuilder()
-                    .setTitle("🟢・Added to a new server!")
+                    .setTitle("🟢 Added to a new server!")
                     .addFields(
                         { name: "Total servers:", value: `${totalGuilds}`, inline: true },
                         { name: "Server name", value: `${guild.name}`, inline: true },
@@ -32,10 +32,9 @@ module.exports = async (client, guild) => {
                         { name: "Server members", value: `${guild.memberCount}`, inline: true },
                         { name: "Server owner", value: `<@!${guild.ownerId}> (${guild.ownerId})`, inline: true },
                     )
-                    .setThumbnail("https://cdn.discordapp.com/attachments/843487478881976381/852419422392156210/BotPartyEmote.png")
                     .setColor(client.config.colors.normal)
                 webhookClient.send({
-                    username: 'Bot Logs',
+                    username: 'Strangle Logs',
                     avatarURL: client.user.avatarURL(),
                     embeds: [embed],
                 });
@@ -56,34 +55,19 @@ module.exports = async (client, guild) => {
                     .setLabel("Invite")
                     .setURL(client.config.discord.botInvite)
                     .setStyle(Discord.ButtonStyle.Link),
-
-                new Discord.ButtonBuilder()
-                    .setLabel("Support server")
-                    .setURL(client.config.discord.serverInvite)
-                    .setStyle(Discord.ButtonStyle.Link),
             );
 
         client.embed({
-            title: "Thanks for inviting the bot!",
-            image: "https://cdn.discordapp.com/attachments/843487478881976381/874694194474668052/bot_banner_invite.jpg",
+            title: "👋 Thanks for adding Strangle",
+            desc: "Moderation, music, economy, games, tickets and more.",
             fields: [{
-                name: "❓┆How to setup?",
-                value: 'The default prefix = \`/\` \nTo run setups with Bot run \`/setup\`',
+                name: "Get started",
+                value: "`/help` or `.help` shows every command",
                 inline: false,
             },
             {
-                name: "☎️┆I need help what now?",
-                value: `You can DM <@755297485328482356> for support or joining the [[Support server]](${client.config.discord.serverInvite})`,
-                inline: false,
-            },
-            {
-                name: "💻┆What are the commands?",
-                value: 'See that list of commands by doing \`/help\`',
-                inline: false,
-            },
-            {
-                name: "📨┆Invite the bot!",
-                value: `Invite the bot to click [[HERE]](${client.config.discord.botInvite})`,
+                name: "Set up your server",
+                value: "`/setup help` for features, `.setprefix` to change the prefix",
                 inline: false,
             },
             ],

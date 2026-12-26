@@ -5,7 +5,7 @@ module.exports = async (client, role) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🧻・Role deleted`,
+        title: `🧻 Role deleted`,
         desc: `A role has been deleted`,
         fields: [
             {

@@ -84,7 +84,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `😓・Roast`,
+      title: `😓 Roast`,
       desc: `${user}, ${roasts[Math.floor(Math.random() * roasts.length)]}`,
       type: "editreply",
     },

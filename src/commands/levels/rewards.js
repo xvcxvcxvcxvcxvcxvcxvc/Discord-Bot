@@ -20,7 +20,7 @@ module.exports = async (client, interaction, args) => {
   const lb = rawLeaderboard.map((e) => `**Level ${e.Level}** - <@&${e.Role}>`);
 
   await client.createLeaderboard(
-    `🆙・Level rewards - ${interaction.guild.name}`,
+    `🆙 Level rewards - ${interaction.guild.name}`,
     lb,
     interaction,
   );

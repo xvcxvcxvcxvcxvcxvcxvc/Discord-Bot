@@ -6,7 +6,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `👀・Simp rate`,
+      title: `👀 Simp rate`,
       desc: `You are ${result}% simp!`,
       type: "editreply",
     },

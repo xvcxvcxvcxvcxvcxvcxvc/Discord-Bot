@@ -50,11 +50,11 @@ module.exports = async (client, interaction, args) => {
   client
     .embed(
       {
-        title: `🔨・Unwarn`,
+        title: `🔨 Unwarn`,
         desc: `You've been unwarned in **${interaction.guild.name}**`,
         fields: [
           {
-            name: "👤┆Moderator",
+            name: "👤 Moderator",
             value: interaction.user.tag,
             inline: true,
           },
@@ -70,7 +70,7 @@ module.exports = async (client, interaction, args) => {
       text: `The user's warning has been successfully removed`,
       fields: [
         {
-          name: "👤┆User",
+          name: "👤 User",
           value: `${member}`,
           inline: true,
         },

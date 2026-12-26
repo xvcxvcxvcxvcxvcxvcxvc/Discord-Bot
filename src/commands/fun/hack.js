@@ -30,7 +30,7 @@ module.exports = async (client, interaction, args) => {
   client
     .embed(
       {
-        title: "💻・Hacking",
+        title: "💻 Hacking",
         desc: `The hack on ${user} started...`,
         type: "editreply",
       },
@@ -41,7 +41,7 @@ module.exports = async (client, interaction, args) => {
       client
         .embed(
           {
-            title: "💻・Hacking",
+            title: "💻 Hacking",
             desc: `Searching for user information..`,
             type: "edit",
           },
@@ -52,7 +52,7 @@ module.exports = async (client, interaction, args) => {
           client
             .embed(
               {
-                title: "💻・Hacking",
+                title: "💻 Hacking",
                 desc: `Searching for IP address...`,
                 type: "edit",
               },
@@ -63,11 +63,11 @@ module.exports = async (client, interaction, args) => {
               client
                 .embed(
                   {
-                    title: "💻・Hacking",
+                    title: "💻 Hacking",
                     desc: `The users ip address was found!`,
                     fields: [
                       {
-                        name: "🔗┆IP Adress",
+                        name: "🔗 IP Adress",
                         value: `\`\`\`127.0.0.1\`\`\``,
                         inline: true,
                       },
@@ -81,7 +81,7 @@ module.exports = async (client, interaction, args) => {
                   client
                     .embed(
                       {
-                        title: "💻・Hacking",
+                        title: "💻 Hacking",
                         desc: `Searching for Discord login...`,
                         type: "edit",
                       },
@@ -92,15 +92,15 @@ module.exports = async (client, interaction, args) => {
                       client
                         .embed(
                           {
-                            title: "💻・Hacking",
+                            title: "💻 Hacking",
                             desc: `The users discord login was found!`,
                             fields: [
                               {
-                                name: "📨┆Email",
+                                name: "📨 Email",
                                 value: `\`\`\`${user.username}onDiscord@gmail.com\`\`\``,
                               },
                               {
-                                name: "🔑┆Password",
+                                name: "🔑 Password",
                                 value: `\`\`\`${password}\`\`\``,
                               },
                             ],
@@ -113,7 +113,7 @@ module.exports = async (client, interaction, args) => {
                           client
                             .embed(
                               {
-                                title: "💻・Hacking",
+                                title: "💻 Hacking",
                                 desc: `Search for Discord token...`,
                                 type: "edit",
                               },
@@ -130,11 +130,11 @@ module.exports = async (client, interaction, args) => {
                                   client
                                     .embed(
                                       {
-                                        title: "💻・Hacking",
+                                        title: "💻 Hacking",
                                         desc: `The users discord account token was found!`,
                                         fields: [
                                           {
-                                            name: "🔧┆Token",
+                                            name: "🔧 Token",
                                             value: `\`\`\`${json.token}\`\`\``,
                                             inline: true,
                                           },
@@ -148,7 +148,7 @@ module.exports = async (client, interaction, args) => {
                                       client
                                         .embed(
                                           {
-                                            title: "💻・Hacking",
+                                            title: "💻 Hacking",
                                             desc: `Reporting account to Discord for breaking TOS...`,
                                             type: "edit",
                                           },
@@ -165,7 +165,7 @@ module.exports = async (client, interaction, args) => {
                                           );
                                           client.embed(
                                             {
-                                              title: "😂・Pranked",
+                                              title: "😂 Pranked",
                                               image:
                                                 "https://media1.tenor.com/images/05006ed09075a0d6965383797c3cea00/tenor.gif?itemid=17987788",
                                             },

@@ -21,7 +21,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `🎨・Color info`,
+      title: `🎨 Color info`,
       image: `https://some-random-api.com/canvas/colorviewer?hex=${color}`,
       color: `#${color}`,
       fields: [

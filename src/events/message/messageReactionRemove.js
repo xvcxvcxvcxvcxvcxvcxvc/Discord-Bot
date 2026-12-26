@@ -33,22 +33,22 @@ module.exports = async (client, reaction, user) => {
       }
       else {
         client.embed({
-          title: `⭐・Starboard`,
+          title: `⭐ Starboard`,
           desc: foundStar.description,
           image: image,
           fields: [
             {
-              name: `⭐┇Stars`,
+              name: `⭐ Stars`,
               value: `${reaction.count}`,
               inline: true
             },
             {
-              name: `🗨️┇Message`,
+              name: `🗨️ Message`,
               value: `[Jump to the message](${reaction.message.url})`,
               inline: true
             },
             {
-              name: `👤┇Author`,
+              name: `👤 Author`,
               value: `${reaction.message.author} (${reaction.message.author.tag})`,
               inline: true
             }

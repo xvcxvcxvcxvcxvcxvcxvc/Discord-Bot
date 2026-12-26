@@ -294,7 +294,7 @@ async function runMessageCommand(client, message, input, prefix) {
       .join("\n");
     await client.embed(
       {
-        title: "❓・Help panel",
+        title: "❓ Help",
         desc: `Get help with the commands in \`${target.commandName}\` \n\n${list}`,
         type: "reply",
       },

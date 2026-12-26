@@ -17,7 +17,7 @@ module.exports = async (client, interaction, args) => {
 
     await client.embed(
       {
-        title: `💬・Sticky messages`,
+        title: `💬 Sticky messages`,
         desc: list,
         type: "editreply",
       },

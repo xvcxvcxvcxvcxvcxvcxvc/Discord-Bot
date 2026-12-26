@@ -53,7 +53,7 @@ module.exports = {
           // Create a new message with the menu
           client.embed(
             {
-              title: `🔨・Unwarn`,
+              title: `🔨 Unwarn`,
               desc: `Select a warning to remove from **${member.user.tag}**`,
               components: [new Discord.ActionRowBuilder().addComponents(menu)],
               type: "ephemeraledit",
@@ -87,7 +87,7 @@ module.exports = {
                   text: `The warning has been successfully removed`,
                   fields: [
                     {
-                      name: "👤┆User",
+                      name: "👤 User",
                       value: `${member}`,
                       inline: true,
                     },
@@ -100,11 +100,11 @@ module.exports = {
               client
                 .embed(
                   {
-                    title: `🔨・Unwarn`,
+                    title: `🔨 Unwarn`,
                     desc: `You've been unwarned in **${interaction.guild.name}**`,
                     fields: [
                       {
-                        name: "👤┆Moderator",
+                        name: "👤 Moderator",
                         value: interaction.user.tag,
                         inline: true,
                       },

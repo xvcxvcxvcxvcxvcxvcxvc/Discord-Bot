@@ -42,7 +42,7 @@ module.exports = async (client, member) => {
                     const channel = member.guild.channels.cache.get(channelData.Channel)
 
                     await client.embed({
-                        title: `👋・Bye`,
+                        title: `👋 Bye`,
                         desc: leaveMessage
                     }, channel).catch(() => { })
                 }).catch(async () => {
@@ -51,7 +51,7 @@ module.exports = async (client, member) => {
                         const channel = member.guild.channels.cache.get(channelData.Channel)
 
                         await client.embed({
-                            title: `👋・Bye`,
+                            title: `👋 Bye`,
                             desc: `**${member.user.tag}** has left us`
                         }, channel).catch(() => { })
                     }
@@ -63,7 +63,7 @@ module.exports = async (client, member) => {
                     const channel = member.guild.channels.cache.get(channelData.Channel)
 
                     await client.embed({
-                        title: `👋・Bye`,
+                        title: `👋 Bye`,
                         desc: `**${member.user.tag}** was invited by ${user.tag}`
                     }, channel).catch(() => { })
 
@@ -73,7 +73,7 @@ module.exports = async (client, member) => {
                         const channel = member.guild.channels.cache.get(channelData.Channel)
 
                         await client.embed({
-                            title: `👋・Bye`,
+                            title: `👋 Bye`,
                             desc: `**${member.user.tag}** was invited by ${user.tag}`
                         }, channel).catch(() => { })
                     }
@@ -87,7 +87,7 @@ module.exports = async (client, member) => {
             const channel = member.guild.channels.cache.get(channelData.Channel)
 
             await client.embed({
-                title: `👋・Bye`,
+                title: `👋 Bye`,
                 desc: `**${member.user.tag}** has left us`
             }, channel).catch(() => { })
         }

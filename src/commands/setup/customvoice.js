@@ -45,7 +45,7 @@ module.exports = async (client, interaction, args) => {
           text: `Custom voice has been set up successfully!`,
           fields: [
             {
-              name: `📘┆Channel`,
+              name: `📘 Channel`,
               value: `${ch} (${ch.name})`,
             },
           ],

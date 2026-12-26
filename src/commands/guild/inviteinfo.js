@@ -37,7 +37,7 @@ module.exports = async (client, interaction, args) => {
 
       return client.embed(
         {
-          title: `📨・Invite information`,
+          title: `📨 Invite information`,
           thumbnail: `https://cdn.discordapp.com/icons/${data.guild.id}/${data.guild.icon}.png?size=1024`,
           image: `https://cdn.discordapp.com/banners/${data.guild.id}/${data.guild.banner}.png?size=1024`,
           fields: [

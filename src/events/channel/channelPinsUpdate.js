@@ -17,7 +17,7 @@ module.exports = async (client, channel, time) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🔧・Channel pins updated`,
+        title: `🔧 Channel pins updated`,
         desc: `Channel pins have been updated`,
         fields: [
             {

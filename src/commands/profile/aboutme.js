@@ -25,7 +25,7 @@ module.exports = async (client, interaction, args) => {
           text: "Your about me is set",
           fields: [
             {
-              name: "📘┆About Me",
+              name: "📘 About Me",
               value: `\`\`\`${aboutme}\`\`\``,
               inline: true,
             },

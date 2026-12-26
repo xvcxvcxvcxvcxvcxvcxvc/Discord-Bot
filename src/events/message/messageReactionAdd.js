@@ -36,22 +36,22 @@ module.exports = async (client, reaction, user) => {
       const image = reaction.message.attachments.size > 0 ? await extension(reaction, reaction.message.attachments.first()?.url) : "";
       const starMsg = await starboardChannel.messages.fetch(stars.id);
       client.embed({
-        title: `⭐・Starboard`,
+        title: `⭐ Starboard`,
         desc: foundStar.description,
         image: image,
         fields: [
           {
-            name: `⭐┇Stars`,
+            name: `⭐ Stars`,
             value: `${reaction.count}`,
             inline: true
           },
           {
-            name: `🗨️┇Message`,
+            name: `🗨️ Message`,
             value: `[Jump to the message](${reaction.message.url})`,
             inline: true
           },
           {
-            name: `👤┇Author`,
+            name: `👤 Author`,
             value: `${reaction.message.author} (${reaction.message.author.tag})`,
             inline: true
           }
@@ -68,22 +68,22 @@ module.exports = async (client, reaction, user) => {
       }, reaction.message);
 
       client.embed({
-        title: `⭐・Starboard`,
+        title: `⭐ Starboard`,
         desc: reaction.message.cleanContent,
         image: image,
         fields: [
           {
-            name: `⭐┇Stars`,
+            name: `⭐ Stars`,
             value: `${reaction.count}`,
             inline: true
           },
           {
-            name: `🗨️┇Message`,
+            name: `🗨️ Message`,
             value: `[Jump to the message](${reaction.message.url})`,
             inline: true
           },
           {
-            name: `👤┇Author`,
+            name: `👤 Author`,
             value: `${reaction.message.author} (${reaction.message.author.tag})`,
             inline: true
           }

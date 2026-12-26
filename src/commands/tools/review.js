@@ -40,12 +40,12 @@ module.exports = async (client, interaction, args) => {
           text: "Your review has been successfully submitted",
           fields: [
             {
-              name: `⭐┇Stars`,
+              name: `⭐ Stars`,
               value: `${stars}`,
               inline: true,
             },
             {
-              name: `📘┇Channel`,
+              name: `📘 Channel`,
               value: `<#${data.Channel}>`,
               inline: true,
             },
@@ -57,7 +57,7 @@ module.exports = async (client, interaction, args) => {
 
       client.embed(
         {
-          title: `Review・${interaction.user.tag}`,
+          title: `Review ${interaction.user.tag}`,
           desc: `A new review has been written!`,
           fields: [
             {

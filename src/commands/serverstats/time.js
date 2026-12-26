@@ -48,7 +48,7 @@ module.exports = async (client, interaction, args) => {
           text: `Voice channel count created!`,
           fields: [
             {
-              name: `📘┆Channel`,
+              name: `📘 Channel`,
               value: `${channel}`,
             },
           ],

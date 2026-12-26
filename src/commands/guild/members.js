@@ -8,21 +8,21 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `👤・Membercount`,
+      title: `👤 Membercount`,
       desc: `View the total number of members in the server`,
       fields: [
         {
-          name: `👤┆Members`,
+          name: `👤 Members`,
           value: `${members.filter((member) => !member.user.bot).size} members`,
           inline: true,
         },
         {
-          name: `🤖┆Bots`,
+          name: `🤖 Bots`,
           value: `${members.filter((member) => member.user.bot).size} bots`,
           inline: true,
         },
         {
-          name: `📘┆Total`,
+          name: `📘 Total`,
           value: `${interaction.guild.memberCount} members`,
           inline: true,
         },

@@ -37,7 +37,7 @@ module.exports = (client) => {
                 .setDescription(`Started refreshing application (/) commands.`)
                 .setColor(client.config.colors.normal)
             interactionLogs.send({
-                username: 'Bot Logs',
+                username: 'Strangle Logs',
                 embeds: [embed]
             });
 
@@ -50,7 +50,7 @@ module.exports = (client) => {
                 .setDescription(`Successfully reloaded ${commands.length} application (/) commands.`)
                 .setColor(client.config.colors.normal)
             interactionLogs.send({
-                username: 'Bot Logs',
+                username: 'Strangle Logs',
                 embeds: [embedFinal]
             });
 

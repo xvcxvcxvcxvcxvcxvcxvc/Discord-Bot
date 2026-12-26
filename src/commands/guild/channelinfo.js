@@ -8,7 +8,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `ℹ・Channel information`,
+      title: `ℹ Channel information`,
       desc: `Channel information about: <#${channel.id}>`,
       fields: [
         {

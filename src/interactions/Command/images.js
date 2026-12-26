@@ -7,7 +7,7 @@ module.exports = {
 
   data: new SlashCommandBuilder()
     .setName("images")
-    .setDescription("See all the images in Bot")
+    .setDescription("See all the images in Strangle")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
@@ -16,7 +16,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("memes")
-        .setDescription("See all the memes in Bot")
+        .setDescription("See all the memes in Strangle")
         .addSubcommand((subcommand) =>
           subcommand
             .setName("clyde")
@@ -99,7 +99,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("animals")
-        .setDescription("See all the animal images in Bot")
+        .setDescription("See all the animal images in Strangle")
         .addSubcommand((subcommand) =>
           subcommand.setName("bird").setDescription("Get a random bird"),
         )
@@ -130,7 +130,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("user")
-        .setDescription("See all the user images in Bot")
+        .setDescription("See all the user images in Strangle")
         .addSubcommand((subcommand) =>
           subcommand
             .setName("ad")
@@ -326,7 +326,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("extra")
-        .setDescription("See all the extra images in Bot")
+        .setDescription("See all the extra images in Strangle")
         .addSubcommand((subcommand) =>
           subcommand.setName("car").setDescription("Get a random car"),
         )

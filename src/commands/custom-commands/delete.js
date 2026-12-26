@@ -32,7 +32,7 @@ module.exports = async (client, interaction, args) => {
             text: `The command has been deleted successfully`,
             fields: [
               {
-                name: "🔧┆Command",
+                name: "🔧 Command",
                 value: `\`\`\`${cmdname}\`\`\``,
                 inline: true,
               },

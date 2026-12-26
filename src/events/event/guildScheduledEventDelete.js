@@ -17,7 +17,7 @@ module.exports = async (client, event) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🎡・Event deleted`,
+        title: `🎡 Event deleted`,
         desc: `An event has been deleted`,
         fields: [
             {

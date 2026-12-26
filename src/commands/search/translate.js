@@ -12,7 +12,7 @@ module.exports = async (client, interaction, args) => {
     .then((res) => {
       client.embed(
         {
-          title: `${client.emotes.normal.check}・Success!`,
+          title: `${client.emotes.normal.check} Success!`,
           desc: `I have translated the following`,
           fields: [
             {

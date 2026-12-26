@@ -36,7 +36,7 @@ module.exports = async (client, interaction, args) => {
             if (data2) {
               client.embed(
                 {
-                  title: `👪・Disowned`,
+                  title: `👪 Disowned`,
                   desc: `${author} has disowned <@!${data.Parent}>`,
                   type: "editreply",
                 },
@@ -75,7 +75,7 @@ module.exports = async (client, interaction, args) => {
 
                 client.embed(
                   {
-                    title: `👪・Disowned`,
+                    title: `👪 Disowned`,
                     desc: `${author} has disowned <@!${target.id}>`,
                     type: "editreply",
                   },

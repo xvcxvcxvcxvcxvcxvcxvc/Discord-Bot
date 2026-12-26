@@ -15,7 +15,7 @@ module.exports = async (client, interaction, args) => {
   if (choice == "counting") {
     client.embed(
       {
-        title: `🔢・Counting`,
+        title: `🔢 Counting`,
         desc: `This is the start of counting! The first number is **1**`,
       },
       channel,
@@ -27,7 +27,7 @@ module.exports = async (client, interaction, args) => {
   if (choice == "gtn") {
     client.embed(
       {
-        title: `🔢・Guess the number`,
+        title: `🔢 Guess the number`,
         desc: `Guess the number between **1** and **10.000**!`,
       },
       channel,
@@ -47,11 +47,11 @@ module.exports = async (client, interaction, args) => {
 
     client.embed(
       {
-        title: `💬・Guess the word`,
+        title: `💬 Guess the word`,
         desc: `Put the letters in the right position!`,
         fields: [
           {
-            name: `🔀┆Word`,
+            name: `🔀 Word`,
             value: `${shuffled.toLowerCase()}`,
           },
         ],

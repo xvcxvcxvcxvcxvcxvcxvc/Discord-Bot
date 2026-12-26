@@ -13,16 +13,16 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `👶・Youngest member`,
+      title: `👶 Youngest member`,
       desc: `See who is the youngest member in **${interaction.guild.name}**`,
       fields: [
         {
-          name: `👤┆User`,
+          name: `👤 User`,
           value: `${member[0]} (${member[0].user.username}#${member[0].user.discriminator})`,
           inline: true,
         },
         {
-          name: `⏰┆Account creation`,
+          name: `⏰ Account creation`,
           value: `<t:${Math.round(member[0].user.createdTimestamp / 1000)}>`,
           inline: true,
         },

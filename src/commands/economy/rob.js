@@ -104,12 +104,12 @@ module.exports = async (client, interaction, args) => {
                       text: `Your robbed a user and got away!`,
                       fields: [
                         {
-                          name: `👤┆User`,
+                          name: `👤 User`,
                           value: `${user}`,
                           inline: true,
                         },
                         {
-                          name: `${client.emotes.economy.coins}┆Robbed`,
+                          name: `${client.emotes.economy.coins} Robbed`,
                           value: `$${random}`,
                           inline: true,
                         },

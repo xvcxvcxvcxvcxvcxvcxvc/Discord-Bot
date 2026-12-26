@@ -12,7 +12,7 @@ module.exports = async (client, interaction, args) => {
   const feedback = interaction.options.getString("feedback");
 
   const embed = new Discord.EmbedBuilder()
-    .setTitle(`📝・New feedback!`)
+    .setTitle(`📝 New feedback!`)
     .addFields({
       name: "User",
       value: `${interaction.user} (${interaction.user.tag})`,
@@ -21,7 +21,7 @@ module.exports = async (client, interaction, args) => {
     .setDescription(`${feedback}`)
     .setColor(client.config.colors.normal);
   webhookClient.send({
-    username: "Bot Feedback",
+    username: "Strangle Feedback",
     embeds: [embed],
   });
 

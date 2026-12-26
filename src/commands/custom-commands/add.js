@@ -24,7 +24,7 @@ module.exports = async (client, interaction, args) => {
       const row = new Discord.ActionRowBuilder().addComponents(
         new Discord.StringSelectMenuBuilder()
           .setCustomId("customSelect")
-          .setPlaceholder("❌┆Nothing selected")
+          .setPlaceholder("Choose an option")
           .addOptions([
             {
               label: `Embed`,
@@ -73,7 +73,7 @@ module.exports = async (client, interaction, args) => {
                   text: `The command has been added successfully`,
                   fields: [
                     {
-                      name: "🔧┆Command",
+                      name: "🔧 Command",
                       value: `\`\`\`${cmdname.toLowerCase()}\`\`\``,
                       inline: true,
                     },
@@ -98,7 +98,7 @@ module.exports = async (client, interaction, args) => {
                   text: `The command has been added successfully`,
                   fields: [
                     {
-                      name: "🔧┆Command",
+                      name: "🔧 Command",
                       value: `\`\`\`${cmdname.toLowerCase()}\`\`\``,
                       inline: true,
                     },
@@ -123,7 +123,7 @@ module.exports = async (client, interaction, args) => {
                   text: `The command has been added successfully`,
                   fields: [
                     {
-                      name: "🔧┆Command",
+                      name: "🔧 Command",
                       value: `\`\`\`${cmdname.toLowerCase()}\`\`\``,
                       inline: true,
                     },

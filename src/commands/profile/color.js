@@ -26,7 +26,7 @@ module.exports = async (client, interaction, args) => {
           text: "Your favorite color is set",
           fields: [
             {
-              name: "🎨┆Color",
+              name: "🎨 Color",
               value: `\`\`\`${color}\`\`\``,
               inline: true,
             },

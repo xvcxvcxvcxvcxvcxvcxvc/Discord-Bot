@@ -42,7 +42,7 @@ module.exports = async (client, interaction, args) => {
         text: `The channel was renamed to \`${name}\``,
         fields: [
           {
-            name: `📘┆Channel`,
+            name: `📘 Channel`,
             value: `${channel} (${channel.name})`,
           },
         ],

@@ -30,7 +30,7 @@ module.exports = async (client, interaction, args) => {
               text: `Level reward removed`,
               fields: [
                 {
-                  name: "🆙┆Level",
+                  name: "🆙 Level",
                   value: `${level}`,
                   inline: true,
                 },

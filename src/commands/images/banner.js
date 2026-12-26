@@ -10,7 +10,7 @@ module.exports = async (client, interaction, args) => {
   axios
     .get(`https://discord.com/api/users/${user.id}`, {
       headers: {
-        Authorization: `Bot ${client.token}`,
+        Authorization: `Strangle ${client.token}`,
       },
     })
     .then((res) => {
@@ -22,7 +22,7 @@ module.exports = async (client, interaction, args) => {
 
         client.embed(
           {
-            title: `🖼・User Banner`,
+            title: `🖼 User Banner`,
             image: url,
             type: "editreply",
           },
@@ -32,7 +32,7 @@ module.exports = async (client, interaction, args) => {
         if (accent_color) {
           client.embed(
             {
-              title: `🖼・User Banner`,
+              title: `🖼 User Banner`,
               desc: `${user} doesn't have a banner but they do have a accent color`,
               color: accent_color,
               type: "editreply",
@@ -42,7 +42,7 @@ module.exports = async (client, interaction, args) => {
         } else {
           client.embed(
             {
-              title: `🖼・User Banner`,
+              title: `🖼 User Banner`,
               desc: `${user} doesn't have a banner but they do have a accent color`,
               color: accent_color,
               type: "editreply",

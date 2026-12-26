@@ -6,7 +6,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("setup")
-    .setDescription("Manage the Bot setups")
+    .setDescription("Manage the Strangle setups")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
@@ -189,7 +189,7 @@ module.exports = {
     .addSubcommand((subcommand) =>
       subcommand
         .setName("deletesetup")
-        .setDescription("Delete a Bot setup")
+        .setDescription("Delete a Strangle setup")
         .addStringOption((option) =>
           option
             .setName("setup")

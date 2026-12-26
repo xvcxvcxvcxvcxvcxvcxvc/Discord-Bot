@@ -29,7 +29,7 @@ module.exports = async (client, interaction, args) => {
           text: "Added your hobby",
           fields: [
             {
-              name: "⚽┆Hobby",
+              name: "⚽ Hobby",
               value: `\`\`\`${hobby}\`\`\``,
               inline: true,
             },

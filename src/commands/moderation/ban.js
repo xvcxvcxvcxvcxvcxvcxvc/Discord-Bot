@@ -34,16 +34,16 @@ module.exports = async (client, interaction, args) => {
   client
     .embed(
       {
-        title: `🔨・Ban`,
+        title: `🔨 Ban`,
         desc: `You've been banned in **${interaction.guild.name}**`,
         fields: [
           {
-            name: "👤┆Banned by",
+            name: "👤 Banned by",
             value: interaction.user.tag,
             inline: true,
           },
           {
-            name: "💬┆Reason",
+            name: "💬 Reason",
             value: reason,
             inline: true,
           },
@@ -58,12 +58,12 @@ module.exports = async (client, interaction, args) => {
           text: "The specified user has been successfully banned and successfully received a notification!",
           fields: [
             {
-              name: "👤┆Banned user",
+              name: "👤 Banned user",
               value: member.user.tag,
               inline: true,
             },
             {
-              name: "💬┆Reason",
+              name: "💬 Reason",
               value: reason,
               inline: true,
             },

@@ -14,7 +14,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `🎮・Skin of ${name}`,
+      title: `🎮 Skin of ${name}`,
       image: `https://minotar.net/armor/body/${name}/700.png`,
       type: "editreply",
     },

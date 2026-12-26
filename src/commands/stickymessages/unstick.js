@@ -20,7 +20,7 @@ module.exports = async (client, interaction, args) => {
               text: "Sticky message deleted",
               fields: [
                 {
-                  name: `📘┆Channel`,
+                  name: `📘 Channel`,
                   value: `${channel}`,
                 },
               ],

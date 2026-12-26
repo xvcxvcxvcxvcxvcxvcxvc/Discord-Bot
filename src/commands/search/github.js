@@ -19,32 +19,32 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `🏷️・${r.name}`,
+      title: `🏷️ ${r.name}`,
       thumbnail: r.avatar,
       url: r.url,
       fields: [
         {
-          name: "💬┇Name",
+          name: "💬 Name",
           value: `${r.name}`,
           inline: true,
         },
         {
-          name: "🧑‍💼┇Company",
+          name: "🧑‍💼 Company",
           value: `${r.company}`,
           inline: true,
         },
         {
-          name: "💬┇Bio",
+          name: "💬 Bio",
           value: `${r.bio}`,
           inline: true,
         },
         {
-          name: "📁┇Public Repositories",
+          name: "📁 Public Repositories",
           value: `${r.public_repos}`,
           inline: true,
         },
         {
-          name: "⏰┇Created At",
+          name: "⏰ Created At",
           value: `<t:${Math.round(new Date(r.created_at).getTime() / 1000)}>`,
           inline: true,
         },

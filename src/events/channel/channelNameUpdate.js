@@ -17,7 +17,7 @@ module.exports = async (client, channel, oldName, newName) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🔧・Channel name adjusted`,
+        title: `🔧 Channel name adjusted`,
         desc: `One channel name modified`,
         fields: [
             {

@@ -31,7 +31,7 @@ module.exports = async (client, interaction, args) => {
           text: "Removed your actor",
           fields: [
             {
-              name: "👨‍🎤┆Actor",
+              name: "👨‍🎤 Actor",
               value: `\`\`\`${actor}\`\`\``,
               inline: true,
             },

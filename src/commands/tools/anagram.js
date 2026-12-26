@@ -24,11 +24,11 @@ module.exports = async (client, interaction, args) => {
 
       client.embed(
         {
-          title: `❓・Anagram`,
+          title: `❓ Anagram`,
           desc: `I formed a word with the given letters`,
           fields: [
             {
-              name: `💬┇Word(s)`,
+              name: `💬 Word(s)`,
               value: content,
             },
           ],

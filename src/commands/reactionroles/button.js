@@ -38,8 +38,8 @@ module.exports = async (client, interaction, args) => {
       client
         .embed(
           {
-            title: `${upper}・Roles`,
-            desc: `_____ \n\nChoose your roles by pressing the button! \n\n${mapped}`,
+            title: `${upper} Roles`,
+            desc: `Choose your roles by pressing the button! \n\n${mapped}`,
             components: sendComponents,
           },
           channel,

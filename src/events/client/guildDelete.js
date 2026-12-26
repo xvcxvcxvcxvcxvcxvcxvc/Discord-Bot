@@ -54,7 +54,7 @@ module.exports = async (client, guild) => {
         const totalGuilds = results[0].reduce((acc, guildCount) => acc + guildCount, 0);
 
         const embed = new discord.EmbedBuilder()
-            .setTitle("🔴・Removed from a server!")
+            .setTitle("🔴 Removed from a server!")
             .addFields(
                 { name: "Total servers:", value: `${totalGuilds}`, inline: true },
                 { name: "Server name", value: `${guild.name}`, inline: true },
@@ -62,10 +62,9 @@ module.exports = async (client, guild) => {
                 { name: "Server members", value: `${guild.memberCount}`, inline: true },
                 { name: "Server owner", value: `<@!${guild.ownerId}> (${guild.ownerId})`, inline: true },
             )
-            .setThumbnail("https://cdn.discordapp.com/attachments/843487478881976381/852419424895631370/BotSadEmote.png")
             .setColor(client.config.colors.normal)
         kickLogs.send({
-            username: 'Bot Logs',
+            username: 'Strangle Logs',
             avatarURL: client.user.avatarURL(),
             embeds: [embed],
         });

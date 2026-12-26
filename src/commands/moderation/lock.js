@@ -29,7 +29,7 @@ module.exports = async (client, interaction, args) => {
       text: "Channel locked successfully!",
       fields: [
         {
-          name: `📘┆Channel`,
+          name: `📘 Channel`,
           value: `${channel} (${channel.name})`,
         },
       ],

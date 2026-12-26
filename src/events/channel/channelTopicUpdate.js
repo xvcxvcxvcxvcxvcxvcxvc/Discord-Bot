@@ -17,7 +17,7 @@ module.exports = async (client, channel, oldTopic, newTopic) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🔧・Channel topic adjusted`,
+        title: `🔧 Channel topic adjusted`,
         desc: `One channel topic modified`,
         fields: [
             {

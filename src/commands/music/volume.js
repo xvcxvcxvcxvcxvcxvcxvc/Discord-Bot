@@ -37,7 +37,7 @@ module.exports = async (client, interaction, args) => {
   if (amount === null)
     return client.simpleEmbed(
       {
-        desc: `${client.emotes.normal.volume}┆Current volume is **${player.volume}%**`,
+        desc: `${client.emotes.normal.volume} Current volume is **${player.volume}%**`,
         type: "editreply",
       },
       interaction,

@@ -92,16 +92,16 @@ module.exports = async (client, interaction, args) => {
     }
 
     let embedLogs = new Discord.EmbedBuilder()
-      .setTitle(`📛・Badge added`)
+      .setTitle(`📛 Badge added`)
       .setDescription(`Added a new badge to ${member} (${member.id})`)
       .addFields(
         {
-          name: "👤┆Added By",
+          name: "👤 Added By",
           value: `${interaction.user} (${interaction.user.tag})`,
           inline: true,
         },
         {
-          name: `📛┆Badge`,
+          name: `📛 Badge`,
           value: `${badgeFlags[badge.toUpperCase()]} (${badge.toUpperCase()})`,
           inline: true,
         },
@@ -110,7 +110,7 @@ module.exports = async (client, interaction, args) => {
       .setFooter({ text: client.config.discord.footer })
       .setTimestamp();
     webhookClientLogs.send({
-      username: "Bot Badges",
+      username: "Strangle Badges",
       embeds: [embedLogs],
     });
   } else if (boolean == false) {
@@ -157,16 +157,16 @@ module.exports = async (client, interaction, args) => {
     }
 
     let embedLogs = new Discord.EmbedBuilder()
-      .setTitle(`📛・Badge removed`)
+      .setTitle(`📛 Badge removed`)
       .setDescription(`Removed a badge from ${member} (${member.id})`)
       .addFields(
         {
-          name: "👤┆Removed By",
+          name: "👤 Removed By",
           value: `${interaction.user} (${interaction.user.tag})`,
           inline: true,
         },
         {
-          name: `📛┆Badge`,
+          name: `📛 Badge`,
           value: `${badgeFlags[badge.toUpperCase()]} (${badge.toUpperCase()})`,
           inline: true,
         },
@@ -175,7 +175,7 @@ module.exports = async (client, interaction, args) => {
       .setFooter({ text: client.config.discord.footer })
       .setTimestamp();
     webhookClientLogs.send({
-      username: "Bot Badges",
+      username: "Strangle Badges",
       embeds: [embedLogs],
     });
   }

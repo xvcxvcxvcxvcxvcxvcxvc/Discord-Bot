@@ -5,7 +5,7 @@ module.exports = async (client, invite) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `📨・Invite deleted`,
+        title: `📨 Invite deleted`,
         desc: `A invite has been deleted`,
         fields: [
             {

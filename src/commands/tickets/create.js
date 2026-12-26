@@ -92,7 +92,7 @@ module.exports = async (client, interaction, args) => {
                 client
                   .embed(
                     {
-                      title: `${client.emotes.animated.loading}・Progress`,
+                      title: `${client.emotes.animated.loading} Progress`,
                       desc: `Your ticket is being created...`,
                       type: "ephemeral",
                     },
@@ -157,21 +157,21 @@ module.exports = async (client, interaction, args) => {
                         .then(async (channel) => {
                           client.embed(
                             {
-                              title: `⚙️・System`,
+                              title: `⚙️ System`,
                               desc: `Ticket has been created`,
                               fields: [
                                 {
-                                  name: "👤┆Creator",
+                                  name: "👤 Creator",
                                   value: `${interaction.user}`,
                                   inline: true,
                                 },
                                 {
-                                  name: "📂┆Channel",
+                                  name: "📂 Channel",
                                   value: `${channel}`,
                                   inline: true,
                                 },
                                 {
-                                  name: "⏰┆Created at",
+                                  name: "⏰ Created at",
                                   value: `<t:${(Date.now() / 1000).toFixed(0)}:f>`,
                                   inline: true,
                                 },
@@ -192,21 +192,21 @@ module.exports = async (client, interaction, args) => {
                           if (logsChannel) {
                             client.embed(
                               {
-                                title: `📝・Open ticket`,
+                                title: `📝 Open ticket`,
                                 desc: `A new ticket has been created`,
                                 fields: [
                                   {
-                                    name: "👤┆Creator",
+                                    name: "👤 Creator",
                                     value: `${interaction.user.tag} (${interaction.user.id})`,
                                     inline: false,
                                   },
                                   {
-                                    name: "📂┆Channel",
+                                    name: "📂 Channel",
                                     value: `${channel.name} is found at ${channel}`,
                                     inline: false,
                                   },
                                   {
-                                    name: "⏰┆Created at",
+                                    name: "⏰ Created at",
                                     value: `<t:${(Date.now() / 1000).toFixed(0)}:F>`,
                                     inline: false,
                                   },
@@ -221,17 +221,17 @@ module.exports = async (client, interaction, args) => {
                               desc: openTicket,
                               fields: [
                                 {
-                                  name: "👤┆Creator",
+                                  name: "👤 Creator",
                                   value: `${interaction.user}`,
                                   inline: true,
                                 },
                                 {
-                                  name: "📄┆Subject",
+                                  name: "📄 Subject",
                                   value: `${reason}`,
                                   inline: true,
                                 },
                                 {
-                                  name: "⏰┆Created at",
+                                  name: "⏰ Created at",
                                   value: `<t:${(Date.now() / 1000).toFixed(0)}:F>`,
                                   inline: true,
                                 },

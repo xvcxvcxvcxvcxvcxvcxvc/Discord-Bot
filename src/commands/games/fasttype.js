@@ -75,7 +75,7 @@ module.exports = async (client, interaction, args) => {
 
       await client.embed(
         {
-          title: `💬・FastType`,
+          title: `💬 FastType`,
           desc: `Type the below in ${ms(timeLength, { long: true })}! \n${sentence}`,
           type: "editreply",
         },

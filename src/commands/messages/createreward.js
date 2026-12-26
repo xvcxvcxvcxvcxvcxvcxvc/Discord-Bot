@@ -41,7 +41,7 @@ module.exports = async (client, interaction, args) => {
             text: `Message reward created`,
             fields: [
               {
-                name: "📘┆Role",
+                name: "📘 Role",
                 value: `${role}`,
                 inline: true,
               },

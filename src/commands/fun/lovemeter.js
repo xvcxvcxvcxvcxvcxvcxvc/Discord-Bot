@@ -21,7 +21,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `${client.emotes.normal.heart}・Love meter`,
+      title: `${client.emotes.normal.heart} Love meter`,
       desc: "See how much you match!",
       fields: [
         {

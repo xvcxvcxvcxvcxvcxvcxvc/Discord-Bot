@@ -17,7 +17,7 @@ module.exports = async (client) => {
     chalk.green(`is ready!`),
   );
   console.log(
-    chalk.blue(chalk.bold(`Bot`)),
+    chalk.blue(chalk.bold(`Strangle`)),
     chalk.white(`>>`),
     chalk.green(`Started on`),
     chalk.red(`${client.guilds.cache.size}`),
@@ -25,19 +25,19 @@ module.exports = async (client) => {
   );
 
   let embed = new Discord.EmbedBuilder()
-    .setTitle(`🆙・Finishing shard`)
+    .setTitle(`🆙 Finishing shard`)
     .setDescription(`A shard just finished`)
     .addFields(
       {
-        name: "🆔┆ID",
+        name: "🆔 ID",
         value: `${client.shard.ids[0] + 1}/${client.options.shardCount}`,
         inline: true,
       },
-      { name: "📃┆State", value: `Ready`, inline: true },
+      { name: "📃 State", value: `Ready`, inline: true },
     )
     .setColor(client.config.colors.normal);
   startLogs.send({
-    username: "Bot Logs",
+    username: "Strangle Logs",
     embeds: [embed],
   });
 
@@ -53,11 +53,9 @@ module.exports = async (client) => {
         statuttext = process.env.DISCORD_STATUS.split(", ");
       } else {
         statuttext = [
-          `・❓┆/help`,
-          `・💻┆${totalGuilds} servers`,
-          `・📨┆discord.gg/corwindev`,
-          `・🎉┆400+ commands`,
-          `・🏷️┆Version ${require(`${process.cwd()}/package.json`).version}`,
+          `Strangle | /help`,
+          `Strangle | .help`,
+          `Strangle in ${totalGuilds} servers`,
         ];
       }
       const randomText =

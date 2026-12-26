@@ -22,7 +22,7 @@ module.exports = async (client, interaction, args) => {
     client
         .simpleEmbed(
             {
-                title: `${client.emotes.animated.loading}┆Loading...`,
+                title: `${client.emotes.animated.loading} Loading...`,
                 type: "editreply",
             },
             interaction,
@@ -79,7 +79,7 @@ module.exports = async (client, interaction, args) => {
             client
                 .embed(
                     {
-                        title: `🤔・Would you rather...`,
+                        title: `🤔 Would you rather...`,
                         desc: `**A)** ${decode(res.questions[0])} \n**B)** ${decode(res.questions[1])}`,
                         components: [row],
                         type: "editreply",
@@ -111,7 +111,7 @@ module.exports = async (client, interaction, args) => {
 
                             client.embed(
                                 {
-                                    title: `🤔・Would you rather...`,
+                                    title: `🤔 Would you rather...`,
                                     desc: `**A) ${decode(res.questions[0])} (${res.percentage[0]})** \nB) ${decode(res.questions[1])} (${res.percentage[1]})`,
                                     components: [
                                         { type: 1, components: [btn, btn2] },
@@ -135,7 +135,7 @@ module.exports = async (client, interaction, args) => {
 
                             client.embed(
                                 {
-                                    title: `🤔・Would you rather...`,
+                                    title: `🤔 Would you rather...`,
                                     desc: `A) ${decode(res.questions[0])} (${res.percentage[0]}) \n**B) ${decode(res.questions[1])} (${res.percentage[1]})**`,
                                     components: [
                                         { type: 1, components: [btn, btn2] },

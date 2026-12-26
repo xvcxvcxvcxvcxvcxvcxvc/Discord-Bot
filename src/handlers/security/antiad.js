@@ -43,7 +43,7 @@ module.exports = (client) => {
 
                     client.embed(
                       {
-                        title: `${client.emotes.normal.error}・Moderator`,
+                        title: `${client.emotes.normal.error} Moderator`,
                         desc: `Discord links are not allowed in this server!`,
                         color: client.config.colors.error,
                         content: `${message.author}`,
@@ -61,7 +61,7 @@ module.exports = (client) => {
 
                     client.embed(
                       {
-                        title: `${client.emotes.normal.error}・Moderator`,
+                        title: `${client.emotes.normal.error} Moderator`,
                         desc: `Discord links are not allowed in this server!`,
                         color: client.config.colors.error,
                         content: `${message.author}`,
@@ -100,7 +100,7 @@ module.exports = (client) => {
 
                     client.embed(
                       {
-                        title: `${client.emotes.normal.error}・Moderator`,
+                        title: `${client.emotes.normal.error} Moderator`,
                         desc: `Links are not allowed in this server!`,
                         color: client.config.colors.error,
                         content: `${message.author}`,
@@ -118,7 +118,7 @@ module.exports = (client) => {
 
                     client.embed(
                       {
-                        title: `${client.emotes.normal.error}・Moderator`,
+                        title: `${client.emotes.normal.error} Moderator`,
                         desc: `Links are not allowed in this server!`,
                         color: client.config.colors.error,
                         content: `${message.author}`,
@@ -172,7 +172,7 @@ module.exports = (client) => {
 
                     newMessage.delete();
                     let error = new Discord.EmbedBuilder()
-                      .setTitle(`${client.emotes.normal.error}・Moderator`)
+                      .setTitle(`${client.emotes.normal.error} Moderator`)
                       .setAuthor(client.user.username, client.user.avatarURL())
                       .setDescription(
                         `Discord links are not allowed in this server!`,
@@ -200,7 +200,7 @@ module.exports = (client) => {
                       return;
                     newMessage.delete();
                     let error = new Discord.EmbedBuilder()
-                      .setTitle(`${client.emotes.normal.error}・Moderator`)
+                      .setTitle(`${client.emotes.normal.error} Moderator`)
                       .setAuthor(client.user.username, client.user.avatarURL())
                       .setDescription(
                         `Discord links are not allowed in this server!`,
@@ -249,7 +249,7 @@ module.exports = (client) => {
 
                     newMessage.delete();
                     var error = new Discord.EmbedBuilder()
-                      .setTitle(`${client.emotes.normal.error}・Moderator`)
+                      .setTitle(`${client.emotes.normal.error} Moderator`)
                       .setAuthor(client.user.username, client.user.avatarURL())
                       .setDescription(`Links are not allowed in this server!`)
                       .setColor(client.config.colors.error)
@@ -275,7 +275,7 @@ module.exports = (client) => {
                       return;
                     newMessage.delete();
                     var error = new Discord.EmbedBuilder()
-                      .setTitle(`${client.emotes.normal.error}・Moderator`)
+                      .setTitle(`${client.emotes.normal.error} Moderator`)
                       .setAuthor(client.user.username, client.user.avatarURL())
                       .setDescription(`Links are not allowed in this server!`)
                       .setColor(client.config.colors.error)

@@ -5,7 +5,7 @@ module.exports = async (client, sticker) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `😜・Sticker created`,
+        title: `😜 Sticker created`,
         desc: `A sticker has been created`,
         fields: [
             {

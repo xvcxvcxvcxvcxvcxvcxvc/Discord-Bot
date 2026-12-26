@@ -29,7 +29,7 @@ module.exports = async (client, interaction, args) => {
           text: "Added your pet",
           fields: [
             {
-              name: "🐶┆Pet",
+              name: "🐶 Pet",
               value: `\`\`\`${pet}\`\`\``,
               inline: true,
             },

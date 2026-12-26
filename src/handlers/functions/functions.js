@@ -207,7 +207,7 @@ module.exports = async (client) => {
                 validate: null
             }),
             headers: {
-                "Authorization": `Bot ${client.token}`,
+                "Authorization": `Strangle ${client.token}`,
                 "Content-Type": "application/json"
             }
         }).then(res => res.json())
@@ -226,7 +226,7 @@ module.exports = async (client) => {
                     );
 
                 client.embed({
-                    title: `${client.emotes.normal.tv}・Activities`,
+                    title: `${client.emotes.normal.tv} Activities`,
                     desc: `Click on the **button** to start **${name}** in **${channel.name}**`,
                     components: [row],
                     type: 'editreply'

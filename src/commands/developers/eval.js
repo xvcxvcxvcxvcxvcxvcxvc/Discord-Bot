@@ -35,15 +35,15 @@ module.exports = async (client, interaction, args) => {
     if (outputResponse.length <= 1024) {
       await client.embed(
         {
-          title: `💻・Eval`,
+          title: `💻 Eval`,
           fields: [
             {
-              name: "📥┇Input",
+              name: "📥 Input",
               value: `\`\`\`${code}\`\`\``,
               inline: false,
             },
             {
-              name: "📥┇Output",
+              name: "📥 Output",
               value: outputResponse.substr(0, 1024),
               inline: false,
             },
@@ -56,9 +56,9 @@ module.exports = async (client, interaction, args) => {
       const embed2 = new Discord.EmbedBuilder()
         .setTitle(`${interaction.user.tag} used eval command`)
         .addFields(
-          { name: "📥┇Input", value: `\`\`\`${code}\`\`\``, inline: false },
+          { name: "📥 Input", value: `\`\`\`${code}\`\`\``, inline: false },
           {
-            name: "📤┇Output",
+            name: "📤 Output",
             value: outputResponse.substr(0, 1024),
             inline: false,
           },
@@ -66,7 +66,7 @@ module.exports = async (client, interaction, args) => {
         .setColor(client.config.colors.normal)
         .setTimestamp();
       webhookClientLogs.send({
-        username: "Bot Logs",
+        username: "Strangle Logs",
         embeds: [embed2],
       });
     } else {
@@ -77,7 +77,7 @@ module.exports = async (client, interaction, args) => {
       var embed2 = new Discord.EmbedBuilder()
         .setAuthor(client.user.username, client.user.avatarURL())
         .addFields({
-          name: "📥┇Input",
+          name: "📥 Input",
           value: `\`\`\`${code}\`\`\``,
           inline: false,
         })
@@ -90,15 +90,15 @@ module.exports = async (client, interaction, args) => {
   } catch (err) {
     return client.embed(
       {
-        title: `💻・Eval`,
+        title: `💻 Eval`,
         fields: [
           {
-            name: "📥┇Input",
+            name: "📥 Input",
             value: `\`\`\`${code}\`\`\``,
             inline: false,
           },
           {
-            name: "📥┇Error!",
+            name: "📥 Error!",
             value: `\`\`\`${clean(err)}\`\`\``,
             inline: false,
           },

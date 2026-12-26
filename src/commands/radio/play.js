@@ -35,21 +35,21 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `📻・Started radio`,
+      title: `📻 Started radio`,
       desc: `Radio has started successfully \nTo make the bot leave do: \`rleave\``,
       fields: [
         {
-          name: "👤┆Started By",
+          name: "👤 Started By",
           value: `${interaction.user} (${interaction.user.tag})`,
           inline: true,
         },
         {
-          name: "📺┆Channel",
+          name: "📺 Channel",
           value: `${channel} (${channel.name})`,
           inline: true,
         },
         {
-          name: "🎶┆Radio Station",
+          name: "🎶 Radio Station",
           value: `[Radio 538](https://www.538.nl/)`,
           inline: true,
         },
@@ -60,21 +60,21 @@ module.exports = async (client, interaction, args) => {
   );
 
   let embed = new Discord.EmbedBuilder()
-    .setTitle(`📻・Started radio`)
-    .setDescription(`_______________ \n\nRadio has started successfully`)
+    .setTitle(`📻 Started radio`)
+    .setDescription(`__________Radio has started successfully`)
     .addFields(
       {
-        name: "👤┆Started By",
+        name: "👤 Started By",
         value: `${interaction.user} (${interaction.user.tag})`,
         inline: true,
       },
       {
-        name: "📺┆Channel",
+        name: "📺 Channel",
         value: `${channel} (${channel.name})`,
         inline: true,
       },
       {
-        name: "⚙️┆Guild",
+        name: "⚙️ Guild",
         value: `${interaction.guild.name} (${interaction.guild.id})`,
         inline: true,
       },
@@ -82,7 +82,7 @@ module.exports = async (client, interaction, args) => {
     .setColor(client.config.colors.normal)
     .setTimestamp();
   webhookClientLogs.send({
-    username: "Bot Logs",
+    username: "Strangle Logs",
     embeds: [embed],
   });
 };

@@ -51,7 +51,7 @@ module.exports = async (client, interaction, args) => {
 
           client.embed(
             {
-              title: `🎰・Multiplier: 15x`,
+              title: `🎰 Multiplier: 15x`,
               desc: `You won **${client.emotes.economy.coins} $${money}**`,
               type: "editreply",
             },
@@ -65,7 +65,7 @@ module.exports = async (client, interaction, args) => {
 
           client.embed(
             {
-              title: `🎰・Multiplier: 1.5x`,
+              title: `🎰 Multiplier: 1.5x`,
               desc: `You won **${client.emotes.economy.coins} $${money}**`,
               type: "editreply",
             },
@@ -79,7 +79,7 @@ module.exports = async (client, interaction, args) => {
 
           client.embed(
             {
-              title: `🎰・Multiplier: 2x`,
+              title: `🎰 Multiplier: 2x`,
               desc: `You won **${client.emotes.economy.coins} $${money}**`,
               type: "editreply",
             },
@@ -92,7 +92,7 @@ module.exports = async (client, interaction, args) => {
 
           client.embed(
             {
-              title: `🎰・Multiplier: 0x`,
+              title: `🎰 Multiplier: 0x`,
               desc: `You lost **${client.emotes.economy.coins} $${money}**`,
               type: "editreply",
             },

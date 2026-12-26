@@ -25,7 +25,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `🔗・${text}`,
+      title: `🔗 ${text}`,
       desc: `Click the button to open the link!`,
       components: [row],
       type: "editreply",

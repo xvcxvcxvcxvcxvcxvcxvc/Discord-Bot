@@ -33,7 +33,7 @@ module.exports = async (client, interaction, args) => {
                 client
                   .embed(
                     {
-                      desc: `${client.emotes.animated.loading}・Loading information...`,
+                      desc: `${client.emotes.animated.loading} Loading information...`,
                       type: "editreply",
                     },
                     interaction,
@@ -43,7 +43,7 @@ module.exports = async (client, interaction, args) => {
 
                     return client.embed(
                       {
-                        title: `ℹ・Information`,
+                        title: `ℹ Information`,
                         fields: [
                           {
                             name: "Ticket name",

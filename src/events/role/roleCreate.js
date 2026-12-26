@@ -5,7 +5,7 @@ module.exports = async (client, role) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🧻・Role created`,
+        title: `🧻 Role created`,
         desc: `A role has been created`,
         fields: [
             {

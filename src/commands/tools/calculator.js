@@ -117,7 +117,7 @@ module.exports = async (client, interaction, args) => {
   await client
     .embed(
       {
-        title: `🧮・Calculator`,
+        title: `🧮 Calculator`,
         desc: stringify,
         components: row,
         type: "editreply",
@@ -128,7 +128,7 @@ module.exports = async (client, interaction, args) => {
       function edit() {
         client.embed(
           {
-            title: `🧮・Calculator`,
+            title: `🧮 Calculator`,
             desc: stringify,
             components: row,
             type: "editreply",
@@ -148,7 +148,7 @@ module.exports = async (client, interaction, args) => {
 
         client.embed(
           {
-            title: `🧮・Calculator`,
+            title: `🧮 Calculator`,
             desc: stringify,
             components: [rows],
             type: "editreply",
@@ -220,7 +220,7 @@ module.exports = async (client, interaction, args) => {
 
       client.embed(
         {
-          title: `🧮・Calculator`,
+          title: `🧮 Calculator`,
           desc: stringify,
           components: row,
           type: "editreply",

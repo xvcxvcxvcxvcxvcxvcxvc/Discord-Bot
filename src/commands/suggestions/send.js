@@ -15,7 +15,7 @@ module.exports = async (client, interaction, args) => {
     client
       .embed(
         {
-          title: `💡・Suggestion`,
+          title: `💡 Suggestion`,
           desc: `${suggestionQuery}`,
           author: {
             name: interaction.user.tag,
@@ -33,12 +33,12 @@ module.exports = async (client, interaction, args) => {
             text: `Suggestion successfully submitted!`,
             fields: [
               {
-                name: `💬┇Suggestion`,
+                name: `💬 Suggestion`,
                 value: `${suggestionQuery}`,
                 inline: true,
               },
               {
-                name: `📘┇Channel`,
+                name: `📘 Channel`,
                 value: `<#${data.Channel}>`,
                 inline: true,
               },

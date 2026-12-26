@@ -30,7 +30,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `😛・Emoji's!`,
+      title: `😛 Emoji's!`,
       desc: `${OverallEmojis} Emoji's - ${interaction.guild.name}`,
       fields: [
         {

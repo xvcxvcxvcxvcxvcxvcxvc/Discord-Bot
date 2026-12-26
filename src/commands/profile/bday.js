@@ -48,7 +48,7 @@ module.exports = async (client, interaction, args) => {
           text: "Your birthday is set",
           fields: [
             {
-              name: "🎂┆Bday",
+              name: "🎂 Bday",
               value: `\`\`\`${bday}\`\`\``,
               inline: true,
             },

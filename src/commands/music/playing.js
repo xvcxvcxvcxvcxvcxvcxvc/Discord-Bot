@@ -38,7 +38,7 @@ module.exports = async (client, interaction, args) => {
   const elapsed = duration === null ? position : Math.min(position, duration);
   const fields = [
     {
-      name: "👤┆Requested By",
+      name: "👤 Requested By",
       value: track.requester ? String(track.requester) : "Unknown",
       inline: true,
     },
@@ -47,7 +47,7 @@ module.exports = async (client, interaction, args) => {
   if (!track.isStream && duration !== null && !player.paused && elapsed < duration) {
     const end = Math.floor((Date.now() + duration - elapsed) / 1000);
     fields.push({
-      name: `${client.emotes.normal.clock}┆Ends at`,
+      name: `${client.emotes.normal.clock} Ends at`,
       value: `<t:${end}:f>`,
       inline: true,
     });
@@ -55,12 +55,12 @@ module.exports = async (client, interaction, args) => {
 
   fields.push(
     {
-      name: `${client.emotes.normal.volume}┆Volume`,
+      name: `${client.emotes.normal.volume} Volume`,
       value: `${player.volume}%`,
       inline: true,
     },
     {
-      name: `${client.emotes.normal.music}┆Progress`,
+      name: `${client.emotes.normal.music} Progress`,
       value: track.isStream
         ? "Live stream"
         : duration === null
@@ -72,7 +72,7 @@ module.exports = async (client, interaction, args) => {
 
   return client.embed(
     {
-      title: `${client.emotes.normal.music}・${track.title}`,
+      title: `${client.emotes.normal.music} ${track.title}`,
       url: track.uri,
       thumbnail: track.thumbnail,
       fields,

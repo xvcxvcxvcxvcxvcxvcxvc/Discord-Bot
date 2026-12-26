@@ -43,7 +43,7 @@ module.exports = async (client, interaction, args) => {
         client
           .embed(
             {
-              desc: `Crash started by ${user}・React 🛑 to stop`,
+              desc: `Crash started by ${user} React 🛑 to stop`,
               fields: [
                 {
                   name: `Multiplier`,
@@ -108,7 +108,7 @@ module.exports = async (client, interaction, args) => {
 
                 client.embed(
                   {
-                    desc: `Crash started by ${user}・React 🛑 to stop`,
+                    desc: `Crash started by ${user} React 🛑 to stop`,
                     type: "edit",
                     fields: [
                       {

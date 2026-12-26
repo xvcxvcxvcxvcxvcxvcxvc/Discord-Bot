@@ -205,7 +205,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `🔫・Kill`,
+      title: `🔫 Kill`,
       desc: `${kills[Math.floor(Math.random() * kills.length)]}`,
       type: "editreply",
     },

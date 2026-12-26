@@ -21,7 +21,7 @@ module.exports = async (client, interaction, args) => {
   if (message.toUpperCase() == "HELP") {
     return client.embed(
       {
-        title: `ℹ️・Welcome message options`,
+        title: `ℹ️ Welcome message options`,
         desc: `Join message options: \n
             \`{user:username}\` - User's username
             \`{user:discriminator}\` - User's discriminator
@@ -79,7 +79,7 @@ module.exports = async (client, interaction, args) => {
             text: `The welcome message has been set successfully`,
             fields: [
               {
-                name: `💬┆Message`,
+                name: `💬 Message`,
                 value: `${message}`,
                 inline: true,
               },

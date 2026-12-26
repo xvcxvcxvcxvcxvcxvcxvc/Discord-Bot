@@ -19,7 +19,7 @@ module.exports = async (client, interaction, args) => {
     .then(async (banned) => {
       let list = banned.map(
         (banUser) =>
-          `${banUser.user.tag}・**Reason:** ${banUser.reason || "No reason"}`,
+          `${banUser.user.tag} **Reason:** ${banUser.reason || "No reason"}`,
       );
 
       if (list.length == 0)
@@ -32,7 +32,7 @@ module.exports = async (client, interaction, args) => {
         );
 
       await client.createLeaderboard(
-        `🔧・Banlist - ${interaction.guild.name}`,
+        `🔧 Banlist - ${interaction.guild.name}`,
         list,
         interaction,
       );

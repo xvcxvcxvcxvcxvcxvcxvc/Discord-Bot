@@ -72,16 +72,16 @@ module.exports = async (client, interaction, args) => {
   client
     .embed(
       {
-        title: `🔨・Warn`,
+        title: `🔨 Warn`,
         desc: `You've been warned in **${interaction.guild.name}**`,
         fields: [
           {
-            name: "👤┆Moderator",
+            name: "👤 Moderator",
             value: interaction.user.tag,
             inline: true,
           },
           {
-            name: "📄┆Reason",
+            name: "📄 Reason",
             value: reason,
             inline: true,
           },
@@ -97,17 +97,17 @@ module.exports = async (client, interaction, args) => {
       text: `User has received a warning!`,
       fields: [
         {
-          name: "👤┆User",
+          name: "👤 User",
           value: `${member}`,
           inline: true,
         },
         {
-          name: "👤┆Moderator",
+          name: "👤 Moderator",
           value: `${interaction.user}`,
           inline: true,
         },
         {
-          name: "📄┆Reason",
+          name: "📄 Reason",
           value: reason,
           inline: false,
         },

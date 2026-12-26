@@ -38,7 +38,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `🛒・${interaction.guild.name}'s Store`,
+      title: `🛒 ${interaction.guild.name}'s Store`,
       desc: `Choose a item from the menu to buy`,
       components: [select],
       type: "editreply",
@@ -93,7 +93,7 @@ module.exports = async (client, interaction, args) => {
             text: `The purchase has been successfully completed`,
             fields: [
               {
-                name: `📘┆Item`,
+                name: `📘 Item`,
                 value: `Fishingrod`,
               },
             ],
@@ -134,7 +134,7 @@ module.exports = async (client, interaction, args) => {
           text: `The purchase has been successfully completed`,
           fields: [
             {
-              name: `📘┆Item`,
+              name: `📘 Item`,
               value: `<@&${role}>`,
             },
           ],

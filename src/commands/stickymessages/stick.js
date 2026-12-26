@@ -36,7 +36,7 @@ module.exports = async (client, interaction, args) => {
         text: "Sticky message created",
         fields: [
           {
-            name: `💬┆Message`,
+            name: `💬 Message`,
             value: `${content}`,
           },
         ],

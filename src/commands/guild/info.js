@@ -41,7 +41,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `ℹ️・Server Information`,
+      title: `ℹ️ Server Information`,
       desc: `Information about the server ${interaction.guild.name}`,
       thumbnail: interaction.guild.iconURL({ dynamic: true, size: 1024 }),
       image: interaction.guild.bannerURL({ size: 1024 }),

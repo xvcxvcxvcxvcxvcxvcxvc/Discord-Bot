@@ -20,19 +20,12 @@ module.exports = {
         .setLabel("Invite")
         .setURL(client.config.discord.botInvite)
         .setStyle(Discord.ButtonStyle.Link),
-
-      new Discord.ButtonBuilder()
-        .setLabel("Support server")
-        .setURL(client.config.discord.serverInvite)
-        .setStyle(Discord.ButtonStyle.Link),
     );
 
     client.embed(
       {
-        title: `📨・Invite`,
-        desc: `Make your server even better with Bot!`,
-        image:
-          "https://cdn.discordapp.com/attachments/843487478881976381/874694194474668052/Bot_banner_invite.jpg",
+        title: `📨 Invite`,
+        desc: `Make your server even better with Strangle!`,
         url: client.config.discord.botInvite,
         components: [row],
         type: "editreply",

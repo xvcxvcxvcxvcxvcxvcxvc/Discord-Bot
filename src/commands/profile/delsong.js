@@ -31,7 +31,7 @@ module.exports = async (client, interaction, args) => {
           text: "Removed your song",
           fields: [
             {
-              name: "🎶┆Song",
+              name: "🎶 Song",
               value: `\`\`\`${song}\`\`\``,
               inline: true,
             },

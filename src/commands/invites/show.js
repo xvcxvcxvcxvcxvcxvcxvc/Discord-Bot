@@ -13,7 +13,7 @@ module.exports = async (client, interaction, args) => {
       if (data) {
         client.embed(
           {
-            title: "📨・Invites",
+            title: "📨 Invites",
             desc: `**${user.tag}** has \`${data.Invites}\` invites`,
             fields: [
               {
@@ -34,7 +34,7 @@ module.exports = async (client, interaction, args) => {
       } else {
         client.embed(
           {
-            title: "📨・Invites",
+            title: "📨 Invites",
             desc: `**${user.tag}** has \`0\` invites`,
             fields: [
               {

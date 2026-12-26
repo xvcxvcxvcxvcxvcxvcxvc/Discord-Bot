@@ -162,23 +162,23 @@ console.log(`\u001b[0m`);
 
 manager.on("shardCreate", (shard) => {
     let embed = new Discord.EmbedBuilder()
-        .setTitle(`🆙・Launching shard`)
+        .setTitle(`🆙 Launching shard`)
         .setDescription(`A shard has just been launched`)
         .setFields([
             {
-                name: "🆔┆ID",
+                name: "🆔 ID",
                 value: `${shard.id + 1}/${manager.totalShards}`,
                 inline: true,
             },
             {
-                name: `📃┆State`,
+                name: `📃 State`,
                 value: `Starting up...`,
                 inline: true,
             },
         ])
         .setColor(config.colors.normal);
     startLogs.send({
-        username: "Bot Logs",
+        username: "Strangle Logs",
         embeds: [embed],
     });
 
@@ -194,24 +194,24 @@ manager.on("shardCreate", (shard) => {
     shard.on("death", (process) => {
         const embed = new Discord.EmbedBuilder()
             .setTitle(
-                `🚨・Closing shard ${shard.id + 1}/${manager.totalShards} unexpectedly`,
+                `🚨 Closing shard ${shard.id + 1}/${manager.totalShards} unexpectedly`,
             )
             .setFields([
                 {
-                    name: "🆔┆ID",
+                    name: "🆔 ID",
                     value: `${shard.id + 1}/${manager.totalShards}`,
                 },
             ])
             .setColor(config.colors.normal);
         shardLogs.send({
-            username: "Bot Logs",
+            username: "Strangle Logs",
             embeds: [embed],
         });
 
         if (process.exitCode === null) {
             const embed = new Discord.EmbedBuilder()
                 .setTitle(
-                    `🚨・Shard ${shard.id + 1}/${manager.totalShards} exited with NULL error code!`,
+                    `🚨 Shard ${shard.id + 1}/${manager.totalShards} exited with NULL error code!`,
                 )
                 .setFields([
                     {
@@ -225,7 +225,7 @@ manager.on("shardCreate", (shard) => {
                 ])
                 .setColor(config.colors.normal);
             shardLogs.send({
-                username: "Bot Logs",
+                username: "Strangle Logs",
                 embeds: [embed],
             });
         }
@@ -234,12 +234,12 @@ manager.on("shardCreate", (shard) => {
     shard.on("shardDisconnect", (event) => {
         const embed = new Discord.EmbedBuilder()
             .setTitle(
-                `🚨・Shard ${shard.id + 1}/${manager.totalShards} disconnected`,
+                `🚨 Shard ${shard.id + 1}/${manager.totalShards} disconnected`,
             )
             .setDescription("Dumping socket close event...")
             .setColor(config.colors.normal);
         shardLogs.send({
-            username: "Bot Logs",
+            username: "Strangle Logs",
             embeds: [embed],
         });
     });
@@ -247,11 +247,11 @@ manager.on("shardCreate", (shard) => {
     shard.on("shardReconnecting", () => {
         const embed = new Discord.EmbedBuilder()
             .setTitle(
-                `🚨・Reconnecting shard ${shard.id + 1}/${manager.totalShards}`,
+                `🚨 Reconnecting shard ${shard.id + 1}/${manager.totalShards}`,
             )
             .setColor(config.colors.normal);
         shardLogs.send({
-            username: "Bot Logs",
+            username: "Strangle Logs",
             embeds: [embed],
         });
     });
@@ -281,7 +281,7 @@ process.on("unhandledRejection", (error) => {
                 error.stack.slice(0, 950) + "... view console for details";
     if (!error.stack) return;
     const embed = new Discord.EmbedBuilder()
-        .setTitle(`🚨・Unhandled promise rejection`)
+        .setTitle(`🚨 Unhandled promise rejection`)
         .addFields([
             {
                 name: "Error",
@@ -296,7 +296,7 @@ process.on("unhandledRejection", (error) => {
         ]);
     consoleLogs
         .send({
-            username: "Bot Logs",
+            username: "Strangle Logs",
             embeds: [embed],
         })
         .catch(() => {
@@ -308,7 +308,7 @@ process.on("unhandledRejection", (error) => {
 process.on("warning", (warn) => {
     console.warn("Warning:", warn);
     const embed = new Discord.EmbedBuilder()
-        .setTitle(`🚨・New warning found`)
+        .setTitle(`🚨 New warning found`)
         .addFields([
             {
                 name: `Warn`,
@@ -317,7 +317,7 @@ process.on("warning", (warn) => {
         ]);
     warnLogs
         .send({
-            username: "Bot Logs",
+            username: "Strangle Logs",
             embeds: [embed],
         })
         .catch(() => {

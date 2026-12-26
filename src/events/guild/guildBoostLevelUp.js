@@ -5,7 +5,7 @@ module.exports = async (client, guild, oldLevel, newLevel) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🆙・New boost level`,
+        title: `🆙 New boost level`,
         desc: `This server has returned to a new boost level`,
         fields: [
             {

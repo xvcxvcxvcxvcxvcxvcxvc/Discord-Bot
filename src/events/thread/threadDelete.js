@@ -11,7 +11,7 @@ module.exports = async (client, channel) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `📖・Thread deleted`,
+        title: `📖 Thread deleted`,
         desc: `A thread has been deleted`,
         fields: [
             {

@@ -11,7 +11,7 @@ module.exports = async (client, oldChannel, newChannel) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `📖・Thread updated`,
+        title: `📖 Thread updated`,
         desc: `A thread has been updated`,
         fields: [
             {
