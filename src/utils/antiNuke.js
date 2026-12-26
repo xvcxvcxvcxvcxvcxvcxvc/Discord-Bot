@@ -4,6 +4,16 @@ const SecurityConfig = require("../database/models/securityConfig");
 const activity = new Map();
 const AUDIT_LOG_MAX_AGE = 15_000;
 
+function recordActivity(map, key, now, windowMs) {
+  const previous = map.get(key);
+  const recent = previous && now - previous.startedAt <= windowMs
+    ? previous
+    : { startedAt: now, count: 0, alerted: false };
+  recent.count += 1;
+  map.set(key, recent);
+  return recent;
+}
+
 async function handleDestructiveEvent(client, guild, target, auditType, actionLabel) {
   try {
     const config = await SecurityConfig.findOne({ Guild: guild.id }).lean();
@@ -22,13 +32,7 @@ async function handleDestructiveEvent(client, guild, target, auditType, actionLa
     const now = Date.now();
     const windowMs = Math.max(5, Math.min(60, Number(config.AntiNukeWindow) || 10)) * 1000;
     const key = `${guild.id}:${executor.id}`;
-    const previous = activity.get(key);
-    const recent = previous && now - previous.startedAt <= windowMs
-      ? previous
-      : { startedAt: now, count: 0, alerted: false };
-
-    recent.count += 1;
-    activity.set(key, recent);
+    const recent = recordActivity(activity, key, now, windowMs);
 
     const threshold = Math.max(2, Math.min(10, Number(config.AntiNukeThreshold) || 3));
     if (recent.count < threshold || recent.alerted) return;
@@ -63,5 +67,6 @@ async function handleDestructiveEvent(client, guild, target, auditType, actionLa
 
 module.exports = {
   handleDestructiveEvent,
+  recordActivity,
   _activity: activity,
 };
