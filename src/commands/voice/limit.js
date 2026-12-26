@@ -1,54 +1,10 @@
-const Discord = require("discord.js");
-
-/**
- * @type {import("../../typings.d").Command}
- */
-module.exports = async (client, interaction, args) => {
-  const perms = await client.checkBotPerms(
-    {
-      flags: [Discord.PermissionsBitField.Flags.ManageChannels],
-      perms: [Discord.PermissionsBitField.Flags.ManageChannels],
-    },
-    interaction,
-  );
-
-  if (perms == false) return;
-
-  let limit = interaction.options.getNumber("limit");
-
+const channelSchema = require("../../database/models/voiceChannels");
+module.exports = async (client, interaction) => {
   const channel = interaction.member.voice.channel;
-  if (!channel)
-    return client.errNormal(
-      {
-        error: `You're not in a voice channel!`,
-        type: "editreply",
-      },
-      interaction,
-    );
-  var checkVoice = await client.checkVoice(interaction.guild, channel);
-  if (!checkVoice) {
-    return client.errNormal(
-      {
-        error: `You cannot edit this channel!`,
-        type: "editreply",
-      },
-      interaction,
-    );
-  } else {
-    channel.setUserLimit(limit);
-
-    client.succNormal(
-      {
-        text: `The channel limit was to \`${limit}\`!`,
-        fields: [
-          {
-            name: `📘 Channel`,
-            value: `${channel} (${channel.name})`,
-          },
-        ],
-        type: "editreply",
-      },
-      interaction,
-    );
-  }
+  if (!channel) return client.errNormal({ error: "Join your temporary voice channel first.", type: "editreply" }, interaction);
+  const record = await channelSchema.findOne({ Guild: interaction.guild.id, Channel: channel.id });
+  if (!record || record.Owner !== interaction.user.id) return client.errNormal({ error: "Only the room owner can manage this channel.", type: "editreply" }, interaction);
+  const limit = interaction.options.getInteger("limit");
+  await channel.setUserLimit(limit);
+  return client.succNormal({ text: limit ? `Room limit set to **${limit}**.` : "Room limit removed.", type: "editreply" }, interaction);
 };
