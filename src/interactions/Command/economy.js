@@ -5,11 +5,11 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("economy")
-    .setDescription("Manage your community economy, balance and rewards.")
+    .setDescription("Manage balances, rewards and your server economy.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
-        .setDescription("Get information about the economy category commands"),
+        .setDescription("Open the Strangle guide for this category"),
     )
     .addSubcommand((subcommand) =>
       subcommand
