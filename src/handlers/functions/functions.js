@@ -1,9 +1,10 @@
 const Discord = require('discord.js');
 const fetch = require("node-fetch");
+const fs = require("fs");
+const path = require("path");
 
 const Functions = require("../../database/models/functions");
 const VoiceSchema = require("../../database/models/voiceChannels");
-
 module.exports = async (client) => {
     //----------------------------------------------------------------//
     //                         Permissions                            //
@@ -76,23 +77,54 @@ module.exports = async (client) => {
     }
 
     client.loadSubcommands = async function (client, interaction, args) {
-        try {
-            const data = await Functions.findOne({ Guild: interaction.guild.id });
+        const commandName = interaction?.commandName;
+        const subcommand = interaction?.options?.getSubcommand?.(false);
+        const guildId = interaction?.guildId ?? interaction?.guild?.id ?? null;
 
-            if (data.Beta == true) {
-                return require(`${process.cwd()}/src/commands/${interaction.commandName}/${interaction.options.getSubcommand()}-beta`)(client, interaction, args).catch(err => {
-                    client.emit("errorCreate", err, interaction.commandName, interaction)
-                })
-            }
-            else {
-                return require(`${process.cwd()}/src/commands/${interaction.commandName}/${interaction.options.getSubcommand()}`)(client, interaction, args).catch(err => {
-                    client.emit("errorCreate", err, interaction.commandName, interaction)
-                })
+        if (!commandName || !subcommand) {
+            const error = new Error("A command handler was called without a command name or subcommand.");
+            client.emit("errorCreate", error, commandName || "unknown", interaction);
+            return;
+        }
+
+        if (!guildId) {
+            const { isPersonalCommandAllowed } = require("../../config/personalCommands");
+            if (!isPersonalCommandAllowed(commandName, subcommand)) {
+                return client.errNormal({
+                    error: "This command requires a server. Run it in a server where Strangle is installed.",
+                    type: interaction.deferred || interaction.replied ? "editreply" : "reply",
+                }, interaction);
             }
         }
-        catch {
-            return require(`${process.cwd()}/src/commands/${interaction.commandName}/${interaction.options.getSubcommand()}`)(client, interaction, args).catch(err => {
-                client.emit("errorCreate", err, interaction.commandName, interaction)
+
+        let useBeta = false;
+        if (guildId) {
+            try {
+                const settings = await Functions.findOne({ Guild: guildId }).lean().exec();
+                useBeta = settings?.Beta === true;
+            } catch (error) {
+                client.emit("errorCreate", error, commandName, interaction);
+                return;
+            }
+        }
+
+        const normalPath = path.join(process.cwd(), "src", "commands", commandName, `${subcommand}.js`);
+        const betaPath = path.join(process.cwd(), "src", "commands", commandName, `${subcommand}-beta.js`);
+        const handlerPath = useBeta && fs.existsSync(betaPath) ? betaPath : normalPath;
+
+        try {
+            if (!fs.existsSync(handlerPath)) {
+                throw new Error(`No handler exists for /${commandName} ${subcommand}.`);
+            }
+            const handler = require(handlerPath);
+            if (typeof handler !== "function") {
+                throw new TypeError(`The handler for /${commandName} ${subcommand} does not export a function.`);
+            }
+            return await handler(client, interaction, args);
+        } catch (error) {
+            client.emit("errorCreate", error, commandName, interaction);
+        }
+    }ommandName, interaction)
             })
         }
     }
