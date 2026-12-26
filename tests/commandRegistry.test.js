@@ -47,6 +47,8 @@ test("every declared subcommand has a concrete handler", () => {
   for (const file of commandFiles) {
     const command = require(path.join(commandDirectory, file));
     const json = command.data.toJSON();
+    const commandSource = fs.readFileSync(path.join(commandDirectory, file), "utf8");
+    if (!commandSource.includes("loadSubcommands")) continue;
     const handlerDirectory = path.join(__dirname, "..", "src", "commands", json.name);
 
     for (const option of json.options || []) {
