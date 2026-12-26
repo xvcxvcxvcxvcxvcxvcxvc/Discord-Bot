@@ -8,11 +8,11 @@ const ticketChannels = require("../../database/models/ticketChannels");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("tickets")
-    .setDescription("Manage tickets in your server")
+    .setDescription("Run a clean support ticket workflow for your server.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
-        .setDescription("Get information about the tickets category commands"),
+        .setDescription("Open the Strangle guide for this category"),
     )
     .addSubcommand((subcommand) =>
       subcommand
