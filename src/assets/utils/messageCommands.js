@@ -171,6 +171,15 @@ async function parseOptions(definitions, tokens, input, message, client) {
   let next = 0;
   for (const [index, option] of definitions.entries()) {
     const token = tokens[next];
+    if (option.type === 11) {
+      const attachment = message.attachments.first();
+      if (!attachment) {
+        if (option.required) return null;
+      } else {
+        parsed.push({ name: option.name, type: option.type, value: attachment.id, attachment });
+      }
+      continue;
+    }
     if (!token) {
       if (option.required) return null;
       continue;
