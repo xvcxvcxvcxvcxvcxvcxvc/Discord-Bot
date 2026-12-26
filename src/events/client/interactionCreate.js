@@ -6,6 +6,7 @@ const banSchema = require("../../database/models/userBans");
 const verify = require("../../database/models/verify");
 const Commands = require("../../database/models/customCommand");
 const CommandsSchema = require("../../database/models/customCommandAdvanced");
+const { isPersonalCommandAllowed } = require("../../config/personalCommands");
 /**
  * 
  * @param {import('../../typings.d').Client} client 
@@ -29,21 +30,14 @@ module.exports = async (client, interaction) => {
 
       const cmd = client.commands.get(interaction.commandName);
 
-      // Personal installs can invoke commands in bot DMs and private channels.
-      // Keep guild-dependent systems out of DMs instead of letting them fail noisily.
+      // Restrict personal-install contexts to handlers explicitly audited for DMs.
       if (!interaction.guildId) {
-        const personalInstallCommands = new Set([
-          "help",
-          "bot",
-          "fun",
-          "games",
-          "images",
-          "search",
-          "tools",
-        ]);
-        if (!personalInstallCommands.has(interaction.commandName)) {
+        const subcommand = interaction.isChatInputCommand()
+          ? interaction.options.getSubcommand(false)
+          : null;
+        if (!isPersonalCommandAllowed(interaction.commandName, subcommand)) {
           return interaction.reply({
-            content: "This command needs a server. Try it in a server where Strangle is installed.",
+            content: "That command needs a server. Use it in a server where Strangle is installed.",
             flags: Discord.MessageFlags.Ephemeral,
           });
         }
