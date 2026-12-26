@@ -27,7 +27,7 @@ test("personal installs allow API lookup and utility commands", () => {
   assert.equal(isPersonalCommandAllowed("tools", "calculator"), true);
   assert.equal(isPersonalCommandAllowed("tools", "decode"), true);
   assert.equal(isPersonalCommandAllowed("tools", "review"), false);
-  assert.equal(isPersonalCommandAllowed("tools", "remind"), false);
+  assert.equal(isPersonalCommandAllowed("tools", "remind"), true);
 });
 
 test("category help is available without exposing guild-only handlers", () => {
