@@ -7,12 +7,12 @@ const model = require("../../database/models/badge");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("developers")
-    .setDescription("Developer tools and diagnostics for Strangle.")
+    .setDescription("Access developer tools and Strangle diagnostics.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
         .setDescription(
-          "Get information about the developers category commands",
+          "Open the Strangle guide for this category",
         ),
     )
     .addSubcommand((subcommand) =>
