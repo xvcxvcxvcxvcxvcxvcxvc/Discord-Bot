@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("invites")
-    .setDescription("View the invites system")
+    .setDescription("Track server invites and member referrals.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
