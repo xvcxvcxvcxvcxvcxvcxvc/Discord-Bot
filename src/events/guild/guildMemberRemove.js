@@ -6,6 +6,23 @@ const invitedBy = require("../../database/models/inviteBy");
 const invites = require("../../database/models/invites");
 
 module.exports = async (client, member) => {
+    try {
+        const logsChannel = await client.getLogs(member.guild.id);
+        if (logsChannel) {
+            await client.embed({
+                title: "Member left",
+                desc: `<@${member.id}> left the server.`,
+                fields: [
+                    { name: "User", value: `${member.user.tag || member.user.username} (${member.id})`, inline: true },
+                    { name: "Joined", value: member.joinedTimestamp ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:F>` : "Unknown", inline: true },
+                    { name: "Member count", value: String(member.guild.memberCount), inline: true },
+                ],
+            }, logsChannel);
+        }
+    } catch (error) {
+        console.error("[STRANGLE LOGGING] Member leave log failed:", error);
+    }
+
     const messageData = await messages.findOne({ Guild: member.guild.id });
     const inviteByData = await invitedBy.findOne({ Guild: member.guild.id, User: member.id });
     const channelData = await leaveSchema.findOne({ Guild: member.guild.id });
