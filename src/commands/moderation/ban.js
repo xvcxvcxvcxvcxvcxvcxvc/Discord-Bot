@@ -17,6 +17,11 @@ module.exports = async (client, interaction) => {
     return client.errNormal({ error: "You cannot ban yourself or Strangle.", type: "editreply" }, interaction);
   }
 
+  const existingBan = await interaction.guild.bans.fetch(target.id).catch(() => null);
+  if (existingBan) {
+    return client.errNormal({ error: "That user is already banned from this server.", type: "editreply" }, interaction);
+  }
+
   const member = await interaction.guild.members.fetch(target.id).catch(() => null);
   if (member) {
     const moderator = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
