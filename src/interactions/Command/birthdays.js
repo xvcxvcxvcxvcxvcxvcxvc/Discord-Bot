@@ -10,7 +10,7 @@ module.exports = {
       subcommand
         .setName("help")
         .setDescription(
-          "Get information about the birthdays category commands",
+          "Open the Strangle guide for this category",
         ),
     )
     .addSubcommand((subcommand) =>
