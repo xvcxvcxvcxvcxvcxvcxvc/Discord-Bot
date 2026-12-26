@@ -6,7 +6,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("moderation")
-    .setDescription("Manage all server moderation")
+    .setDescription("Moderate members and keep your server under control.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
