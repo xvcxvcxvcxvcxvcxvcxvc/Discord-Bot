@@ -58,15 +58,15 @@ module.exports = {
         .addChannelOption((option) =>
           option
             .setName("channel")
-            .setDescription("Select a channel")
-            .setRequired(true)
+            .setDescription("Channel for the verification panel (required when enabling)")
+            .setRequired(false)
             .addChannelTypes(ChannelType.GuildText),
         )
         .addRoleOption((option) =>
           option
             .setName("role")
-            .setDescription("Select a role")
-            .setRequired(true),
+            .setDescription("Role to grant after verification (required when enabling)")
+            .setRequired(false),
         ),
     )
     .addSubcommand((subcommand) =>
