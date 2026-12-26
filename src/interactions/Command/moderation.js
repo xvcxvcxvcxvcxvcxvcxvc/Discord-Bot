@@ -6,12 +6,12 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("moderation")
-    .setDescription("Moderate members and keep your server under control.")
+    .setDescription("Protect your server with Strangle moderation tools.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
         .setDescription(
-          "Get information about the moderation category commands",
+          "Open the Strangle guide for this category",
         ),
     )
     .addSubcommand((subcommand) =>
