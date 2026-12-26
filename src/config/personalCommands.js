@@ -1,0 +1,31 @@
+// Commands exposed by Discord personal (user) installations.
+// Keep this list intentionally conservative: every listed handler must work
+// without a guild, member, or guild-specific database record.
+const PERSONAL_COMMANDS = Object.freeze({
+  bot: Object.freeze(["changelogs", "info", "ping", "uptime"]),
+  search: Object.freeze([
+    "bing", "ddg", "google", "youtube", "corona", "crypto", "docs",
+    "github", "roblox", "social", "hexcolour", "itunes", "npm",
+    "steam", "translate", "weather",
+  ]),
+  tools: Object.freeze([
+    "anagram", "calculator", "decode", "emojify", "encode", "enlarge",
+    "mcskin", "mcstatus", "pwdgen", "qrcode", "sourcebin", "url",
+  ]),
+});
+
+function supportsPersonalInstall(commandName) {
+  return commandName === "help" || Object.prototype.hasOwnProperty.call(PERSONAL_COMMANDS, commandName);
+}
+
+function isPersonalCommandAllowed(commandName, subcommand) {
+  if (commandName === "help") return true;
+  const allowed = PERSONAL_COMMANDS[commandName];
+  return Array.isArray(allowed) && typeof subcommand === "string" && allowed.includes(subcommand);
+}
+
+module.exports = {
+  PERSONAL_COMMANDS,
+  supportsPersonalInstall,
+  isPersonalCommandAllowed,
+};
