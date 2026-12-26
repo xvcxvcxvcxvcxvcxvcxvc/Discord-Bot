@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("search")
-    .setDescription("Search something on the internet")
+    .setDescription("Search the web and discover useful information.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
