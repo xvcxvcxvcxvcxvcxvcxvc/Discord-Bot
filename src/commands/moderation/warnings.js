@@ -39,7 +39,7 @@ module.exports = async (client, interaction) => {
           "Reason: " + String(item.Reason || "Not recorded").slice(0, 650),
           "Moderator: <@" + String(item.Moderator || "") + ">",
           item.Date ? "Date: <t:" + Math.floor(new Date(item.Date).getTime() / 1000) + ":R>" : null,
-        ].filter(Boolean).join("\\n").slice(0, 950),
+        ].filter(Boolean).join("\n").slice(0, 950),
         inline: false,
       })),
     ];
