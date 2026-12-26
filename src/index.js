@@ -1,7 +1,7 @@
 const Discord = require("discord.js");
 const { Chalk } = require("chalk");
 const chalk = new Chalk();
-const createWebhook = require("./src/utils/webhook");
+const createWebhook = require("./utils/webhook");
 
 require("dotenv").config();
 const axios = require("axios");
