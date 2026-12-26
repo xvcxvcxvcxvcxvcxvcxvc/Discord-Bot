@@ -1,68 +1,85 @@
 const Discord = require("discord.js");
 const { Chalk } = require("chalk");
 const chalk = new Chalk();
-const { random } = require("mathjs");
 const createWebhook = require("../../utils/webhook");
 
 module.exports = async (client) => {
   const startLogs = createWebhook(client.webhooks.startLogs);
   require("../../utils/reminderScheduler").startReminderScheduler(client);
 
-  console.log(`\u001b[0m`);
+  const shardId = client.shard?.ids?.[0] ?? 0;
+  const shardCount = client.options?.shardCount || 1;
+
+  console.log("\u001b[0m");
   console.log(
-    chalk.blue(chalk.bold(`System`)),
-    chalk.white(`>>`),
-    chalk.red(`Shard #${client.shard.ids[0] + 1}`),
-    chalk.green(`is ready!`),
+    chalk.blue(chalk.bold("System")),
+    chalk.white(">>"),
+    chalk.red("Shard #" + (shardId + 1)),
+    chalk.green("is ready!"),
   );
   console.log(
-    chalk.blue(chalk.bold(`Strangle`)),
-    chalk.white(`>>`),
-    chalk.green(`Started on`),
-    chalk.red(`${client.guilds.cache.size}`),
-    chalk.green(`servers!`),
+    chalk.blue(chalk.bold("Strangle")),
+    chalk.white(">>"),
+    chalk.green("Started on"),
+    chalk.red(String(client.guilds.cache.size)),
+    chalk.green("servers!"),
   );
 
-  let embed = new Discord.EmbedBuilder()
-    .setTitle(`🆙 Finishing shard`)
-    .setDescription(`A shard just finished`)
+  const readyEmbed = new Discord.EmbedBuilder()
+    .setTitle("🆙 Finishing shard")
+    .setDescription("A shard just finished")
     .addFields(
       {
         name: "🆔 ID",
-        value: `${client.shard.ids[0] + 1}/${client.options.shardCount}`,
+        value: (shardId + 1) + "/" + shardCount,
         inline: true,
       },
-      { name: "📃 State", value: `Ready`, inline: true },
+      { name: "📃 State", value: "Ready", inline: true },
     )
     .setColor(client.config.colors.normal);
-  startLogs.send({
+
+  await startLogs.send({
     username: "Strangle Logs",
-    embeds: [embed],
+    embeds: [readyEmbed],
+  }).catch((error) => {
+    console.warn("[STRANGLE LOGGING] Startup webhook unavailable:", error?.message || error);
   });
 
-  setInterval(async function () {
-    const promises = [client.shard.fetchClientValues("guilds.cache.size")];
-    return Promise.all(promises).then((results) => {
-      const totalGuilds = results[0].reduce(
-        (acc, guildCount) => acc + guildCount,
-        0,
-      );
-      let statuttext;
-      if (process.env.DISCORD_STATUS) {
-        statuttext = process.env.DISCORD_STATUS.split(", ");
-      } else {
-        statuttext = [
-          `Strangle | /help`,
-          `Strangle | .help`,
-          `Strangle in ${totalGuilds} servers`,
-        ];
-      }
-      const randomText =
-        statuttext[Math.floor(Math.random() * statuttext.length)];
+  let presenceUpdateRunning = false;
+  const presenceTimer = setInterval(async () => {
+    if (presenceUpdateRunning) return;
+    presenceUpdateRunning = true;
+
+    try {
+      const results = await client.shard.fetchClientValues("guilds.cache.size");
+      const totalGuilds = results.reduce((total, guildCount) => total + Number(guildCount || 0), 0);
+
+      const configuredStatuses = String(process.env.DISCORD_STATUS || "")
+        .split(",")
+        .map((status) => status.trim())
+        .filter(Boolean);
+
+      const statuses = configuredStatuses.length
+        ? configuredStatuses
+        : [
+            "Strangle | /help",
+            "Strangle | .help",
+            "Strangle in " + totalGuilds + " servers",
+          ];
+
+      const activity = statuses[Math.floor(Math.random() * statuses.length)];
+      if (!client.user) return;
+
       client.user.setPresence({
-        activities: [{ name: randomText, type: Discord.ActivityType.Playing }],
+        activities: [{ name: activity, type: Discord.ActivityType.Playing }],
         status: "online",
       });
-    });
-  }, 50000);
+    } catch (error) {
+      console.warn("[STRANGLE PRESENCE] Could not refresh presence:", error?.message || error);
+    } finally {
+      presenceUpdateRunning = false;
+    }
+  }, 50_000);
+
+  presenceTimer.unref?.();
 };
