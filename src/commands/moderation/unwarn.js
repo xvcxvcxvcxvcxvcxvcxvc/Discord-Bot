@@ -1,82 +1,75 @@
 const Discord = require("discord.js");
-
-const Schema = require("../../database/models/warnings");
+const Warnings = require("../../database/models/warnings");
 
 /**
  * @type {import("../../typings.d").Command}
  */
-module.exports = async (client, interaction, args) => {
-  const perms = await client.checkUserPerms(
-    {
-      flags: [Discord.PermissionsBitField.Flags.ManageMessages],
-      perms: [Discord.PermissionsBitField.Flags.ManageMessages],
-    },
-    interaction,
-  );
+module.exports = async (client, interaction) => {
+  const allowed = await client.checkUserPerms({
+    flags: [Discord.PermissionFlagsBits.ManageMessages],
+  }, interaction);
+  if (allowed === false) return;
 
-  if (perms == false) return;
+  const user = interaction.options.getUser("user", true);
+  const caseNumber = interaction.options.getInteger("case", true);
 
-  var member = interaction.options.getUser("user");
-  var Case = interaction.options.getInteger("case");
+  if (!Number.isInteger(caseNumber) || caseNumber < 1) {
+    return client.errNormal({ error: "Enter a valid warning case number.", type: "editreply" }, interaction);
+  }
 
-  Schema.findOne({ Guild: interaction.guild.id, User: member.id }).then(
-    async (data) => {
-      if (data) {
-        var warn = data.Warnings.find((x) => x.Case == Case);
-        if (!warn) {
-          client.errNormal(
-            {
-              error: "This user doesn't have a warning with this case number!",
-              type: "editreply",
-            },
-            interaction,
-          );
-          return;
-        }
-        data.Warnings.splice(data.Warnings.indexOf(warn), 1);
-        data.save();
-      } else {
-        client.errNormal(
-          {
-            error: "User has no warnings!",
-            type: "editreply",
-          },
-          interaction,
-        );
-      }
-    },
-  );
+  try {
+    const record = await Warnings.findOne({
+      Guild: interaction.guildId,
+      User: user.id,
+      "Warnings.Case": caseNumber,
+    }).lean();
 
-  client
-    .embed(
-      {
-        title: `🔨 Unwarn`,
-        desc: `You've been unwarned in **${interaction.guild.name}**`,
-        fields: [
-          {
-            name: "👤 Moderator",
-            value: interaction.user.tag,
-            inline: true,
-          },
+    const warning = record?.Warnings?.find((item) => Number(item.Case) === caseNumber);
+    if (!warning) {
+      return client.errNormal({
+        error: "That user does not have warning case #" + caseNumber + ".",
+        type: "editreply",
+      }, interaction);
+    }
+
+    const result = await Warnings.updateOne(
+      { Guild: interaction.guildId, User: user.id, "Warnings.Case": caseNumber },
+      { $pull: { Warnings: { Case: caseNumber } } },
+    );
+
+    if (!result.modifiedCount) {
+      return client.errNormal({
+        error: "That warning was already removed. Refresh the warning list and try again.",
+        type: "editreply",
+      }, interaction);
+    }
+
+    let notified = false;
+    try {
+      await user.send({
+        embeds: [
+          client.templateEmbed()
+            .setTitle("Server warning removed")
+            .setDescription("Warning case #" + caseNumber + " was removed in **" + interaction.guild.name + "**.")
+            .addFields({ name: "Original reason", value: String(warning.Reason || "Not recorded").slice(0, 1000) }),
         ],
-      },
-      member,
-    )
-    .catch(() => {});
+        allowedMentions: { parse: [] },
+      });
+      notified = true;
+    } catch {
+      // DMs are best-effort and never roll back a completed database update.
+    }
 
-  client.emit("warnRemove", member, interaction.user);
-  client.succNormal(
-    {
-      text: `The user's warning has been successfully removed`,
+    client.emit("warnRemove", user, interaction.user);
+    return client.succNormal({
+      text: "Warning case #" + caseNumber + " was removed successfully.",
       fields: [
-        {
-          name: "👤 User",
-          value: `${member}`,
-          inline: true,
-        },
+        { name: "User", value: user.tag || user.username, inline: true },
+        { name: "Notification", value: notified ? "DM delivered" : "DM could not be delivered", inline: true },
       ],
       type: "editreply",
-    },
-    interaction,
-  );
+    }, interaction);
+  } catch (error) {
+    client.emit("errorCreate", error, "moderation unwarn", interaction);
+  }
 };
