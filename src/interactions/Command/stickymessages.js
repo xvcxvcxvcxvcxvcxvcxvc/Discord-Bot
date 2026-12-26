@@ -6,12 +6,12 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("stickymessages")
-    .setDescription("Manage the sticky messages")
+    .setDescription("Create persistent messages for important channels.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
         .setDescription(
-          "Get information about the sticky messages category commands",
+          "Open the Strangle guide for this category",
         ),
     )
     .addSubcommand((subcommand) =>
