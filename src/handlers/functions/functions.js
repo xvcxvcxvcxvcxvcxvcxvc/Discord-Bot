@@ -14,58 +14,56 @@ module.exports = async (client) => {
         const permissions = new Discord.PermissionsBitField(bitfield);
         return permissions.toArray();
     }
-    client.checkPerms = async function ({
-        flags: flags,
-        perms: perms
-    }, interaction) {
-        for (let i = 0; i < flags.length; i++) {
-            if (!interaction.member.permissions.has(flags[i])) {
-                client.errMissingPerms({
-                    perms: client.bitfieldToName(flags[i]) || flags[i],
-                    type: 'editreply'
-                }, interaction);
+    const permissionFlags = (flags) => Array.isArray(flags) ? flags : [flags].filter(Boolean);
+    const memberPermissions = (interaction) =>
+        interaction?.memberPermissions ?? interaction?.member?.permissions ?? null;
+    const botPermissions = (interaction) =>
+        interaction?.guild?.members?.me?.permissions ?? null;
 
-                return false
+    client.checkPerms = async function ({ flags = [] } = {}, interaction) {
+        for (const flag of permissionFlags(flags)) {
+            if (!memberPermissions(interaction)?.has(flag)) {
+                await client.errMissingPerms({
+                    perms: client.bitfieldToName(flag),
+                    type: "editreply",
+                }, interaction);
+                return false;
             }
-            if (!interaction.guild.members.me.permissions.has(flags[i])) {
-                client.errNoPerms({
-                    perms: client.bitfieldToName(flags[i]) || flags[i],
-                    type: 'editreply'
+            if (!botPermissions(interaction)?.has(flag)) {
+                await client.errNoPerms({
+                    perms: client.bitfieldToName(flag),
+                    type: "editreply",
                 }, interaction);
-
-                return false
-            }
-        }
-    }
-    client.checkBotPerms = async function ({
-        flags: flags,
-        perms: perms
-    }, interaction) {
-        for (let i = 0; i < flags.length; i++) {
-             if (!interaction.guild.members.me.permissions.has(flags[i])) {
-                client.errNoPerms({
-                    perms: client.bitfieldToName(flags[i]) || flags[i],
-                    type: 'editreply'
-                }, interaction);
-
-                return false
+                return false;
             }
         }
-    }
-    client.checkUserPerms = async function ({
-        flags: flags,
-        perms: perms
-    }, interaction) {
-        for (let i = 0; i < flags.length; i++) {
-            if (!interaction.member.permissions.has(flags[i])) {
-                client.errMissingPerms({
-                    perms: client.bitfieldToName(flags[i]) || flags[i],
-                    type: 'editreply'
-                }, interaction);
+        return true;
+    };
 
-                return false
+    client.checkBotPerms = async function ({ flags = [] } = {}, interaction) {
+        for (const flag of permissionFlags(flags)) {
+            if (!botPermissions(interaction)?.has(flag)) {
+                await client.errNoPerms({
+                    perms: client.bitfieldToName(flag),
+                    type: "editreply",
+                }, interaction);
+                return false;
             }
         }
+        return true;
+    };
+
+    client.checkUserPerms = async function ({ flags = [] } = {}, interaction) {
+        for (const flag of permissionFlags(flags)) {
+            if (!memberPermissions(interaction)?.has(flag)) {
+                await client.errMissingPerms({
+                    perms: client.bitfieldToName(flag),
+                    type: "editreply",
+                }, interaction);
+                return false;
+            }
+        }
+        return true;
     }
 
     client.getChannel = function (channel, message) {
@@ -144,10 +142,9 @@ module.exports = async (client) => {
             .setTitle(`${title}`)
             .setDescription(`${result.toString()}`)
 
-        const functiondata = await Functions.findOne({ Guild: interaction.guild.id });
-
-        if (functiondata && functiondata.Color) {
-            embed.setColor(functiondata.Color)
+        if (interaction?.guildId) {
+            const functiondata = await Functions.findOne({ Guild: interaction.guildId }).lean();
+            if (functiondata?.Color) embed.setColor(functiondata.Color);
         }
 
         return embed;
@@ -236,7 +233,7 @@ module.exports = async (client) => {
                 validate: null
             }),
             headers: {
-                "Authorization": `Strangle ${client.token}`,
+                "Authorization": `Bot ${client.token}`,
                 "Content-Type": "application/json"
             }
         }).then(res => res.json())
