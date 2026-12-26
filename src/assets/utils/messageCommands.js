@@ -267,7 +267,7 @@ function createInteraction(client, message, target, parsed) {
       getChannel: (name) => get(name, "channel"),
       getRole: (name) => get(name, "role"),
       getMentionable: (name) => get(name, "user") || get(name, "role"),
-      getAttachment: (name) => get(name, "attachment"),\n      getMentionable: (name) => get(name, "user") || get(name, "role"),\n      getAttachment: (name) => get(name, "attachment"),
+      getAttachment: (name) => get(name, "attachment"),
     },
     deferReply: async () => {
       await message.channel.sendTyping().catch(() => {});
