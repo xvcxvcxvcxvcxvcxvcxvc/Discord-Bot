@@ -58,7 +58,7 @@ module.exports = {
         `Window: **${config.AntiNukeWindow} seconds**`,
         `Alerts: **${channelText}**`,
         "Current response: **alert only**. Strangle will not automatically punish admins or change server permissions.",
-      ].join("\\n"),
+      ].join("\n"),
     });
   },
 };
