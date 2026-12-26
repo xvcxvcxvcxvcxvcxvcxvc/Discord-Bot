@@ -1,8 +1,10 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-const Schema = new mongoose.Schema({
-    Guild: String,
-    Channel: String,
+const schema = new mongoose.Schema({
+  Guild: { type: String, required: true },
+  Channel: { type: String, required: true },
 });
 
-module.exports = mongoose.model("logChannels", Schema);
+schema.index({ Guild: 1 });
+
+module.exports = mongoose.models.logChannels || mongoose.model("logChannels", schema);
