@@ -180,8 +180,15 @@ async function parseOptions(definitions, tokens, input, message, client) {
       option.type === 3 && !option.choices?.length && index === definitions.length - 1;
     let result;
     if (takesRest) {
-      const rest = tokens.length - next > 1 ? input.slice(token.start) : token.value;
-      result = { value: rest.trim() };
+      let rest = input.slice(token.start).trim();
+      if (
+        rest.length >= 2 &&
+        ((rest.startsWith('"') && rest.endsWith('"')) ||
+          (rest.startsWith("'") && rest.endsWith("'")))
+      ) {
+        rest = rest.slice(1, -1);
+      }
+      result = { value: rest };
       next = tokens.length;
     } else {
       result = await convert(option, token.value, message.guild, client, message);
@@ -258,7 +265,9 @@ function createInteraction(client, message, target, parsed) {
       getBoolean: (name) => get(name),
       getUser: (name) => get(name, "user"),
       getChannel: (name) => get(name, "channel"),
-      getRole: (name) => get(name, "role"),\n      getMentionable: (name) => get(name, "user") || get(name, "role"),\n      getAttachment: (name) => get(name, "attachment"),
+      getRole: (name) => get(name, "role"),
+      getMentionable: (name) => get(name, "user") || get(name, "role"),
+      getAttachment: (name) => get(name, "attachment"),\n      getMentionable: (name) => get(name, "user") || get(name, "role"),\n      getAttachment: (name) => get(name, "attachment"),
     },
     deferReply: async () => {
       await message.channel.sendTyping().catch(() => {});
