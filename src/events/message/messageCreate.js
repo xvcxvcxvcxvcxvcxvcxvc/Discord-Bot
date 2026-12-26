@@ -313,8 +313,9 @@ module.exports = async (client, message) => {
   if (!prefixRegex.test(message.content)) return;
   const [, matchedPrefix] = message.content.match(prefixRegex);
 
-  const args = message.content.slice(matchedPrefix.length).trim().split(/ +/g);
-  const command = args.shift().toLowerCase();
+  const commandInput = message.content.slice(matchedPrefix.length).trim();
+  const args = commandInput ? commandInput.split(/ +/g) : [];
+  const command = (args.shift() || "").toLowerCase();
 
   if (
     message.mentions.users.first() &&
@@ -381,10 +382,15 @@ module.exports = async (client, message) => {
   }
 
   // The slash commands, typed as a message
-  await runMessageCommand(
-    client,
-    message,
-    message.content.slice(matchedPrefix.length).trim(),
-    commandPrefix,
-  );
+  try {
+    await runMessageCommand(
+      client,
+      message,
+      commandInput,
+      commandPrefix,
+    );
+  } catch (error) {
+    client.emit("errorCreate", error, "message-command", message);
+    await message.reply("That command ran into an error. Please try again.").catch(() => null);
+  }
 };
