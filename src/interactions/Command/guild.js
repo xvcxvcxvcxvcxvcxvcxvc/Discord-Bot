@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("guild")
-    .setDescription("Manage the guild")
+    .setDescription("View and manage server information and settings.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
