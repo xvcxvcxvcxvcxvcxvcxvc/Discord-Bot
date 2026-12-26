@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require("discord.js");
+const Functions = require("../../database/models/functions");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -13,8 +14,9 @@ module.exports = {
         .setMaxLength(5),
     ),
 
-  run: async (client, interaction, args) => {
+  run: async (client, interaction) => {
     await interaction.deferReply({ ephemeral: true });
+
     const perms = await client.checkUserPerms(
       {
         flags: [PermissionFlagsBits.ManageGuild],
@@ -35,7 +37,13 @@ module.exports = {
       );
     }
 
-    const Functions = require("../../database/models/functions");
+    if (!interaction.guild) {
+      return client.errNormal(
+        { error: "This command can only be used in a server.", type: "editreply" },
+        interaction,
+      );
+    }
+
     await Functions.updateOne(
       { Guild: interaction.guild.id },
       { $set: { CommandPrefix: prefix } },
@@ -45,7 +53,7 @@ module.exports = {
     return client.succNormal(
       {
         text: "The server's message-command prefix has been updated. It takes effect immediately.",
-        fields: [{ name: "New prefix", value: `\`${prefix}\`\`, inline: true }],
+        fields: [{ name: "New prefix", value: "`" + prefix + "`", inline: true }],
         type: "editreply",
       },
       interaction,
