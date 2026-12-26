@@ -357,6 +357,7 @@ const COMMANDS = {
         "lock",
         "lockdown",
         "nuke",
+        "purge",
         "softban",
         "tempban",
         "timeout",
