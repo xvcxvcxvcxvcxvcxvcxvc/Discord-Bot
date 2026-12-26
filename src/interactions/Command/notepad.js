@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("notepad")
-    .setDescription("Manage your notes")
+    .setDescription("Save and manage personal notes with Strangle.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
