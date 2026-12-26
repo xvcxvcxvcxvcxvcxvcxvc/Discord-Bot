@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("birthdays")
-    .setDescription("View or register a birthday")
+    .setDescription("Manage member birthdays and celebration settings.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
