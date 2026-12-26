@@ -7,11 +7,11 @@ const ms = require("ms");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("giveaway")
-    .setDescription("Create, manage and finish community giveaways.")
+    .setDescription("Launch and manage community giveaways with Strangle.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
-        .setDescription("Get information about the giveaway category commands"),
+        .setDescription("Open the Strangle guide for this category"),
     )
     .addSubcommand((subcommand) =>
       subcommand
