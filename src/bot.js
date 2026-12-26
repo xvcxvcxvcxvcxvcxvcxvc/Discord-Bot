@@ -90,7 +90,7 @@ client.player.shoukaku.on("ready", require("./music/ready").bind(null, client));
 client.player.shoukaku.on("error", require("./music/error").bind(null, client));
 
 // Connect to database
-require("./database/connect")();
+const databaseReady = require("./database/connect")();
 
 // Client settings
 client.config = require("./config/bot");
@@ -143,7 +143,18 @@ fs.readdirSync("./src/handlers").forEach((dir) => {
     });
 });
 
-client.login(process.env.DISCORD_TOKEN);
+// Wait for MongoDB before accepting interactions so commands never race startup.
+databaseReady
+    .then(() => {
+        if (!process.env.DISCORD_TOKEN) {
+            throw new Error("Missing Discord bot token. Set DISCORD_TOKEN in your hosting environment.");
+        }
+        return client.login(process.env.DISCORD_TOKEN);
+    })
+    .catch((error) => {
+        console.error("[STRANGLE STARTUP FAILED]", error);
+        process.exit(1);
+    });
 
 process.on("unhandledRejection", (error) => {
     console.error("Unhandled promise rejection:", error);
