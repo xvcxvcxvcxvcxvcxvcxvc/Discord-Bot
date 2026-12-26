@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("serverstats")
-    .setDescription("Manage the server stats")
+    .setDescription("Track server activity and display community statistics.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
