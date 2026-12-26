@@ -1,68 +1,103 @@
-const Discord = require('discord.js');
-const generator = require('generate-password');
+const Discord = require("discord.js");
+const generator = require("generate-password");
 
-module.exports = (client, err, command, interaction) => {
-    console.log(err);
-    const password = generator.generate({
+module.exports = async (client, err, command, interaction) => {
+    console.error("[STRANGLE COMMAND ERROR]", {
+        command,
+        guildId: interaction?.guildId ?? null,
+        userId: interaction?.user?.id ?? null,
+        error: err,
+    });
+
+    const errorCode = generator.generate({
         length: 10,
-        numbers: true
+        numbers: true,
     });
 
-    const errorlog = new Discord.WebhookClient({
-        id: client.webhooks.errorLogs.id,
-        token: client.webhooks.errorLogs.token,
-    });
+    const errorText = String(err?.message ?? err ?? "Unknown error")
+        .replace(/`/g, "'")
+        .slice(0, 1000);
+    const stackText = String(err?.stack ?? "No stack trace available")
+        .replace(/`/g, "'")
+        .slice(0, 1000);
 
-    let embed = new Discord.EmbedBuilder()
-        .setTitle(`🚨 ${password}`)
+    // Error reporting must never throw because a webhook is not configured.
+    const webhook = client.webhooks?.errorLogs;
+    if (webhook?.id && webhook?.token) {
+        try {
+            const errorlog = new Discord.WebhookClient({
+                id: webhook.id,
+                token: webhook.token,
+            });
+
+            const logEmbed = new Discord.EmbedBuilder()
+                .setTitle(`STRANGLE • ERROR ${errorCode}`)
+                .setColor(client.config.colors.error)
+                .addFields(
+                    {
+                        name: "Server",
+                        value: interaction?.guild
+                            ? `${interaction.guild.name} (${interaction.guild.id})`
+                            : "Direct message / unavailable",
+                        inline: false,
+                    },
+                    {
+                        name: "Command",
+                        value: String(command || "Unknown").slice(0, 250),
+                        inline: true,
+                    },
+                    {
+                        name: "User",
+                        value: interaction?.user
+                            ? `${interaction.user.tag} (${interaction.user.id})`
+                            : "Unavailable",
+                        inline: true,
+                    },
+                    { name: "Error", value: errorText, inline: false },
+                    { name: "Stack trace", value: stackText, inline: false },
+                )
+                .setTimestamp();
+
+            await errorlog.send({
+                username: "Strangle Error Monitor",
+                embeds: [logEmbed],
+            });
+        } catch (webhookError) {
+            console.error("[STRANGLE ERROR LOGGING FAILED]", webhookError);
+        }
+    }
+
+    if (!interaction?.isRepliable?.()) return;
+
+    const userEmbed = new Discord.EmbedBuilder()
+        .setTitle("STRANGLE • SOMETHING WENT WRONG")
+        .setDescription("That command couldn't be completed. Your server hasn't been changed by this error handler.")
+        .setColor(client.config.colors.error)
         .addFields(
-            { name: "✅ Guild", value: `${interaction.guild.name} (${interaction.guild.id})`},
-            { name: `💻 Command`, value: `${command}`},
-            { name: `💬 Error`, value: `\`\`\`${err}\`\`\``},
-            { name: `📃 Stack error`, value: `\`\`\`${err.stack.substr(0, 1018)}\`\`\``},
-        )
-        .setColor(client.config.colors.normal)
-    errorlog.send({
-        username: `Strangle errors`,
-        embeds: [embed],
-
-    }).catch(error => { console.log(error) })
-
-    client.embed({
-        title: `${client.emotes.normal.error} Error`,
-        desc: `There was an error executing this command`,
-        color: client.config.colors.error,
-        fields: [
             {
-                name: `Error code`,
-                value: `\`${password}\``,
+                name: "Error reference",
+                value: `\`${errorCode}\``,
                 inline: true,
             },
             {
-                name: `What now?`,
-                value: `Try again. If it keeps happening, report it with \`/report bug\``,
+                name: "Next step",
+                value: "Try again. If it keeps happening, send this reference to support.",
                 inline: true,
-            }
-        ],
-        type: 'editreply'
-    }, interaction).catch(() => {
-        client.embed({
-            title: `${client.emotes.normal.error} Error`,
-            desc: `There was an error executing this command`,
-            color: client.config.colors.error,
-            fields: [
-                {
-                    name: `Error code`,
-                    value: `\`${password}\``,
-                    inline: true,
-                },
-                {
-                    name: `What now?`,
-                    value: `Try again. If it keeps happening, report it with \`/report bug\``,
-                    inline: true,
-                }
-            ],
-                type: 'editreply'
-        }, interaction)
-    })
+            },
+        )
+        .setFooter({ text: "STRANGLE • COMMUNITY MANAGEMENT" })
+        .setTimestamp();
+
+    try {
+        if (interaction.deferred || interaction.replied) {
+            await interaction.editReply({ embeds: [userEmbed], components: [] });
+        } else {
+            await interaction.reply({
+                embeds: [userEmbed],
+                flags: Discord.MessageFlags.Ephemeral,
+            });
+        }
+    } catch (replyError) {
+        console.error("[STRANGLE ERROR RESPONSE FAILED]", replyError);
+    }
 };
