@@ -2,12 +2,10 @@ const Discord = require("discord.js");
 const { Chalk } = require("chalk");
 const chalk = new Chalk();
 const { random } = require("mathjs");
+const createWebhook = require("../../utils/webhook");
 
 module.exports = async (client) => {
-  const startLogs = new Discord.WebhookClient({
-    id: client.webhooks.startLogs.id,
-    token: client.webhooks.startLogs.token,
-  });
+  const startLogs = createWebhook(client.webhooks.startLogs);
 
   console.log(`\u001b[0m`);
   console.log(
