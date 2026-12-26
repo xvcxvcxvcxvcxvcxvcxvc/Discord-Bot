@@ -655,15 +655,15 @@ function buildOverview(client) {
     .setColor(client.config.colors.normal)
     .setAuthor({ name: "STRANGLE  /  COMMAND DIRECTORY", iconURL: client.user.displayAvatarURL({ size: 128 }) })
     .setDescription(
-      "**Every Strangle feature, organized into its own category.**\\n" +
+      "**Every Strangle feature, organized into its own category.**\n" +
       "Choose a category from either dropdown below to open its command list. " +
-      "You can use these commands with slash commands or your server's configured prefix.\\n\\n" +
-      "**AVAILABLE CATEGORIES**\\n" +
-      COMMANDS.categories.map((category, index) => `• **${category.name}** — ${category.items.length} commands`).join("\\n")
+      "You can use these commands with slash commands or your server's configured prefix.\n\n" +
+      "**AVAILABLE CATEGORIES**\n" +
+      COMMANDS.categories.map((category, index) => `• **${category.name}** — ${category.items.length} commands`).join("\n")
     )
     .addFields({
       name: "CORE COMMANDS",
-      value: COMMANDS.root.map(name => `\\`/${name}\\``).join("  ·  ").slice(0, 1024),
+      value: COMMANDS.root.map(name => `/${name}`).join("  ·  ").slice(0, 1024),
       inline: false
     })
     .setFooter({ text: `STRANGLE  /  ${COMMANDS.categories.length} FEATURE CATEGORIES` })
@@ -724,9 +724,9 @@ function buildCategory(client, categoryIndex) {
     .setAuthor({ name: "STRANGLE  /  FEATURE DIRECTORY", iconURL: client.user.displayAvatarURL({ size: 128 }) })
     .setTitle(category.name.toUpperCase())
     .setDescription(
-      `**${category.items.length} commands in this category.**\\n\\n` +
-      commandLines.join("\\n") +
-      "\\n\\nUse the same command with your server's prefix to run it as a message command."
+      `**${category.items.length} commands in this category.**\n\n` +
+      commandLines.join("\n") +
+      "\n\nUse the same command with your server's prefix to run it as a message command."
     )
     .setFooter({ text: `STRANGLE  /  CATEGORY ${categoryIndex + 1} OF ${COMMANDS.categories.length}` })
     .setTimestamp();
