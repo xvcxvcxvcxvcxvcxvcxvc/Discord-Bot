@@ -1,11 +1,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const Discord = require("discord.js");
 const { getModerationHierarchyError } = require("../src/utils/moderationChecks");
 
 function member(id, position, { admin = false, bannable = true, kickable = true, moderatable = true } = {}) {
   return {
     id,
-    permissions: { has: (permission) => admin && permission === "Administrator" },
+    permissions: { has: (permission) => admin && permission === Discord.PermissionFlagsBits.Administrator },
     roles: { highest: { comparePositionTo: (other) => position - other.position, position } },
     bannable,
     kickable,
