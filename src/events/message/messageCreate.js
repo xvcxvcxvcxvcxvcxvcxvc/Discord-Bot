@@ -384,7 +384,18 @@ module.exports = async (client, message) => {
       commandInput,
       commandPrefix,
     );
-    if (handled) return;
+    if (handled) {
+      void client.logCommand?.({
+        command: commandPrefix + command,
+        user: message.author,
+        guild: message.guild,
+        channel: message.channel,
+        source: "Prefix command",
+      }).catch((error) => {
+        console.warn("[STRANGLE LOGGING] Prefix-command logger failed:", error?.message || error);
+      });
+      return;
+    }
   } catch (error) {
     client.emit("errorCreate", error, "message-command", message);
     await message.reply("That command ran into an error. Please try again.").catch(() => null);
@@ -399,7 +410,14 @@ module.exports = async (client, message) => {
     .cache("60 seconds")
     .exec();
   if (cmd) {
-    return message.channel.send({ content: cmd.Responce });
+    void client.logCommand?.({
+      command: commandPrefix + command,
+      user: message.author,
+      guild: message.guild,
+      channel: message.channel,
+      source: "Custom prefix command",
+    }).catch(() => {});
+    return message.channel.send({ content: String(cmd.Responce || "").slice(0, 2000) });
   }
 
   const cmdx = await CommandsSchema.findOne({
