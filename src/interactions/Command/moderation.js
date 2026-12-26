@@ -41,6 +41,19 @@ module.exports = {
     )
     .addSubcommand((subcommand) =>
       subcommand
+        .setName("purge")
+        .setDescription("Bulk delete recent messages from this channel")
+        .addIntegerOption((option) =>
+          option
+            .setName("amount")
+            .setDescription("Number of messages to delete (1–100)")
+            .setMinValue(1)
+            .setMaxValue(100)
+            .setRequired(true),
+        ),
+    )
+    .addSubcommand((subcommand) =>
+      subcommand
         .setName("clearuser")
         .setDescription("Clear user messages in a channel")
         .addUserOption((option) =>
