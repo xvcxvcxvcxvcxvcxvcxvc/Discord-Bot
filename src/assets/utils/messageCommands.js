@@ -304,7 +304,7 @@ async function runMessageCommand(client, message, input, prefix) {
   const target = resolve(client, tokens);
   if (!target) return false;
   if (client.logCommand) {
-    await client.logCommand({
+    void client.logCommand({
       command: `${prefix}${target.path}`,
       user: message.author,
       guild: message.guild,
