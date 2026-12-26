@@ -16,7 +16,6 @@ const DmMessages = require("../../database/models/dmMessages");
 const DmContacts = require("../../database/models/dmContacts");
 const fetch = require("node-fetch");
 const {
-  DEFAULT_PREFIX,
   resolveMessagePrefix,
   runMessageCommand,
 } = require("../../assets/utils/messageCommands");
@@ -328,7 +327,7 @@ module.exports = async (client, message) => {
   } catch {}
 
   // Prefix
-  const commandPrefix = resolveMessagePrefix(guildSettings, client.config.discord.prefix);
+  const commandPrefix = prefix;
   const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const prefixRegex = new RegExp(
     `^(<@!?${client.user.id}>|${escapeRegex(commandPrefix)})\\s*`,
