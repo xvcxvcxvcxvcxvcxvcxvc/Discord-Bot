@@ -38,16 +38,16 @@ module.exports = async (client, interaction, args) => {
 
     client.embed(
       {
-        title: `ℹ Strangle information`,
+        title: `STRANGLE  •  SYSTEM OVERVIEW`,
         thumbnail: client.user.avatarURL({ size: 1024 }),
         fields: [
           {
-            name: "ℹ️ Information",
+            name: "◈ ABOUT STRANGLE",
             value: `Strangle runs your whole server: moderation, music, economy, games, tickets and much more.`,
             inline: false,
           },
           {
-            name: "General",
+            name: "SYSTEM PROFILE",
             value: `\u200b`,
             inline: false,
           },
@@ -103,7 +103,7 @@ module.exports = async (client, interaction, args) => {
           },
 
           {
-            name: "System",
+            name: "LIVE SYSTEM STATUS",
             value: `\u200b`,
             inline: false,
           },
@@ -138,7 +138,7 @@ module.exports = async (client, interaction, args) => {
             inline: true,
           },
           {
-            name: "🔗 Links",
+            name: "↗ QUICK ACCESS",
             value: `[Invite Strangle](${client.config.discord.botInvite})`,
             inline: false,
           },
