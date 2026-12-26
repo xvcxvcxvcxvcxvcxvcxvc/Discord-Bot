@@ -6,7 +6,7 @@ const ms = require("ms");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("profile")
-    .setDescription("Create a profile for the server")
+    .setDescription("View and customize member profiles and stats.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
