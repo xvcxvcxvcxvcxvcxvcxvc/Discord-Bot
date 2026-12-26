@@ -1,8 +1,4 @@
-const { CommandInteraction, Client } = require("discord.js");
-const { SlashCommandBuilder } = require("discord.js");
-const Discord = require("discord.js");
-const moment = require("moment");
-require("moment-duration-format");
+const { CommandInteraction, Client, SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder } = require("discord.js");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -12,60 +8,34 @@ module.exports = {
   /**
    * @param {Client} client
    * @param {CommandInteraction} interaction
-   * @param {String[]} args
    */
-
-  run: async (client, interaction, args) => {
+  run: async (client, interaction) => {
     await interaction.deferReply({ withResponse: true });
-    const row = new Discord.ActionRowBuilder().addComponents(
-      new Discord.StringSelectMenuBuilder()
+
+    const row = new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder()
         .setCustomId("Bot-helppanel")
-        .setPlaceholder("Explore Strangle")
-        .addOptions([
-          {
-            label: `Commands`,
-            description: `Browse every Strangle command category`,
-            emoji: "💻",
-            value: "commands-Bothelp",
-          },
-          {
-            label: `Invite`,
-            description: `Add Strangle to your Discord server`,
-            emoji: "📨",
-            value: "invite-Bothelp",
-          },
-          {
-            label: `Changelogs`,
-            description: `See what is new with Strangle`,
-            emoji: "📃",
-            value: "changelogs-Bothelp",
-          },
-        ]),
+        .setPlaceholder("Choose a section")
+        .addOptions(
+          { label: "Command directory", description: "Browse every command category", emoji: "⌘", value: "commands-Bothelp" },
+          { label: "Invite Strangle", description: "Add the bot to your server", emoji: "↗", value: "invite-Bothelp" },
+          { label: "What's new", description: "Read the latest updates", emoji: "✳", value: "changelogs-Bothelp" },
+        ),
     );
 
-    return client.embed(
-      {
-        title: `STRANGLE  •  COMMAND CENTER`,
-        desc: `YOUR SERVER. UNDER CONTROL.\n\nOne toolkit for moderation, automation, community, music and more. Choose a section below to explore what Strangle can do.`,
-        thumbnail: client.user.avatarURL({ size: 256 }),
-        fields: [
-          {
-            name: `⌘  GETTING STARTED`,
-            value: `Slash commands like \`/help\`, or messages like \`.help\``,
-          },
-          {
-            name: `◈  HELP IMPROVE STRANGLE`,
-            value: `Report it with \`/report bug\``,
-          },
-          {
-            name: `↗  QUICK ACCESS`,
-            value: `[Invite Strangle](${client.config.discord.botInvite})`,
-          },
-        ],
-        components: [row],
-        type: "editreply",
-      },
-      interaction,
-    );
+    const embed = new EmbedBuilder()
+      .setColor(client.config.colors.normal)
+      .setAuthor({ name: "STRANGLE  /  COMMAND CENTER", iconURL: client.user.displayAvatarURL({ size: 256 }) })
+      .setDescription("**Your server. Under control.**\n\nEverything your community needs in one place — moderation, security, automation, music and more. Pick a section below to get started.")
+      .addFields(
+        { name: "01  /  GET STARTED", value: "Use slash commands like `/help` or your server's configured prefix (default: `!`).", inline: false },
+        { name: "02  /  NEED A HAND?", value: "Run `/report bug` to send feedback or report an issue.", inline: false },
+        { name: "03  /  ADD STRANGLE", value: `[Invite Strangle to your server](${client.config.discord.botInvite})`, inline: false },
+      )
+      .setThumbnail(client.user.displayAvatarURL({ size: 512 }))
+      .setFooter({ text: "STRANGLE  /  SERVER MANAGEMENT", iconURL: client.user.displayAvatarURL({ size: 128 }) })
+      .setTimestamp();
+
+    return client.sendEmbed({ embeds: [embed], components: [row], type: "editreply" }, interaction);
   },
 };
