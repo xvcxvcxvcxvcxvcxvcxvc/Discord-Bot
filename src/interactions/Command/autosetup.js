@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("autosetup")
-    .setDescription("Let the bot setup automatically")
+    .setDescription("Quickly configure essential Strangle server features.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
