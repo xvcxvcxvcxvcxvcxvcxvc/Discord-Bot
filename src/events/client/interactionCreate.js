@@ -47,11 +47,13 @@ module.exports = async (client, interaction) => {
           ? interaction.options.getSubcommand(false)
           : null;
         void client.logCommand({
-          command: `/${interaction.commandName}${subcommand ? ` ${subcommand}` : ""}`,
+          command: "/" + interaction.commandName + (subcommand ? " " + subcommand : ""),
           user: interaction.user,
           guild: interaction.guild,
           channel: interaction.channel,
           source: "Slash command",
+        }).catch((error) => {
+          console.warn("[STRANGLE LOGGING] Slash-command logger failed:", error?.message || error);
         });
       }
 
