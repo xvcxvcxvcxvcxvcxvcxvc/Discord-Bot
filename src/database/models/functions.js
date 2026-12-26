@@ -14,4 +14,6 @@ const Schema = new mongoose.Schema({
     Color: String 
 });
 
-module.exports = mongoose.model("functions", Schema);
+Schema.index({ Guild: 1 });
+
+module.exports = mongoose.models.functions || mongoose.model("functions", Schema);
