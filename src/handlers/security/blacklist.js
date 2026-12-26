@@ -1,58 +1,36 @@
-const Discord = require('discord.js');
-
+const Discord = require("discord.js");
 const BlackList = require("../../database/models/blacklist");
+const { containsBlockedWord } = require("../../utils/autoMod");
 
-module.exports = async (client) => {
-    client.on(Discord.Events.MessageCreate, async (message) => {
-        if (message.channel.type === Discord.ChannelType.DM) return;
+async function checkMessage(message) {
+  if (!message?.guild || !message.author || message.author.bot || message.webhookId) return;
+  if (!message.deletable) return;
 
-        try {
-            BlackList.findOne({ Guild: message.guild.id }).then(async (data) => {
-            if (data) {
-                const lowerMsg = message.content.toLowerCase();
-                const splittedMsg = lowerMsg.split(' ');
-
-                let deleting = false;
-
-                await Promise.all(
-                    splittedMsg.map((content) => {
-                        try {
-                            if (data.Words.includes(content.toLowerCase())) deleting = true;
-                        }
-                        catch { }
-                    })
-                )
-
-                if (deleting) return message.delete({ timeout: 1000 });
-            }
-        })
-        }
-        catch { }
+  try {
+    const data = await BlackList.findOne({ Guild: message.guild.id }).lean();
+    if (!containsBlockedWord(message.content, data?.Words)) return;
+    await message.delete().catch((error) => {
+      console.warn("[STRANGLE BLACKLIST] Could not remove a blocked message:", error?.message || error);
     });
-
-    client.on(Discord.Events.MessageUpdate, async (oldMessage, newMessage) => {
-        if (oldMessage.content === newMessage.content || newMessage.channel.type === Discord.ChannelType.DM) return;
-        try {
-            BlackList.findOne({ Guild: oldMessage.guild.id }).then(async (data) => {
-            if (data) {
-                const lowerMsg = newMessage.content.toLowerCase();
-                const splittedMsg = lowerMsg.split(' ');
-
-                let deleting = false;
-
-                await Promise.all(
-                    splittedMsg.map((content) => {
-                        try {
-                            if (data.Words.includes(content.toLowerCase())) deleting = true;
-                        }
-                        catch { }
-                    })
-                )
-
-                if (deleting) return newMessage.delete();
-            }
-        })
-        }
-        catch { }
-    });
+  } catch (error) {
+    console.error("[STRANGLE BLACKLIST] Word filter failed:", error);
+  }
 }
+
+module.exports = (client) => {
+  client.on(Discord.Events.MessageCreate, (message) => {
+    if (message.partial) return;
+    void checkMessage(message);
+  });
+
+  client.on(Discord.Events.MessageUpdate, async (oldMessage, newMessage) => {
+    try {
+      if (!newMessage || oldMessage?.content === newMessage.content) return;
+      if (newMessage.partial) newMessage = await newMessage.fetch().catch(() => newMessage);
+      if (newMessage.partial) return;
+      await checkMessage(newMessage);
+    } catch (error) {
+      console.error("[STRANGLE BLACKLIST] Edited-message filter failed:", error);
+    }
+  });
+};
