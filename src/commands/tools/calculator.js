@@ -13,9 +13,9 @@ const MAX_EXPRESSION_LENGTH = 80;
 const COLLECTOR_DURATION = 5 * 60 * 1000;
 
 function makeRows(disabled = false) {
-  return KEYS.map((keys) => {
+  return KEYS.map((keys, rowIndex) => {
     const row = new Discord.ActionRowBuilder();
-    for (const key of keys) {
+    for (const [keyIndex, key] of keys.entries()) {
       const blank = key === " ";
       let style = Discord.ButtonStyle.Secondary;
       if (["AC", "DC", "⌫"].includes(key)) style = Discord.ButtonStyle.Danger;
@@ -25,7 +25,7 @@ function makeRows(disabled = false) {
       }
 
       const button = new Discord.ButtonBuilder()
-        .setCustomId(PREFIX + (blank ? "blank" : key))
+        .setCustomId(PREFIX + (blank ? `blank:${rowIndex}:${keyIndex}` : key))
         .setLabel(blank ? "\u200b" : key)
         .setStyle(style)
         .setDisabled(disabled || blank);
@@ -39,7 +39,7 @@ function displayEmbed(screen, expired = false) {
   return new Discord.EmbedBuilder()
     .setColor(Discord.Colors.Greyple)
     .setTitle("STRANGLE  /  CALCULATOR")
-    .setDescription(`\\`\\`\\`\n${String(screen || "0").slice(0, 180)}\n\\`\\`\\``)
+    .setDescription(String(screen || "0").slice(0, 180))
     .setFooter({
       text: expired
         ? "Session ended · Run /tools calculator to start again"
