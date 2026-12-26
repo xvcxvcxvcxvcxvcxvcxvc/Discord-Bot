@@ -42,3 +42,32 @@ test("every slash-command module loads and exports a runnable command", () => {
 test("registered application commands stay within Discord's command count limit", () => {
   assert.ok(commandFiles.length <= 100, `Found ${commandFiles.length} slash commands; Discord allows at most 100 global chat-input commands per application`);
 });
+
+test("every declared subcommand has a concrete handler", () => {
+  for (const file of commandFiles) {
+    const command = require(path.join(commandDirectory, file));
+    const json = command.data.toJSON();
+    const handlerDirectory = path.join(__dirname, "..", "src", "commands", json.name);
+
+    for (const option of json.options || []) {
+      const subcommands = option.type === 2 ? (option.options || []) : [option];
+      for (const subcommand of subcommands) {
+        if (subcommand.type !== 1 || subcommand.name === "help") continue;
+
+        const handlerPath = path.join(handlerDirectory, `${subcommand.name}.js`);
+        assert.equal(
+          fs.existsSync(handlerPath),
+          true,
+          `Missing handler for /${json.name} ${subcommand.name} (${file})`,
+        );
+
+        const handler = require(handlerPath);
+        assert.equal(
+          typeof handler,
+          "function",
+          `Handler for /${json.name} ${subcommand.name} must export a function`,
+        );
+      }
+    }
+  }
+});
