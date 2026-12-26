@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("invite")
-    .setDescription("Invite Strangle and explore ways to add it to your server."),
+    .setDescription("Add Strangle to your server and explore invite links."),
 
   /**
    * @param {Client} client
