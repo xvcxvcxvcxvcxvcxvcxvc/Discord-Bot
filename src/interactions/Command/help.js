@@ -157,7 +157,9 @@ const COMMANDS = {
       "name": "Direct Messages",
       "command": "dm",
       "items": [
+        "all",
         "history",
+        "optin",
         "send"
       ]
     },
