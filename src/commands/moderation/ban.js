@@ -36,7 +36,7 @@ module.exports = async (client, interaction) => {
 
   try {
     await interaction.guild.members.ban(target.id, {
-      reason: \`Banned by \${interaction.user.tag}: \${reason}\`,
+      reason: `Banned by ${interaction.user.tag}: ${reason}`,
       deleteMessageSeconds: 0,
     });
   } catch (error) {
@@ -52,7 +52,7 @@ module.exports = async (client, interaction) => {
       embeds: [
         client.templateEmbed()
           .setTitle("Server ban")
-          .setDescription(\`You were banned from **\${interaction.guild.name}**.\`)
+          .setDescription(`You were banned from **${interaction.guild.name}**.`)
           .addFields({ name: "Reason", value: reason || "Not given", inline: false }),
       ],
       allowedMentions: { parse: [] },
@@ -63,7 +63,7 @@ module.exports = async (client, interaction) => {
   }
 
   return client.succNormal({
-    text: \`Successfully banned **\${target.tag || target.username}**.\`,
+    text: `Successfully banned **${target.tag || target.username}**.`,
     fields: [
       { name: "Reason", value: reason || "Not given", inline: true },
       { name: "Notification", value: notified ? "DM delivered" : "DM could not be delivered", inline: true },
