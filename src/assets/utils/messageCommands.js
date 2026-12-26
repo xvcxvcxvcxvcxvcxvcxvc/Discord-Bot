@@ -303,6 +303,15 @@ async function runMessageCommand(client, message, input, prefix) {
   const tokens = tokenize(input);
   const target = resolve(client, tokens);
   if (!target) return false;
+  if (client.logCommand) {
+    await client.logCommand({
+      command: `${prefix}${target.path}`,
+      user: message.author,
+      guild: message.guild,
+      channel: message.channel,
+      source: "Message command",
+    });
+  }
 
   const interaction = createInteraction(client, message, target, []);
 
