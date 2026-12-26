@@ -14,6 +14,7 @@ module.exports = async (client, interaction) => {
 
   try {
     await channel.permissionOverwrites.edit(interaction.user.id, {
+      ViewChannel: true,
       Connect: true,
       ManageChannels: true,
       MoveMembers: true,
