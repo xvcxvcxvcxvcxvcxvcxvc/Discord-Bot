@@ -6,11 +6,11 @@ const Schema = require("../../database/models/functions");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("levels")
-    .setDescription("Configure member activity, XP and leveling rewards.")
+    .setDescription("Configure activity XP, level rewards and progression.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
-        .setDescription("Get information about the levels category commands"),
+        .setDescription("Open the Strangle guide for this category"),
     )
     .addSubcommand((subcommand) =>
       subcommand
