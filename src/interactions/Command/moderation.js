@@ -127,14 +127,14 @@ module.exports = {
           option
             .setName("user")
             .setDescription("Select a user")
-            .setMinValue(1)
-            .setMaxValue(40320)
             .setRequired(true),
         )
         .addIntegerOption((option) =>
           option
             .setName("time")
             .setDescription("Number of minutes")
+            .setMinValue(1)
+            .setMaxValue(40320)
             .setRequired(true),
         )
         .addStringOption((option) =>
