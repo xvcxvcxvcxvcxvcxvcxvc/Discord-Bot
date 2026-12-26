@@ -25,21 +25,21 @@ module.exports = async (client, interaction, args) => {
 
         client.embed(
           {
-            title: `${client.emotes.normal.pong} Pong`,
-            desc: `Check out how fast our bot is`,
+            title: `${client.emotes.normal.pong} STRANGLE  •  CONNECTION STATUS`,
+            desc: `Live response times across Strangle services.`,
             fields: [
               {
-                name: "🤖 Strangle latency",
+                name: "◈ STRANGLE RESPONSE",
                 value: `${ping}ms (${pingSeconds}s)`,
                 inline: true,
               },
               {
-                name: "💻 API Latency",
+                name: "◈ DISCORD API",
                 value: `${client.ws.ping}ms (${apiSeconds}s)`,
                 inline: true,
               },
               {
-                name: "📂 Database Latency",
+                name: "◈ DATABASE",
                 value: `${result.ok}ms (${mongooseSeconds}s)`,
                 inline: true,
               },
