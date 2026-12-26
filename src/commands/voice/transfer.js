@@ -30,10 +30,9 @@ module.exports = async (client, interaction) => {
     }).catch(() => {});
     return client.succNormal({ text: `Room ownership transferred to **${target.user.username}**.`, type: "editreply" }, interaction);
   } catch (error) {
-    await channel.permissionOverwrites.edit(interaction.user.id, {
-      Connect: true,
-      ManageChannels: true,
-      MoveMembers: true,
+    await channel.permissionOverwrites.edit(target.id, {
+      ManageChannels: null,
+      MoveMembers: null,
     }).catch(() => {});
     throw error;
   }
