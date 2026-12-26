@@ -1,57 +1,9 @@
-const Discord = require("discord.js");
-
-/**
- * @type {import("../../typings.d").Command}
- */
-module.exports = async (client, interaction, args) => {
-  const perms = await client.checkBotPerms(
-    {
-      flags: [Discord.PermissionsBitField.Flags.ManageChannels],
-      perms: [Discord.PermissionsBitField.Flags.ManageChannels],
-    },
-    interaction,
-  );
-
-  if (perms == false) return;
-
+const channelSchema = require("../../database/models/voiceChannels");
+module.exports = async (client, interaction) => {
   const channel = interaction.member.voice.channel;
-  if (!channel)
-    return client.errNormal(
-      {
-        error: `You're not in a voice channel!`,
-        type: "editreply",
-      },
-      interaction,
-    );
-  var checkVoice = await client.checkVoice(interaction.guild, channel);
-  if (!checkVoice) {
-    return client.errNormal(
-      {
-        error: `You cannot edit this channel!`,
-        type: "editreply",
-      },
-      interaction,
-    );
-  } else {
-    client.succNormal(
-      {
-        text: `The channel was succesfully unlocked!`,
-        fields: [
-          {
-            name: `📘 Channel`,
-            value: `${channel} (${channel.name})`,
-          },
-        ],
-        type: "editreply",
-      },
-      interaction,
-    );
-
-    channel.permissionOverwrites.edit(
-      interaction.guild.roles.cache.find((x) => x.name === "@everyone"),
-      {
-        Connect: true,
-      },
-    );
-  }
+  if (!channel) return client.errNormal({ error: "Join your temporary voice channel first.", type: "editreply" }, interaction);
+  const record = await channelSchema.findOne({ Guild: interaction.guild.id, Channel: channel.id });
+  if (!record || record.Owner !== interaction.user.id) return client.errNormal({ error: "Only the room owner can manage this channel.", type: "editreply" }, interaction);
+  await channel.permissionOverwrites.edit(interaction.guild.roles.everyone, { Connect: null });
+  return client.succNormal({ text: "Your temporary room is now unlocked.", type: "editreply" }, interaction);
 };
