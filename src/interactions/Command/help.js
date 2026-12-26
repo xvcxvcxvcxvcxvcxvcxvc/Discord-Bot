@@ -647,13 +647,13 @@ function buildPage(client, page) {
     .setColor(client.config.colors.normal)
     .setAuthor({ name: "STRANGLE  /  COMMAND DIRECTORY", iconURL: client.user.displayAvatarURL({ size: 128 }) })
     .setDescription(
-      "**Everything your server needs, in one place.**\\n" +
-      "Use the slash commands below. Commands marked `help` open their category-specific guide.\\n\\n" +
-      "**CORE COMMANDS**\\n" + COMMANDS.root.map(name => `\\`/${name}\\``).join("  ·  ")
+      "**Everything your server needs, in one place.**\n" +
+      "Use the slash commands below. Commands marked `help` open their category-specific guide.\n\n" +
+      "**CORE COMMANDS**\n" + COMMANDS.root.map(name => `\`/${name}\``).join("  ·  ")
     )
     .addFields(categories.map(category => ({
       name: category.name.toUpperCase(),
-      value: category.items.map(item => `\\`/${category.command} ${item}\\``).join("  ·  ").slice(0, 1024),
+      value: category.items.map(item => `\`/${category.command} ${item}\``).join("  ·  ").slice(0, 1024),
       inline: false
     })))
     .setFooter({ text: `STRANGLE  /  PAGE ${page + 1} OF ${pages}  •  ${COMMANDS.categories.length} CATEGORIES` })
