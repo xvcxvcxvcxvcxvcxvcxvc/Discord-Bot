@@ -10,6 +10,7 @@ const Schema = new mongoose.Schema({
     AntiInvite: { type: Boolean, default: false },
     AntiLinks: { type: Boolean, default: false },
     Prefix: String,
+    CommandPrefix: String,
     Color: String 
 });
 
