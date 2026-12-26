@@ -223,19 +223,19 @@ module.exports = async (client) => {
                             .addOptions([
                                 {
                                     label: `Commands`,
-                                    description: `Show the commands of Strangle!`,
+                                    description: `Browse every Strangle command category`,
                                     emoji: "💻",
                                     value: "commands-Bothelp",
                                 },
                                 {
                                     label: `Invite`,
-                                    description: `Invite Strangle to your server`,
+                                    description: `Add Strangle to your Discord server`,
                                     emoji: "📨",
                                     value: "invite-Bothelp",
                                 },
                                 {
                                     label: `Changelogs`,
-                                    description: `Show the bot changelogs`,
+                                    description: `See what is new with Strangle`,
                                     emoji: "📃",
                                     value: "changelogs-Bothelp",
                                 },
@@ -243,8 +243,8 @@ module.exports = async (client) => {
                     );
 
                 client.embed({
-                    title: `Strangle Commands`,
-                    desc: `Every command category. Run the one shown to see its commands.`,
+                    title: `STRANGLE  •  COMMAND DIRECTORY`,
+                    desc: `Explore the Strangle toolkit. Select a category command to view its available actions.`,
                     fields: fields.slice(0, 24),
                     components: [row2, row],
                     type: 'edit'
