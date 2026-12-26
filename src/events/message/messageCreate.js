@@ -27,11 +27,10 @@ const {
  * @returns
  */
 module.exports = async (client, message) => {
-  const dmlog = createWebhook(client.webhooks.dmLogs);
-
   if (message.author.bot) return;
 
   if (message.channel.type === Discord.ChannelType.DM) {
+    const dmlog = createWebhook(client.webhooks.dmLogs);
     const attachments = [...message.attachments.values()]
       .slice(0, 10)
       .map((attachment) => attachment.url);
