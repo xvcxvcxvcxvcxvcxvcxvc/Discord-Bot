@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("activities")
-    .setDescription("Launch interactive Discord activities with your community.")
+    .setDescription("Run interactive Discord activities with your community.")
     .addStringOption((option) =>
       option
         .setName("activity")
