@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("messages")
-    .setDescription("View the message system")
+    .setDescription("Manage message tools and community engagement.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
