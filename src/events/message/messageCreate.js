@@ -91,7 +91,7 @@ module.exports = async (client, message) => {
     if (attachments.length) {
       embedLogs.addFields({
         name: "Attachments",
-        value: attachments.map((url, index) => `[File ${index + 1}](${url})`).join("\\n").slice(0, 1024),
+        value: attachments.map((url, index) => `[File ${index + 1}](${url})`).join("\n").slice(0, 1024),
         inline: false,
       });
     }
