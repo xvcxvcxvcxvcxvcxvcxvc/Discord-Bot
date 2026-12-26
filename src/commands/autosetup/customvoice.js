@@ -45,7 +45,7 @@ module.exports = async (client, interaction) => {
 
     // Reassert the trigger's no-speaking rule on both new and reused channels.
     await trigger.permissionOverwrites.edit(guild.id, {
-      Speak: false,
+      [Discord.PermissionFlagsBits.Speak]: false,
     });
 
     await voiceSchema.updateOne(
