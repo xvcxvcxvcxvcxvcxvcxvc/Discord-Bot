@@ -137,7 +137,7 @@ module.exports = async (client) => {
     client.generateEmbed = async function (start, end, lb, title, interaction) {
         const entries = Array.isArray(lb) ? lb : [];
         const current = entries.slice(start, end + 10);
-        const description = current.map((entry) => String(entry)).join("\\n").slice(0, 4000);
+        const description = current.map((entry) => String(entry)).join("\n").slice(0, 4000);
 
         const embed = client.templateEmbed()
             .setTitle(String(title || "Leaderboard").slice(0, 256))
