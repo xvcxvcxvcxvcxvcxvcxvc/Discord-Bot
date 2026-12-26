@@ -32,9 +32,12 @@ module.exports = async (client, interaction) => {
   }
 
   let member = await guild.members.fetch(target.id).catch(() => null);
-  const actor = interaction.member;
+  const actor = await guild.members.fetch(interaction.user.id).catch(() => null);
+  if (!actor) {
+    return client.errNormal({ error: "I couldn't verify your server role hierarchy. Please try again.", type: "editreply" }, interaction);
+  }
   const actorIsOwner = interaction.user.id === guild.ownerId;
-  const actorIsAdmin = Boolean(actor?.permissions?.has(Discord.PermissionFlagsBits.Administrator));
+  const actorIsAdmin = actor.permissions.has(Discord.PermissionFlagsBits.Administrator);
 
   if (member && !actorIsOwner && !actorIsAdmin) {
     if (actor?.roles?.highest?.comparePositionTo(member.roles.highest) <= 0) {
