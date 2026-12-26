@@ -99,7 +99,7 @@ module.exports = async (client, interaction) => {
         const command = client.commands.get(interaction.commandName);
         const commands = (command?.data.options ?? [])
           .filter((option) => option.type === Discord.ApplicationCommandOptionType.Subcommand)
-          .map((option) => `\`\`${option.name}\`\` — ${option.description}`)
+          .map((option) => `/${option.name} — ${option.description}`)
           .join("\n");
 
         return client.embed(
