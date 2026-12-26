@@ -1,14 +1,14 @@
 module.exports = {
     colors: {
-        succes: '#34D399',
-        error: "#F87171",
-        normal: "#8B5CF6"
+        succes: '#D4D4D4',
+        error: '#737373',
+        normal: '#A3A3A3'
     },
 
     discord: {
         id: process.env.DISCORD_ID,
         prefix: '!',
-        footer: "Strangle",
+        footer: "STRANGLE",
         botInvite: `https://discord.com/oauth2/authorize?client_id=${process.env.DISCORD_ID}&scope=bot+applications.commands&permissions=8`,
     },
 
