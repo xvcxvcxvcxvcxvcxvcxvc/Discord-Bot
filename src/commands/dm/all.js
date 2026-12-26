@@ -68,14 +68,13 @@ module.exports = async (client, interaction) => {
       const member = await interaction.guild.members.fetch(userId).catch(() => null);
       if (!member || member.user.bot) {
         skipped++;
-        continue;
+      } else {
+        await member.user.send({
+          content,
+          allowedMentions: { parse: [], repliedUser: false },
+        });
+        sent++;
       }
-
-      await member.user.send({
-        content,
-        allowedMentions: { parse: [], repliedUser: false },
-      });
-      sent++;
     } catch {
       failed++;
     }
