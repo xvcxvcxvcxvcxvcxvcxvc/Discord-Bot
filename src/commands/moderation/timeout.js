@@ -1,58 +1,59 @@
 const Discord = require("discord.js");
+const { getModerationHierarchyError } = require("../../utils/moderationChecks");
+
+const MAX_TIMEOUT_MINUTES = 40_320;
 
 /**
  * @type {import("../../typings.d").Command}
  */
-module.exports = async (client, interaction, args) => {
-  const perms = await client.checkPerms(
-    {
-      flags: [Discord.PermissionsBitField.Flags.ModerateMembers],
-      perms: [Discord.PermissionsBitField.Flags.ModerateMembers],
-    },
-    interaction,
-  );
+module.exports = async (client, interaction) => {
+  const permission = await client.checkPerms({
+    flags: [Discord.PermissionFlagsBits.ModerateMembers],
+  }, interaction);
+  if (permission === false) return;
 
-  if (perms == false) return;
+  const target = interaction.options.getUser("user", true);
+  const time = interaction.options.getInteger("time", true);
+  const reason = (interaction.options.getString("reason", true) || "Not given").trim().slice(0, 500);
 
-  const user = await interaction.guild.members.fetch(
-    interaction.options.getUser("user").id,
-  );
-  const time = interaction.options.getNumber("time");
-  const reason = interaction.options.getString("reason");
+  if (!Number.isInteger(time) || time < 1 || time > MAX_TIMEOUT_MINUTES) {
+    return client.errNormal({
+      error: "Choose a timeout between 1 minute and 28 days.",
+      type: "editreply",
+    }, interaction);
+  }
+  if (target.id === interaction.user.id || target.id === client.user.id) {
+    return client.errNormal({ error: "You cannot timeout yourself or Strangle.", type: "editreply" }, interaction);
+  }
 
-  if (user.isCommunicationDisabled())
-    return client.errNormal(
-      {
-        error: `${user} has already timed out!`,
-        type: "editreply",
-      },
-      interaction,
-    );
+  const member = await interaction.guild.members.fetch(target.id).catch(() => null);
+  if (!member) {
+    return client.errNormal({ error: "That user is not a member of this server.", type: "editreply" }, interaction);
+  }
 
-  user
-    .timeout(time * 60 * 1000, reason)
-    .then((m) => {
-      client.succNormal(
-        {
-          text: `${user} successfully timed out **${time} minutes**`,
-          fields: [
-            {
-              name: `💬 Reason`,
-              value: `${reason}`,
-            },
-          ],
-          type: "editreply",
-        },
-        interaction,
-      );
-    })
-    .catch((e) => {
-      client.errNormal(
-        {
-          error: `I can't timeout ${user.tag}`,
-          type: "editreply",
-        },
-        interaction,
-      );
-    });
+  const moderator = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+  const hierarchyError = getModerationHierarchyError(interaction.guild, moderator, member, "timeout");
+  if (hierarchyError) {
+    return client.errNormal({ error: hierarchyError, type: "editreply" }, interaction);
+  }
+
+  const expires = new Date(Date.now() + time * 60_000);
+  try {
+    await member.timeout(time * 60_000, reason);
+  } catch (error) {
+    return client.errNormal({
+      error: "Discord rejected the timeout. Check role hierarchy and the bot's Moderate Members permission.",
+      type: "editreply",
+    }, interaction);
+  }
+
+  return client.succNormal({
+    text: `Successfully timed out **${target.tag || target.username}**.`,
+    fields: [
+      { name: "Duration", value: `${time} minutes`, inline: true },
+      { name: "Expires", value: `<t:${Math.floor(expires.getTime() / 1000)}:F>`, inline: true },
+      { name: "Reason", value: reason || "Not given", inline: false },
+    ],
+    type: "editreply",
+  }, interaction);
 };
