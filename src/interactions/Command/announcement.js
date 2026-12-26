@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("announcement")
-    .setDescription("Manage the server announcements")
+    .setDescription("Create polished announcements for your community.")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
