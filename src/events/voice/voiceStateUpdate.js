@@ -36,7 +36,7 @@ module.exports = async (client, oldState, newState) => {
         if (voiceChanges.length) {
           fields.push({
             name: "Voice settings",
-            value: voiceChanges.map(([label, before, after]) => `${label}: ${before ? "On" : "Off"} → ${after ? "On" : "Off"}`).join("\\n").slice(0, 1000),
+            value: voiceChanges.map(([label, before, after]) => `${label}: ${before ? "On" : "Off"} → ${after ? "On" : "Off"}`).join("\n").slice(0, 1000),
           });
         }
         const description = channelChanged
