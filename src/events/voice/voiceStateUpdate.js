@@ -66,9 +66,27 @@ module.exports = async (client, oldState, newState) => {
         const oldChannel = oldState.channel || await guild.channels.fetch(oldState.channelId).catch(() => null);
         if (!oldChannel) {
           await channelSchema.deleteOne({ Guild: guild.id, Channel: oldState.channelId });
-        } else if (oldChannel.members.size === 0) {
-          await oldChannel.delete("Temporary voice channel is empty");
-          await channelSchema.deleteOne({ Guild: guild.id, Channel: oldState.channelId });
+        } else {
+          const remainingHumans = oldChannel.members.filter((member) => !member.user.bot);
+          if (remainingHumans.size === 0) {
+            await oldChannel.delete("Temporary voice channel has no human members");
+            await channelSchema.deleteOne({ Guild: guild.id, Channel: oldState.channelId });
+          } else if (tracked.Owner === oldState.id) {
+            // Keep the room manageable when its owner disconnects or leaves.
+            const nextOwner = remainingHumans.first();
+            await oldChannel.permissionOverwrites.edit(nextOwner.id, {
+              ViewChannel: true,
+              Connect: true,
+              ManageChannels: true,
+              MoveMembers: true,
+            });
+            await oldChannel.permissionOverwrites.edit(oldState.id, {
+              ManageChannels: null,
+              MoveMembers: null,
+            }).catch(() => {});
+            tracked.Owner = nextOwner.id;
+            await tracked.save();
+          }
         }
       }
     } catch (error) {
@@ -109,11 +127,12 @@ module.exports = async (client, oldState, newState) => {
     const category = settings.Category
       ? await guild.channels.fetch(settings.Category).catch(() => null)
       : null;
-    const count = (Number(settings.ChannelCount) || 0) + 1;
-    await voiceSchema.updateOne(
+    const updatedSettings = await voiceSchema.findOneAndUpdate(
       { Guild: guild.id },
-      { $set: { ChannelCount: count } },
-    );
+      { $inc: { ChannelCount: 1 } },
+      { new: true },
+    ).lean().exec();
+    const count = Number(updatedSettings?.ChannelCount) || 1;
 
     const name = String(settings.ChannelName || "🔊 Voice {channel count}")
       .replaceAll("{emoji}", "🔊")
@@ -130,6 +149,7 @@ module.exports = async (client, oldState, newState) => {
       permissionOverwrites: [{
         id: member.id,
         allow: [
+          Discord.PermissionFlagsBits.ViewChannel,
           Discord.PermissionFlagsBits.Connect,
           Discord.PermissionFlagsBits.ManageChannels,
           Discord.PermissionFlagsBits.MoveMembers,
