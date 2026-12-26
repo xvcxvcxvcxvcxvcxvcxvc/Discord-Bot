@@ -71,7 +71,7 @@ module.exports = async (client, interaction) => {
         continue;
       }
 
-      await member.send({
+      await member.user.send({
         content,
         allowedMentions: { parse: [], repliedUser: false },
       });
