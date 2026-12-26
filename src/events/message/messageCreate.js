@@ -107,22 +107,11 @@ module.exports = async (client, message) => {
   const guildId = message.guild.id;
   const userId = message.author.id;
 
-  const guildSettings = await Functions.findOneAndUpdate(
-    { Guild: guildId },
-    { $setOnInsert: { Prefix: client.config.discord.prefix } },
-    { new: true, upsert: true },
-  )
-    .lean()
-    .exec();
-
-  if (guildSettings && !guildSettings.Prefix) {
-    Functions.updateOne(
-      { Guild: guildId },
-      { $set: { Prefix: client.config.discord.prefix } },
-    ).catch(() => {});
-  }
-
-  const prefix = guildSettings?.Prefix || client.config.discord.prefix;
+  // Reading settings should not write to MongoDB on every message. The
+  // configured default prefix is applied at read time when the guild has not
+  // customized it yet.
+  const guildSettings = await Functions.findOne({ Guild: guildId }).lean().exec();
+  const prefix = resolveMessagePrefix(guildSettings, client.config.discord.prefix);
 
   // Levels
   if (guildSettings?.Levels === true) {
@@ -203,23 +192,16 @@ module.exports = async (client, message) => {
   }
 
   // Message tracker system
-  const messageCounter = await messagesSchema
-    .findOne({ Guild: guildId, User: userId })
-    .exec();
-
-  const updatedMessageCounter = messageCounter
-    ? await messagesSchema
-        .findOneAndUpdate(
-          { Guild: guildId, User: userId },
-          { $inc: { Messages: 1 } },
-          { new: true },
-        )
-        .exec()
-    : await messagesSchema.create({
-        Guild: guildId,
-        User: userId,
-        Messages: 1,
-      });
+  // One atomic upsert replaces the previous read-then-create/update
+  // sequence, avoiding lost counts when a member sends messages concurrently.
+  const updatedMessageCounter = await messagesSchema.findOneAndUpdate(
+    { Guild: guildId, User: userId },
+    {
+      $inc: { Messages: 1 },
+      $setOnInsert: { Guild: guildId, User: userId },
+    },
+    { new: true, upsert: true, setDefaultsOnInsert: true },
+  ).exec();
 
   if (updatedMessageCounter) {
     messageRewards
