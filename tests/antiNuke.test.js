@@ -29,3 +29,12 @@ test("Anti-Nuke keeps separate counters for different executors", () => {
   assert.equal(other.count, 1);
   assert.equal(activity.get("guild:user-a").count, 1);
 });
+
+test("Anti-Nuke removes stale executor entries to bound memory use", () => {
+  const activity = new Map();
+  recordActivity(activity, "old:user", 1000, 5000);
+  recordActivity(activity, "active:user", 6000, 5000);
+
+  assert.equal(activity.has("old:user"), false);
+  assert.equal(activity.has("active:user"), true);
+});
