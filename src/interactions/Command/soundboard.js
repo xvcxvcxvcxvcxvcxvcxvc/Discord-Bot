@@ -6,13 +6,13 @@ module.exports = {
 
   data: new SlashCommandBuilder()
     .setName("soundboard")
-    .setDescription("Play and manage sounds in your voice channels.")
+    .setDescription("Play and manage sounds in voice channels.")
 
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
         .setDescription(
-          "Get information about the soundboard category commands",
+          "Open the Strangle guide for this category",
         ),
     )
 
