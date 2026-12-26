@@ -5,147 +5,35 @@ require("moment-duration-format");
 /**
  * @type {import("../../typings.d").Command}
  */
-module.exports = async (client, interaction, args) => {
-  const promises = [
-    client.shard.broadcastEval((client) => client.guilds.cache.size),
-    client.shard.broadcastEval((client) =>
-      client.guilds.cache.reduce((acc, guild) => acc + guild.memberCount, 0),
-    ),
-    client.shard.broadcastEval((client) => client.channels.cache.size),
-    client.shard.broadcastEval((client) => client.voice.adapters.size),
-  ];
-  return Promise.all(promises).then(async (results) => {
-    const totalGuilds = results[0].reduce(
-      (acc, guildCount) => acc + guildCount,
-      0,
-    );
-    const totalMembers = results[1].reduce(
-      (acc, memberCount) => acc + memberCount,
-      0,
-    );
-    const totalChannels = results[2].reduce(
-      (acc, channelCount) => acc + channelCount,
-      0,
-    );
-    const totalVoice = results[3].reduce(
-      (acc, voiceCount) => acc + voiceCount,
-      0,
-    );
+module.exports = async (client, interaction) => {
+  const results = await Promise.all([
+    client.shard.broadcastEval((bot) => bot.guilds.cache.size),
+    client.shard.broadcastEval((bot) => bot.guilds.cache.reduce((total, guild) => total + guild.memberCount, 0)),
+    client.shard.broadcastEval((bot) => bot.channels.cache.size),
+    client.shard.broadcastEval((bot) => bot.voice.adapters.size),
+  ]);
 
-    const duration = moment
-      .duration(client.uptime)
-      .format("\`D\` [days], \`H\` [hrs], \`m\` [mins], \`s\` [secs]");
+  const sum = (values) => values.reduce((total, value) => total + value, 0);
+  const totalGuilds = sum(results[0]);
+  const totalMembers = sum(results[1]);
+  const totalChannels = sum(results[2]);
+  const totalVoice = sum(results[3]);
+  const duration = moment.duration(client.uptime).format("D [days], H [hrs], m [mins]");
+  const embed = new Discord.EmbedBuilder()
+    .setColor(client.config.colors.normal)
+    .setAuthor({ name: "STRANGLE  /  BOT OVERVIEW", iconURL: client.user.displayAvatarURL({ size: 256 }) })
+    .setDescription("**One toolkit. Total server control.**\nModeration, automation, music, community tools and more — all in one place.")
+    .setThumbnail(client.user.displayAvatarURL({ size: 512 }))
+    .addFields(
+      { name: "NETWORK", value: `**${totalGuilds.toLocaleString()}** servers\n**${totalMembers.toLocaleString()}** members\n**${totalChannels.toLocaleString()}** channels`, inline: true },
+      { name: "THIS SHARD", value: `**${client.guilds.cache.size.toLocaleString()}** servers\n**${client.commands.size.toLocaleString()}** commands\n**${totalVoice.toLocaleString()}** voice connections`, inline: true },
+      { name: "PERFORMANCE", value: `**Uptime**  ${duration}\n**Gateway**  ${Math.round(client.ws.ping)} ms\n**Memory**  ${(process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1)} MB`, inline: false },
+      { name: "RUNTIME", value: `Node.js ${process.version}\nDiscord.js v${Discord.version}\nStrangle v${require(`${process.cwd()}/package.json`).version}`, inline: true },
+      { name: "IDENTITY", value: `**Bot**  ${client.user.username}\n**ID**  \`${client.user.id}\`\n**Created**  <t:${Math.floor(client.user.createdTimestamp / 1000)}:D>`, inline: true },
+      { name: "GET STARTED", value: `[Invite Strangle](${client.config.discord.botInvite})  ·  [Support server](https://discord.gg/)`, inline: false },
+    )
+    .setFooter({ text: "STRANGLE  /  SERVER MANAGEMENT", iconURL: client.user.displayAvatarURL({ size: 128 }) })
+    .setTimestamp();
 
-    client.embed(
-      {
-        title: `STRANGLE  •  SYSTEM OVERVIEW`,
-        thumbnail: client.user.avatarURL({ size: 1024 }),
-        fields: [
-          {
-            name: "◈ ABOUT STRANGLE",
-            value: `Strangle runs your whole server: moderation, music, economy, games, tickets and much more.`,
-            inline: false,
-          },
-          {
-            name: "SYSTEM PROFILE",
-            value: `\u200b`,
-            inline: false,
-          },
-          {
-            name: "🤖 Name",
-            value: `${client.user.username}`,
-            inline: true,
-          },
-          {
-            name: "🆔 ID",
-            value: `${client.user.id}`,
-            inline: true,
-          },
-          {
-            name: "💻 Shards",
-            value: `\`${client.options.shardCount}\` shards`,
-            inline: true,
-          },
-          {
-            name: "💻 Commands",
-            value: `\`${client.commands.size}\` commands`,
-            inline: true,
-          },
-          {
-            name: "🌐 Servers",
-            value: `\`${totalGuilds}\` servers`,
-            inline: true,
-          },
-          {
-            name: "🌐 Servers this shard",
-            value: `\`${client.guilds.cache.size}\` servers`,
-            inline: true,
-          },
-          {
-            name: "👥 Members",
-            value: `\`${totalMembers}\` members`,
-            inline: true,
-          },
-          {
-            name: "🔊 Connected channels",
-            value: `\`${totalVoice}\` channels`,
-            inline: true,
-          },
-          {
-            name: "📺 Channels",
-            value: `\`${totalChannels}\` channels`,
-            inline: true,
-          },
-          {
-            name: "📅 Created",
-            value: `<t:${Math.round(client.user.createdTimestamp / 1000)}>`,
-            inline: true,
-          },
-
-          {
-            name: "LIVE SYSTEM STATUS",
-            value: `\u200b`,
-            inline: false,
-          },
-          {
-            name: "🆙 Uptime",
-            value: `${duration}`,
-            inline: true,
-          },
-          {
-            name: "⌛ API speed:",
-            value: `\`${client.ws.ping}\`ms`,
-            inline: true,
-          },
-          {
-            name: "🏷 Version",
-            value: `\`${require(`${process.cwd()}/package.json`).version}\``,
-            inline: true,
-          },
-          {
-            name: "🏷 Node.js Version",
-            value: `\`${process.version}\``,
-            inline: true,
-          },
-          {
-            name: "📂 Discord.js Version",
-            value: `\`${Discord.version}\``,
-            inline: true,
-          },
-          {
-            name: "💾 Memory",
-            value: `\`${(process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2)}\` MB`,
-            inline: true,
-          },
-          {
-            name: "↗ QUICK ACCESS",
-            value: `[Invite Strangle](${client.config.discord.botInvite})`,
-            inline: false,
-          },
-        ],
-        type: "editreply",
-      },
-      interaction,
-    );
-  });
+  return client.sendEmbed({ embeds: [embed], type: "editreply" }, interaction);
 };
