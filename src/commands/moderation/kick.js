@@ -29,7 +29,7 @@ module.exports = async (client, interaction) => {
   }
 
   try {
-    await member.kick(\`Kicked by \${interaction.user.tag}: \${reason}\`);
+    await member.kick(`Kicked by ${interaction.user.tag}: ${reason}`);
   } catch (error) {
     return client.errNormal({
       error: "Discord rejected the kick. Check role hierarchy and the bot's Kick Members permission.",
@@ -43,7 +43,7 @@ module.exports = async (client, interaction) => {
       embeds: [
         client.templateEmbed()
           .setTitle("Server removal")
-          .setDescription(\`You were kicked from **\${interaction.guild.name}**.\`)
+          .setDescription(`You were kicked from **${interaction.guild.name}**.`)
           .addFields({ name: "Reason", value: reason || "Not given", inline: false }),
       ],
       allowedMentions: { parse: [] },
@@ -54,7 +54,7 @@ module.exports = async (client, interaction) => {
   }
 
   return client.succNormal({
-    text: \`Successfully kicked **\${target.tag || target.username}**.\`,
+    text: `Successfully kicked **${target.tag || target.username}**.`,
     fields: [
       { name: "Reason", value: reason || "Not given", inline: true },
       { name: "Notification", value: notified ? "DM delivered" : "DM could not be delivered", inline: true },
