@@ -1,5 +1,3 @@
-const { EmbedBuilder } = require("discord.js");
-
 const PLATFORMS = {
   instagram: { label: "Instagram", url: (name) => `https://www.instagram.com/${name}/` },
   tiktok: { label: "TikTok", url: (name) => `https://www.tiktok.com/@${name}` },
