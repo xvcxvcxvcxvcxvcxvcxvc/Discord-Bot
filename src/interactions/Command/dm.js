@@ -1,10 +1,10 @@
-const { SlashCommandBuilder, PermissionFlagsBits } = require("discord.js");
+const { SlashCommandBuilder } = require("discord.js");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("dm")
     .setDescription("Send a member a DM or review messages sent to Strangle.")
-        .addSubcommand((sub) =>
+    .addSubcommand((sub) =>
       sub
         .setName("send")
         .setDescription("Send a direct message to a server member")
