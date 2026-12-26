@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("fun")
-    .setDescription("Run fun commands in Bot")
+    .setDescription("Run fun commands in Strangle")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
@@ -17,7 +17,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("meme")
-        .setDescription("See all the fun meme commands in Bot")
+        .setDescription("See all the fun meme commands in Strangle")
         .addSubcommand((subcommand) =>
           subcommand
             .setName("confused")
@@ -68,7 +68,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("user")
-        .setDescription("See all the fun user commands in Bot")
+        .setDescription("See all the fun user commands in Strangle")
         .addSubcommand((subcommand) =>
           subcommand
             .setName("hack")
@@ -143,7 +143,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("text")
-        .setDescription("See all the fun text commands in Bot")
+        .setDescription("See all the fun text commands in Strangle")
         .addSubcommand((subcommand) =>
           subcommand
             .setName("ascii")
@@ -195,7 +195,7 @@ module.exports = {
     .addSubcommandGroup((group) =>
       group
         .setName("extra")
-        .setDescription("See all the fun extra commands in Bot")
+        .setDescription("See all the fun extra commands in Strangle")
         .addSubcommand((subcommand) =>
           subcommand
             .setName("birdfact")

@@ -17,7 +17,7 @@ module.exports = async (client, channel) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🔧・Channel created`,
+        title: `🔧 Channel created`,
         desc: `A channel has been created`,
         fields: [
             {

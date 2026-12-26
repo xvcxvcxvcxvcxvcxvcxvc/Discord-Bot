@@ -21,7 +21,7 @@ module.exports = async (client, interaction, args) => {
   const lb = rawboard.map((e) => `**Note ID: ${e.Code}** \n${e.Note} \n`);
 
   await client.createLeaderboard(
-    `📓・Notes - ${interaction.user.username}`,
+    `📓 Notes - ${interaction.user.username}`,
     lb,
     interaction,
   );

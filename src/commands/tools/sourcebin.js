@@ -17,8 +17,8 @@ module.exports = async (client, interaction, args) => {
         },
       ],
       {
-        title: "💻・Random Code",
-        description: "This is code was uploaded via Bot",
+        title: "💻 Random Code",
+        description: "This is code was uploaded via Strangle",
       },
     )
     .then((value) => {
@@ -27,7 +27,7 @@ module.exports = async (client, interaction, args) => {
           text: `Your code has been posted!`,
           fields: [
             {
-              name: `🔗┇Link`,
+              name: `🔗 Link`,
               value: `[Click here to see your code](${value.url})`,
               inline: true,
             },

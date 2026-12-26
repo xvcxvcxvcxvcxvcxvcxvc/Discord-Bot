@@ -31,12 +31,12 @@ module.exports = async (client, interaction, args) => {
         text: `Level has been modified successfully`,
         fields: [
           {
-            name: "🆕┆New Level",
+            name: "🆕 New Level",
             value: `${user.level}`,
             inline: true,
           },
           {
-            name: "👤┆User",
+            name: "👤 User",
             value: `${target} (${target.tag})`,
             inline: true,
           },

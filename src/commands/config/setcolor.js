@@ -51,7 +51,7 @@ module.exports = async (client, interaction, args) => {
       text: `The embed color has been adjusted successfully`,
       fields: [
         {
-          name: `🎨┆New color`,
+          name: `🎨 New color`,
           value: `#${color}`,
           inline: true,
         },

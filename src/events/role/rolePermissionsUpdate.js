@@ -6,7 +6,7 @@ module.exports = async (client, role, oldPerms, newPerms) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🧻・Role permissions updated`,
+        title: `🧻 Role permissions updated`,
         desc: `A role has been updated`,
         fields: [
             {

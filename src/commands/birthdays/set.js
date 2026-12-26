@@ -67,7 +67,7 @@ module.exports = async (client, interaction, args) => {
       text: `Birthday has been set successfully`,
       fields: [
         {
-          name: `${client.emotes.normal.birthday}┆Birthday`,
+          name: `${client.emotes.normal.birthday} Birthday`,
           value: `${birthdayString}`,
         },
       ],

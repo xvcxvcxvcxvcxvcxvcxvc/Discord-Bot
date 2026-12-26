@@ -5,7 +5,7 @@ module.exports = async (client, ban) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🔧・Member banned`,
+        title: `🔧 Member banned`,
         desc: `A user has been banned`,
         thumbnail: ban.user.avatarURL({ size: 4096 }),
         fields: [

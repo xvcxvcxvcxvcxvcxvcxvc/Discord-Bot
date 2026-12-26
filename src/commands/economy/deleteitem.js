@@ -38,7 +38,7 @@ module.exports = async (client, interaction, args) => {
             text: `The role was deleted from the store`,
             fields: [
               {
-                name: `🛒┆Role`,
+                name: `🛒 Role`,
                 value: `${role}`,
               },
             ],

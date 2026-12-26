@@ -31,12 +31,12 @@ module.exports = async (client, interaction, args) => {
         text: `XP has been modified successfully`,
         fields: [
           {
-            name: "🆕┆New XP",
+            name: "🆕 New XP",
             value: `${user.xp}`,
             inline: true,
           },
           {
-            name: "👤┆User",
+            name: "👤 User",
             value: `${target} (${target.tag})`,
             inline: true,
           },

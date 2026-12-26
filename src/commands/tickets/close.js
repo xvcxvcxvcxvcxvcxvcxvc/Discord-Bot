@@ -70,17 +70,17 @@ module.exports = async (client, interaction, args) => {
                 desc: closeMessageTicket,
                 fields: [
                   {
-                    name: "👤┆Closer",
+                    name: "👤 Closer",
                     value: `${interaction.user}`,
                     inline: true,
                   },
                   {
-                    name: "📄┆Ticket id",
+                    name: "📄 Ticket id",
                     value: `${ticketData.TicketID}`,
                     inline: true,
                   },
                   {
-                    name: "💬┆Server",
+                    name: "💬 Server",
                     value: `${interaction.guild.name}`,
                     inline: true,
                   },
@@ -95,28 +95,28 @@ module.exports = async (client, interaction, args) => {
         if (logsChannel) {
           client.embed(
             {
-              title: `🔒・Ticket closed`,
+              title: `🔒 Ticket closed`,
               desc: `Ticket is closed`,
               color: client.config.colors.error,
               fields: [
                 {
-                  name: "📘┆Ticket id",
+                  name: "📘 Ticket id",
                   value: `${ticketData.TicketID}`,
                 },
                 {
-                  name: "👤┆Closer",
+                  name: "👤 Closer",
                   value: `${interaction.user.tag} (${interaction.user.id})`,
                 },
                 {
-                  name: "👤┆Creator",
+                  name: "👤 Creator",
                   value: `<@!${ticketData.creator}>`,
                 },
                 {
-                  name: "✋┆Claimed by",
+                  name: "✋ Claimed by",
                   value: `<@!${ticketData.creator}>`,
                 },
                 {
-                  name: "⏰┆Date",
+                  name: "⏰ Date",
                   value: `<t:${(Date.now() / 1000).toFixed(0)}:F>`,
                 },
               ],
@@ -157,7 +157,7 @@ module.exports = async (client, interaction, args) => {
 
         client.embed(
           {
-            title: "🔒・Closed",
+            title: "🔒 Closed",
             desc: `📝 - Save transcript \n🔓 - Reopen ticket \n⛔ - Delete ticket`,
             components: [row],
           },

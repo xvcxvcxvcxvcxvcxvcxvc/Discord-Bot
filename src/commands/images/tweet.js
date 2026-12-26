@@ -16,7 +16,7 @@ module.exports = async (client, interaction, args) => {
       .then(async (json) => {
         client.embed(
           {
-            title: `🖼・Tweet`,
+            title: `🖼 Tweet`,
             image: json.message,
             type: "editreply",
           },

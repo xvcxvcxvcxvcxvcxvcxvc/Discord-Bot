@@ -24,11 +24,11 @@ module.exports = async (client, interaction, args) => {
       client
         .embed(
           {
-            title: `🔨・Demote`,
+            title: `🔨 Demote`,
             desc: `You've been demoted from **${interaction.guild.name}**`,
             fields: [
               {
-                name: "👤┆Moderator",
+                name: "👤 Moderator",
                 value: interaction.user.tag,
                 inline: true,
               },
@@ -43,7 +43,7 @@ module.exports = async (client, interaction, args) => {
           text: `User successfully demoted`,
           fields: [
             {
-              name: "👤┆User",
+              name: "👤 User",
               value: `${member}`,
               inline: true,
             },

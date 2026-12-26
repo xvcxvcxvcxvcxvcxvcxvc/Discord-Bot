@@ -19,7 +19,7 @@ let row = new Discord.ActionRowBuilder()
                   );
       
         client.embed({
-            title: `💬・Message updated`,
+            title: `💬 Message updated`,
             desc: `A message has been updated`,
             fields: [
                 {

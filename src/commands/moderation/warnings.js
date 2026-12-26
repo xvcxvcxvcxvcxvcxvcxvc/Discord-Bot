@@ -45,7 +45,7 @@ module.exports = async (client, interaction, args) => {
         });
         client.embed(
           {
-            title: `${client.emotes.normal.error}・Warnings`,
+            title: `${client.emotes.normal.error} Warnings`,
             desc: `The warnings of **${member.tag}**`,
             fields: [
               {
@@ -61,7 +61,7 @@ module.exports = async (client, interaction, args) => {
       } else {
         client.embed(
           {
-            title: `${client.emotes.normal.error}・Warnings`,
+            title: `${client.emotes.normal.error} Warnings`,
             desc: `User ${member.user.tag} has no warnings!`,
             type: "editreply",
           },

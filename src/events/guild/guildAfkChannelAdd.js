@@ -5,7 +5,7 @@ module.exports = async (client, guild, afkChannel) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🛑・New AFK channel`,
+        title: `🛑 New AFK channel`,
         desc: `An AFK channel has been added to the server`,
         fields: [
             {

@@ -5,7 +5,7 @@ module.exports = async (client, oldEvent, newEvent) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🎡・Event updated`,
+        title: `🎡 Event updated`,
         desc: `An event has been updated`,
         fields: [
             {

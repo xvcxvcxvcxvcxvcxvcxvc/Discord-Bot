@@ -26,7 +26,7 @@ module.exports = async (client, interaction, args) => {
 
     client.embed(
       {
-        title: "💬・Ascii",
+        title: "💬 Ascii",
         desc: `\`\`\` ${data} \`\`\``,
         type: "editreply",
       },

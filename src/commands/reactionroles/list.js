@@ -24,7 +24,7 @@ module.exports = async (client, interaction, args) => {
 
   await client.embed(
     {
-      title: "📃・Reaction roles",
+      title: "📃 Reaction roles",
       desc: list,
       type: "editreply",
     },

@@ -25,7 +25,7 @@ module.exports = async (client, interaction, args) => {
   );
 
   await client.createLeaderboard(
-    `💬・Messages - ${interaction.guild.name}`,
+    `💬 Messages - ${interaction.guild.name}`,
     lb,
     interaction,
   );

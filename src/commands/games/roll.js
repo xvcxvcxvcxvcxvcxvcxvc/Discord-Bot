@@ -8,7 +8,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `🎲・Roll`,
+      title: `🎲 Roll`,
       desc: `You rolled ${result}`,
       type: "editreply",
     },

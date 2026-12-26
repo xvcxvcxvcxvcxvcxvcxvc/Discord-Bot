@@ -175,7 +175,7 @@ module.exports = async (client, interaction, args) => {
 
     client.embed(
       {
-        title: `🐍・Snake`,
+        title: `🐍 Snake`,
         desc: gameBoardToString(),
         components: [
           {
@@ -238,7 +238,7 @@ module.exports = async (client, interaction, args) => {
 
     client.embed(
       {
-        title: `🐍・Snake`,
+        title: `🐍 Snake`,
         desc: `GG, you scored **${score}** points!`,
         components: [
           {
@@ -297,7 +297,7 @@ module.exports = async (client, interaction, args) => {
   client
     .embed(
       {
-        title: `🐍・Snake`,
+        title: `🐍 Snake`,
         desc: gameBoardToString(),
         components: [
           {

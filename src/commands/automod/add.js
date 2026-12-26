@@ -35,7 +35,7 @@ module.exports = async (client, interaction, args) => {
       text: `Word is now blacklisted!`,
       fields: [
         {
-          name: `💬┆Word`,
+          name: `💬 Word`,
           value: `${word}`,
         },
       ],

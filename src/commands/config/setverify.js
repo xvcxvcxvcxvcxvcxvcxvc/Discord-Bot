@@ -39,12 +39,12 @@ module.exports = async (client, interaction, args) => {
         text: `Verify panel has been successfully created`,
         fields: [
           {
-            name: `📘┆Channel`,
+            name: `📘 Channel`,
             value: `${channel} (${channel.name})`,
             inline: true,
           },
           {
-            name: `📛┆Role`,
+            name: `📛 Role`,
             value: `${role} (${role.name})`,
             inline: true,
           },
@@ -63,7 +63,7 @@ module.exports = async (client, interaction, args) => {
 
     client.embed(
       {
-        title: `${interaction.guild.name}・verify`,
+        title: `${interaction.guild.name} verify`,
         desc: `Click on the button to verify yourself`,
         components: [row],
       },

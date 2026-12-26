@@ -22,7 +22,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `${client.emotes.normal.check}・Success!`,
+      title: `${client.emotes.normal.check} Success!`,
       desc: `I have decoded code`,
       fields: [
         {

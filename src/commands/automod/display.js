@@ -10,7 +10,7 @@ module.exports = async (client, interaction, args) => {
     if (data && data.Words.length > 0) {
       client.embed(
         {
-          title: "🤬・Blacklisted words",
+          title: "🤬 Blacklisted words",
           desc: data.Words.join(", "),
           type: "editreply",
         },

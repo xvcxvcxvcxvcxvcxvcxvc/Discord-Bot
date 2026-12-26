@@ -24,20 +24,20 @@ module.exports = async (client, interaction, args) => {
 
         client.embed(
           {
-            title: `${client.emotes.economy.coins}・Balance`,
+            title: `${client.emotes.economy.coins} Balance`,
             fields: [
               {
-                name: `${client.emotes.economy.pocket}┆Wallet`,
+                name: `${client.emotes.economy.pocket} Wallet`,
                 value: `$${data.Money}`,
                 inline: true,
               },
               {
-                name: `${client.emotes.economy.bank}┆Bank`,
+                name: `${client.emotes.economy.bank} Bank`,
                 value: `$${data.Bank}`,
                 inline: true,
               },
               {
-                name: `💰┆Total`,
+                name: `💰 Total`,
                 value: `$${total}`,
                 inline: true,
               },

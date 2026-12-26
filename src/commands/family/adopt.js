@@ -81,7 +81,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `👪・Adoption`,
+      title: `👪 Adoption`,
       desc: `${author} has ${target} asked to adopt him! \n${target} click on one of the buttons`,
       components: [row],
       content: `${target}`,
@@ -132,7 +132,7 @@ module.exports = async (client, interaction, args) => {
 
         client.embed(
           {
-            title: `👪・Adoption - Approved`,
+            title: `👪 Adoption - Approved`,
             desc: `${author} is now the proud parent of ${target}! 🎉`,
             components: [],
             type: "editreply",
@@ -144,7 +144,7 @@ module.exports = async (client, interaction, args) => {
       if (i.customId == "adopt_deny") {
         client.embed(
           {
-            title: `👪・Adoption - Denied`,
+            title: `👪 Adoption - Denied`,
             desc: `${target} don't want to be adopted by ${author}`,
             components: [],
             type: "editreply",
@@ -156,7 +156,7 @@ module.exports = async (client, interaction, args) => {
     .catch(() => {
       client.embed(
         {
-          title: `👪・Adoption - Denied`,
+          title: `👪 Adoption - Denied`,
           desc: `${target} has not answered anything! The adoption is canceled`,
           components: [],
           type: "editreply",

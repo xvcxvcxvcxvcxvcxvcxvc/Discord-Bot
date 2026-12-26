@@ -42,7 +42,7 @@ module.exports = async (client, interaction, args) => {
           text: `I have successfully deleted the messages`,
           fields: [
             {
-              name: "💬┆Amount",
+              name: "💬 Amount",
               value: `${amount}`,
               inline: true,
             },

@@ -49,7 +49,7 @@ module.exports = async (client, interaction, args) => {
           text: `Tier count created!`,
           fields: [
             {
-              name: `📘┆Channel`,
+              name: `📘 Channel`,
               value: `${channel}`,
             },
           ],

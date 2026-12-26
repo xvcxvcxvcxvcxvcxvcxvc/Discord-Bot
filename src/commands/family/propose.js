@@ -113,7 +113,7 @@ module.exports = async (client, interaction, args) => {
 
     client.embed(
       {
-        title: `👰・Marriage proposal`,
+        title: `👰 Marriage proposal`,
         desc: `${author} has ${target} asked to propose him! \n${target} click on one of the buttons`,
         components: [row],
         content: `${target}`,
@@ -164,7 +164,7 @@ module.exports = async (client, interaction, args) => {
 
           client.embed(
             {
-              title: `👰・Marriage proposal - Approved`,
+              title: `👰 Marriage proposal - Approved`,
               desc: `${author} and ${target} are now married! 👰🎉`,
               components: [],
               content: `${target}`,
@@ -177,7 +177,7 @@ module.exports = async (client, interaction, args) => {
         if (i.customId == "propose_deny") {
           client.embed(
             {
-              title: `👰・Marriage proposal - Denied`,
+              title: `👰 Marriage proposal - Denied`,
               desc: `${target} loves someone else and chose not to marry ${author}`,
               components: [],
               content: `${target}`,
@@ -190,7 +190,7 @@ module.exports = async (client, interaction, args) => {
       .catch(() => {
         client.embed(
           {
-            title: `👰・Marriage proposal - Denied`,
+            title: `👰 Marriage proposal - Denied`,
             desc: `${target} has not answered anything! The wedding is canceled`,
             components: [],
             content: `${target}`,

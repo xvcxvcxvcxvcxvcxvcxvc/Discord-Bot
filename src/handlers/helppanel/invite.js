@@ -12,7 +12,7 @@ module.exports = async (client) => {
                     .addComponents( 
                         new Discord.StringSelectMenuBuilder()
                             .setCustomId('Bot-helppanel')
-                            .setPlaceholder('❌┆Nothing selected')
+                            .setPlaceholder('Choose an option')
                             .addOptions([
                                 {
                                     label: `Commands`,
@@ -25,12 +25,6 @@ module.exports = async (client) => {
                                     description: `Invite ${client.user.username} to your server`,
                                     emoji: "📨",
                                     value: "invite-Bothelp",
-                                },
-                                {
-                                    label: `Support server`,
-                                    description: `Join the suppport server`,
-                                    emoji: "❓",
-                                    value: "support-Bothelp",
                                 },
                                 {
                                     label: `Changelogs`,
@@ -47,17 +41,11 @@ module.exports = async (client) => {
                             .setLabel("Invite")
                             .setURL(client.config.discord.botInvite)
                             .setStyle(Discord.ButtonStyle.Link),
-
-                        new Discord.ButtonBuilder()
-                            .setLabel("Support server")
-                            .setURL(client.config.discord.serverInvite)
-                            .setStyle(Discord.ButtonStyle.Link),
                     );
 
                 client.embed({
-                    title: `📨・Invite`,
+                    title: `📨 Invite`,
                     desc: `Make your server even better with the ${client.user.username} bot!`,
-                    image: "https://cdn.discordapp.com/attachments/843487478881976381/874694194474668052/dbot_banner_invite.jpg",
                     url: client.config.discord.botInvite,
                     components: [row2, row],
                     type: 'edit'

@@ -156,7 +156,7 @@ process.on("unhandledRejection", (error) => {
                 error.stack.slice(0, 950) + "... view console for details";
     if (!error.stack) return;
     const embed = new Discord.EmbedBuilder()
-        .setTitle(`🚨・Unhandled promise rejection`)
+        .setTitle(`🚨 Unhandled promise rejection`)
         .addFields([
             {
                 name: "Error",
@@ -172,7 +172,7 @@ process.on("unhandledRejection", (error) => {
         .setColor(client.config.colors.normal);
     consoleLogs
         .send({
-            username: "Bot Logs",
+            username: "Strangle Logs",
             embeds: [embed],
         })
         .catch(() => {
@@ -184,7 +184,7 @@ process.on("unhandledRejection", (error) => {
 process.on("warning", (warn) => {
     console.warn("Warning:", warn);
     const embed = new Discord.EmbedBuilder()
-        .setTitle(`🚨・New warning found`)
+        .setTitle(`🚨 New warning found`)
         .addFields([
             {
                 name: `Warn`,
@@ -194,7 +194,7 @@ process.on("warning", (warn) => {
         .setColor(client.config.colors.normal);
     warnLogs
         .send({
-            username: "Bot Logs",
+            username: "Strangle Logs",
             embeds: [embed],
         })
         .catch(() => {
@@ -214,7 +214,7 @@ client.on(Discord.ShardEvents.Error, (error) => {
                 error.stack.slice(0, 950) + "... view console for details";
     if (!error.stack) return;
     const embed = new Discord.EmbedBuilder()
-        .setTitle(`🚨・A websocket connection encountered an error`)
+        .setTitle(`🚨 A websocket connection encountered an error`)
         .addFields([
             {
                 name: `Error`,
@@ -227,7 +227,7 @@ client.on(Discord.ShardEvents.Error, (error) => {
         ])
         .setColor(client.config.colors.normal);
     consoleLogs.send({
-        username: "Bot Logs",
+        username: "Strangle Logs",
         embeds: [embed],
     });
 });

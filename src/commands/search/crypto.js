@@ -17,7 +17,7 @@ module.exports = async (client, interaction, args) => {
 
     client.embed(
       {
-        title: `💹・Crypto stats`,
+        title: `💹 Crypto stats`,
         desc: `The current price of **1 ${coin}** = **${data[coin][currency]} ${currency}**`,
         type: "editreply",
       },

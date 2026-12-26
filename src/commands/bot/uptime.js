@@ -13,16 +13,16 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `${client.emotes.normal.arrowUp}・Uptime`,
-      desc: `See the uptime of Bot`,
+      title: `${client.emotes.normal.arrowUp} Uptime`,
+      desc: `See the uptime of Strangle`,
       fields: [
         {
-          name: "⌛┇Uptime",
+          name: "⌛ Uptime",
           value: `${duration}`,
           inline: true,
         },
         {
-          name: "⏰┇Up Since",
+          name: "⏰ Up Since",
           value: `<t:${upvalue}>`,
           inline: true,
         },

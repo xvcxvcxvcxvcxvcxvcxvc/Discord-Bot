@@ -20,25 +20,19 @@ module.exports = {
     const row = new Discord.ActionRowBuilder().addComponents(
       new Discord.StringSelectMenuBuilder()
         .setCustomId("Bot-helppanel")
-        .setPlaceholder("❌┆Nothing selected")
+        .setPlaceholder("Choose an option")
         .addOptions([
           {
             label: `Commands`,
-            description: `Show the commands of Bot!`,
+            description: `Show the commands of Strangle!`,
             emoji: "💻",
             value: "commands-Bothelp",
           },
           {
             label: `Invite`,
-            description: `Invite Bot to your server`,
+            description: `Invite Strangle to your server`,
             emoji: "📨",
             value: "invite-Bothelp",
-          },
-          {
-            label: `Support server`,
-            description: `Join the suppport server`,
-            emoji: "❓",
-            value: "support-Bothelp",
           },
           {
             label: `Changelogs`,
@@ -51,22 +45,21 @@ module.exports = {
 
     return client.embed(
       {
-        title: `❓・Help panel`,
-        desc: `Welcome to Bot's help panel! We have made a small overview to help you! Make a choice via the menu below`,
-        image:
-          "https://cdn.discordapp.com/attachments/843487478881976381/874694194474668052/Bot_banner_invite.jpg",
+        title: `Strangle Help`,
+        desc: `Moderation, music, economy, games and more. Pick an option in the menu below.`,
+        thumbnail: client.user.avatarURL({ size: 256 }),
         fields: [
           {
-            name: `❌┆Menu doesn't work?`,
-            value: `Try resending the command. If you get no reaction, make sure you report the bug!`,
+            name: `⌨️ Two ways to use me`,
+            value: `Slash commands like \`/help\`, or messages like \`.help\``,
           },
           {
-            name: `🪲┆Found a bug?`,
-            value: `Report this with \`/report bug\``,
+            name: `🪲 Found a bug?`,
+            value: `Report it with \`/report bug\``,
           },
           {
-            name: `🔗┆Links`,
-            value: `[Website](https://corwindev.nl/) | [Invite](${client.config.discord.botInvite}) | [Vote](https://top.gg/bot/798144456528363550/vote)`,
+            name: `🔗 Links`,
+            value: `[Invite Strangle](${client.config.discord.botInvite})`,
           },
         ],
         components: [row],

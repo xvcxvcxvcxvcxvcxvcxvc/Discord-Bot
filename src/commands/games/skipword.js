@@ -36,7 +36,7 @@ module.exports = async (client, interaction, args) => {
 
         return client.embed(
           {
-            title: `💬・Guess the word`,
+            title: `💬 Guess the word`,
             desc: `Put the letters in the right position! \n\n🔀 ${shuffled.toLowerCase()}`,
           },
           interaction.channel,

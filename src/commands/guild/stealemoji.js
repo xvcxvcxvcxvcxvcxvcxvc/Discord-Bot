@@ -30,17 +30,17 @@ module.exports = async (client, interaction, args) => {
               text: `Emoji successfully added to the server`,
               fields: [
                 {
-                  name: "😛┇Emoji",
+                  name: "😛 Emoji",
                   value: `${emoji}`,
                   inline: true,
                 },
                 {
-                  name: "😜┇Emoji name",
+                  name: "😜 Emoji name",
                   value: `${emoji.name}`,
                   inline: true,
                 },
                 {
-                  name: "😝┇Emoji id",
+                  name: "😝 Emoji id",
                   value: `${emoji.id}`,
                   inline: true,
                 },
@@ -59,17 +59,17 @@ module.exports = async (client, interaction, args) => {
               text: `Emoji successfully added to the server`,
               fields: [
                 {
-                  name: "😛┇Emoji",
+                  name: "😛 Emoji",
                   value: `${emoji}`,
                   inline: true,
                 },
                 {
-                  name: "😜┇Emoji name",
+                  name: "😜 Emoji name",
                   value: `${emoji.name}`,
                   inline: true,
                 },
                 {
-                  name: "😝┇Emoji id",
+                  name: "😝 Emoji id",
                   value: `${emoji.id}`,
                   inline: true,
                 },

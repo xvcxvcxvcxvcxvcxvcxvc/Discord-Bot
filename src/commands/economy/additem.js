@@ -60,12 +60,12 @@ module.exports = async (client, interaction, args) => {
             text: `The role was added to the store!`,
             fields: [
               {
-                name: `🛒┆Role`,
+                name: `🛒 Role`,
                 value: `<@&${role.id}>`,
                 inline: true,
               },
               {
-                name: `${client.emotes.economy.coins}┆Amount`,
+                name: `${client.emotes.economy.coins} Amount`,
                 value: `$${amount}`,
                 inline: true,
               },

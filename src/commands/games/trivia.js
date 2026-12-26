@@ -154,7 +154,7 @@ module.exports = async (client, interaction, args) => {
   await client
     .embed(
       {
-        title: `🕹️・Trivia`,
+        title: `🕹️ Trivia`,
         fields: [
           {
             name: `${decode(question.question)}`,
@@ -229,7 +229,7 @@ module.exports = async (client, interaction, args) => {
 
           await client.embed(
             {
-              title: `🕹️・Trivia`,
+              title: `🕹️ Trivia`,
               desc: `GG, It was **${question.options[question.correct]}**. You gave the correct answer in **${time}**.`,
               components: [
                 { type: 1, components: [fbtn1, fbtn2, fbtn3, fbtn4] },
@@ -326,7 +326,7 @@ module.exports = async (client, interaction, args) => {
 
           await client.embed(
             {
-              title: `🕹️・Trivia`,
+              title: `🕹️ Trivia`,
               desc: `Better luck next time! The correct answer was **${question.options[question.correct]}**.`,
               components: [
                 { type: 1, components: [fbtn1, fbtn2, fbtn3, fbtn4] },
@@ -381,7 +381,7 @@ module.exports = async (client, interaction, args) => {
 
           client.embed(
             {
-              title: `🕹️・Trivia`,
+              title: `🕹️ Trivia`,
               desc: `Better luck next time! The correct answer was **${question.options[question.correct]}**.`,
               components: [
                 { type: 1, components: [fbtn1, fbtn2, fbtn3, fbtn4] },

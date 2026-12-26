@@ -12,25 +12,19 @@ module.exports = async (client) => {
                     .addComponents(
                         new Discord.StringSelectMenuBuilder()
                             .setCustomId('Bot-helppanel')
-                            .setPlaceholder('❌┆Nothing selected')
+                            .setPlaceholder('Choose an option')
                             .addOptions([
                                 {
                                     label: `Commands`,
-                                    description: `Show the commands of Bot!`,
+                                    description: `Show the commands of Strangle!`,
                                     emoji: "💻",
                                     value: "commands-Bothelp",
                                 },
                                 {
                                     label: `Invite`,
-                                    description: `Invite Bot to your server`,
+                                    description: `Invite Strangle to your server`,
                                     emoji: "📨",
                                     value: "invite-Bothelp",
-                                },
-                                {
-                                    label: `Support server`,
-                                    description: `Join the suppport server`,
-                                    emoji: "❓",
-                                    value: "support-Bothelp",
                                 },
                                 {
                                     label: `Changelogs`,
@@ -42,17 +36,16 @@ module.exports = async (client) => {
                     );
 
                 client.embed({
-                    title: "📃・Changelogs",
-                    desc: `_____`,
+                    title: "📃 Changelogs",
                     thumbnail: client.user.avatarURL({ size: 1024 }),
                     fields: [
             	        {
-                            name: "📢┆Alert!",
+                            name: "📢 Alert!",
                             value: 'This is the changelogs of the bot, here you can see the changes that have been made to the bot.',
                             inline: false,
                         },
                         {
-                            name: "📃┆Changelogs",
+                            name: "📃 Changelogs",
                             value: '10/12/2022 - Updated the bot to the latest version of discord.js (v14)',
                             inline: false,
                         }

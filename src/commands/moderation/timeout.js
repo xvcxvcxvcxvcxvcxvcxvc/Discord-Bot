@@ -37,7 +37,7 @@ module.exports = async (client, interaction, args) => {
           text: `${user} successfully timed out **${time} minutes**`,
           fields: [
             {
-              name: `💬┆Reason`,
+              name: `💬 Reason`,
               value: `${reason}`,
             },
           ],

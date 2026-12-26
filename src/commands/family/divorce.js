@@ -47,7 +47,7 @@ module.exports = async (client, interaction, args) => {
 
     client.embed(
       {
-        title: `👰・Divorced`,
+        title: `👰 Divorced`,
         desc: `${author} and ${target} have been divorced`,
         type: "editreply",
       },

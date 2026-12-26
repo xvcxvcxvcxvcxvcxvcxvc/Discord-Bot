@@ -21,16 +21,16 @@ module.exports = async (client) => {
         client.addMoney(message, message.author, amount);
 
         client.embed({
-          title: `💬・Guess the word`,
+          title: `💬 Guess the word`,
           desc: `The word is guessed and has a value of $${amount}`,
           fields: [
             {
-              name: `👤┇Guessed by`,
+              name: `👤 Guessed by`,
               value: `${message.author} (${message.author.tag})`,
               inline: true
             },
             {
-              name: `💬┇Correct word`,
+              name: `💬 Correct word`,
               value: `${data.Word}`,
               inline: true
             }
@@ -41,11 +41,11 @@ module.exports = async (client) => {
         data.save();
 
         return client.embed({
-          title: `💬・Guess the word`,
+          title: `💬 Guess the word`,
           desc: `Put the letters in the right position!`,
           fields: [
             {
-              name: `🔀┆Word`,
+              name: `🔀 Word`,
               value: `${shuffled.toLowerCase()}`
             }
           ]

@@ -32,7 +32,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `⏰・Reset economy`,
+      title: `⏰ Reset economy`,
       desc: `Are you sure you want to reset the economy?`,
       components: [row],
       type: "editreply",

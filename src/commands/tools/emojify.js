@@ -34,7 +34,7 @@ module.exports = async (client, interaction) => {
     }).join('');
 
     client.embed({
-        title: `🙂・Emojify`,
+        title: `🙂 Emojify`,
         desc: `${text}`,
         type: 'editreply'
     }, interaction)

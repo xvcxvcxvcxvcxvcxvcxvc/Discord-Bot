@@ -32,7 +32,7 @@ module.exports = async (client, interaction, args) => {
             text: `You've begged for some money!`,
             fields: [
               {
-                name: `${client.emotes.economy.coins}┆Amount`,
+                name: `${client.emotes.economy.coins} Amount`,
                 value: `$${amount}`,
                 inline: true,
               },

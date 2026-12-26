@@ -61,7 +61,7 @@ module.exports = (client) => {
 
                 client.embed(
                   {
-                    title: `${client.emotes.normal.birthday}・Birthday`,
+                    title: `${client.emotes.normal.birthday} Birthday`,
                     desc: `Happy birthday to <@!${User}>!`,
                   },
                   channel,

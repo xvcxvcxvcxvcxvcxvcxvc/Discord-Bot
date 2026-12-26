@@ -11,7 +11,7 @@ module.exports = async (client, interaction, args) => {
     .then(async (json) => {
       client.embed(
         {
-          title: `💡・Random koala fact`,
+          title: `💡 Random koala fact`,
           desc: json.fact,
           type: "editreply",
         },

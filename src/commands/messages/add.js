@@ -39,7 +39,7 @@ module.exports = async (client, interaction, args) => {
       text: `Added **${amount}** messages to ${user}`,
       fields: [
         {
-          name: "💬┆Total messages",
+          name: "💬 Total messages",
           value: `${data.Messages}`,
           inline: true,
         },

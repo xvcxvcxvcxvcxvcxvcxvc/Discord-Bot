@@ -159,7 +159,7 @@ module.exports = async (client, interaction, args) => {
           if (cl) {
             client.embed(
               {
-                title: `♦️・Blackjack`,
+                title: `♦️ Blackjack`,
                 desc: `${f} \n${msg}`,
                 fields: [
                   {
@@ -168,7 +168,7 @@ module.exports = async (client, interaction, args) => {
                     inline: true,
                   },
                   {
-                    name: `Bot`,
+                    name: `Strangle`,
                     value: dealerMsg,
                     inline: true,
                   },
@@ -180,7 +180,7 @@ module.exports = async (client, interaction, args) => {
           } else {
             client.embed(
               {
-                title: `♦️・Blackjack`,
+                title: `♦️ Blackjack`,
                 desc: `${f} \n${msg}`,
                 fields: [
                   {
@@ -189,7 +189,7 @@ module.exports = async (client, interaction, args) => {
                     inline: true,
                   },
                   {
-                    name: `Bot`,
+                    name: `Strangle`,
                     value: dealerMsg,
                     inline: true,
                   },
@@ -208,7 +208,7 @@ module.exports = async (client, interaction, args) => {
             gameOver = true;
             endMsg(
               `Win! You got 21!`,
-              `Bot had ${dealer.score.toString()}`,
+              `Strangle had ${dealer.score.toString()}`,
               `GREEN`,
             );
           }
@@ -217,7 +217,7 @@ module.exports = async (client, interaction, args) => {
             gameOver = true;
             endMsg(
               `Lost! You reached over 21!`,
-              `Bot had ${dealer.score.toString()}`,
+              `Strangle had ${dealer.score.toString()}`,
               `RED`,
             );
           }
@@ -226,7 +226,7 @@ module.exports = async (client, interaction, args) => {
             gameOver = true;
             endMsg(
               `Lost! The dealer got 21!`,
-              `Bot had ${dealer.score.toString()}`,
+              `Strangle had ${dealer.score.toString()}`,
               `RED`,
             );
           }
@@ -234,8 +234,8 @@ module.exports = async (client, interaction, args) => {
             bet("win");
             gameOver = true;
             endMsg(
-              `Win! Bot reached over 21!`,
-              `Bot had ${dealer.score.toString()}`,
+              `Win! Strangle reached over 21!`,
+              `Strangle had ${dealer.score.toString()}`,
               `GREEN`,
             );
           }
@@ -247,8 +247,8 @@ module.exports = async (client, interaction, args) => {
             bet("win");
             gameOver = true;
             endMsg(
-              `Win! You defeated Bot!`,
-              `Bot had ${dealer.score.toString()}`,
+              `Win! You defeated Strangle!`,
+              `Strangle had ${dealer.score.toString()}`,
               `GREEN`,
             );
           }
@@ -260,8 +260,8 @@ module.exports = async (client, interaction, args) => {
             bet("lose");
             gameOver = true;
             endMsg(
-              `Lost! Bot won!`,
-              `Bot had ${dealer.score.toString()}`,
+              `Lost! Strangle won!`,
+              `Strangle had ${dealer.score.toString()}`,
               `RED`,
             );
           }
@@ -271,7 +271,7 @@ module.exports = async (client, interaction, args) => {
             dealer.score < 21
           ) {
             gameOver = true;
-            endMsg(`Tie!`, `Bot had ${dealer.score.toString()}`, `RED`);
+            endMsg(`Tie!`, `Strangle had ${dealer.score.toString()}`, `RED`);
           }
         }
 

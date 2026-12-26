@@ -24,7 +24,7 @@ module.exports = async (client, interaction, args) => {
 
             client.embed(
                 {
-                    title: `☀️・Weather - ${current.skytext}`,
+                    title: `☀️ Weather - ${current.skytext}`,
                     desc: `Weather forecast for ${current.observationpoint}`,
                     thumbnail: current.imageUrl,
                     fields: [

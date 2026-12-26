@@ -13,7 +13,7 @@ module.exports = async (client, interaction, args) => {
       if (data) {
         client.embed(
           {
-            title: "💬・Messages",
+            title: "💬 Messages",
             desc: `**${user.tag}** has \`${data.Messages}\` messages`,
             type: "editreply",
           },
@@ -22,7 +22,7 @@ module.exports = async (client, interaction, args) => {
       } else {
         client.embed(
           {
-            title: "💬・Messages",
+            title: "💬 Messages",
             desc: `**${user.tag}** has \`0\` messages`,
             type: "editreply",
           },

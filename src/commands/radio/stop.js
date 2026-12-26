@@ -25,16 +25,16 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `📻・Radio stopped`,
+      title: `📻 Radio stopped`,
       desc: `Radio has stopped successfully \nTo make the bot join do: \`rplay\``,
       fields: [
         {
-          name: "👤┆Stopped By",
+          name: "👤 Stopped By",
           value: `${interaction.user} (${interaction.user.tag})`,
           inline: true,
         },
         {
-          name: "📺┆Channel",
+          name: "📺 Channel",
           value: `${channel} (${channel.name})`,
           inline: true,
         },
@@ -45,21 +45,21 @@ module.exports = async (client, interaction, args) => {
   );
 
   let embed = new Discord.EmbedBuilder()
-    .setTitle(`📻・Radio stopped`)
-    .setDescription(`_______________ \n\nRadio has stopped successfully`)
+    .setTitle(`📻 Radio stopped`)
+    .setDescription(`__________Radio has stopped successfully`)
     .addFields(
       {
-        name: "👤┆Stopped By",
+        name: "👤 Stopped By",
         value: `${interaction.user} (${interaction.user.tag})`,
         inline: true,
       },
       {
-        name: "📺┆Channel",
+        name: "📺 Channel",
         value: `${channel} (${channel.name})`,
         inline: true,
       },
       {
-        name: "⚙️┆Guild",
+        name: "⚙️ Guild",
         value: `${interaction.guild.name} (${interaction.guild.id})`,
         inline: true,
       },
@@ -67,7 +67,7 @@ module.exports = async (client, interaction, args) => {
     .setColor(client.config.colors.normal)
     .setTimestamp();
   webhookClientLogs.send({
-    username: "Bot Logs",
+    username: "Strangle Logs",
     embeds: [embed],
   });
 };

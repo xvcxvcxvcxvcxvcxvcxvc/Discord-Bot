@@ -11,7 +11,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `📢・Announcement!`,
+      title: `📢 Announcement!`,
       desc: message,
       type: "edit",
     },

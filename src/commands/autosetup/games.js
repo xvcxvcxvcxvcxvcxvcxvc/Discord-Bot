@@ -20,7 +20,7 @@ module.exports = async (client, interaction, args) => {
       .then((ch) => {
         client.embed(
           {
-            title: `🔢・Counting`,
+            title: `🔢 Counting`,
             desc: `This is the start of counting! The first number is **1**`,
           },
           ch,
@@ -39,7 +39,7 @@ module.exports = async (client, interaction, args) => {
       .then((ch) => {
         client.embed(
           {
-            title: `🔢・Guess the number`,
+            title: `🔢 Guess the number`,
             desc: `Guess the number between **1** and **10.000**!`,
           },
           ch,
@@ -66,11 +66,11 @@ module.exports = async (client, interaction, args) => {
 
         client.embed(
           {
-            title: `💬・Guess the word`,
+            title: `💬 Guess the word`,
             desc: `Put the letters in the right position!`,
             fields: [
               {
-                name: `🔀┆Word`,
+                name: `🔀 Word`,
                 value: `${shuffled.toLowerCase()}`,
               },
             ],

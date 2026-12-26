@@ -5,7 +5,7 @@ module.exports = async (client, oldEmoji, newEmoji) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `😛・Emoji updated`,
+        title: `😛 Emoji updated`,
         desc: `An emoji has been updated`,
         fields: [
             {

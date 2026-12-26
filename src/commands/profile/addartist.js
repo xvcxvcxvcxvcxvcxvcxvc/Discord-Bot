@@ -29,7 +29,7 @@ module.exports = async (client, interaction, args) => {
           text: "Added your artist",
           fields: [
             {
-              name: "🎤┆Artist",
+              name: "🎤 Artist",
               value: `\`\`\`${artist}\`\`\``,
               inline: true,
             },

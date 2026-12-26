@@ -60,7 +60,7 @@ module.exports = {
       subcommand.setName("beg").setDescription("Beg for money"),
     )
     .addSubcommand((subcommand) =>
-      subcommand.setName("buy").setDescription("Buy items in the Bot store"),
+      subcommand.setName("buy").setDescription("Buy items in the Strangle store"),
     )
     .addSubcommand((subcommand) =>
       subcommand.setName("clear").setDescription("Clear the economy"),

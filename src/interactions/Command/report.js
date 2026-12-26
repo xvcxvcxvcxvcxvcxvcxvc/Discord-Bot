@@ -40,7 +40,7 @@ module.exports = {
 
     if (type == "bug") {
       const embed = new Discord.EmbedBuilder()
-        .setTitle(`📣・New bug report!`)
+        .setTitle(`📣 New bug report!`)
         .addFields(
           { name: "Report category", value: "Bug", inline: true },
           {
@@ -52,7 +52,7 @@ module.exports = {
         .setDescription(`${desc}`)
         .setColor(client.config.colors.normal);
       webhookClient.send({
-        username: "Bot Reports",
+        username: "Strangle Reports",
         embeds: [embed],
       });
 
@@ -65,7 +65,7 @@ module.exports = {
       );
     } else if (type == "user") {
       const embed = new Discord.EmbedBuilder()
-        .setTitle(`📣・New user report!`)
+        .setTitle(`📣 New user report!`)
         .addFields(
           { name: "Report category", value: "User", inline: true },
           {
@@ -77,7 +77,7 @@ module.exports = {
         .setDescription(`${desc}`)
         .setColor(client.config.colors.normal);
       webhookClient.send({
-        username: "Bot Reports",
+        username: "Strangle Reports",
         embeds: [embed],
       });
 

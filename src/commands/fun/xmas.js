@@ -13,7 +13,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `🎄・Christmas`,
+      title: `🎄 Christmas`,
       desc: `${days} days until Christmas`,
       type: "editreply",
     },

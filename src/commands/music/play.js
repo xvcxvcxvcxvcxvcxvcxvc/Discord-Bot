@@ -66,7 +66,7 @@ module.exports = async (client, interaction, args) => {
 
   client.simpleEmbed(
     {
-      desc: `🔎┆Searching...`,
+      desc: `🔎 Searching...`,
       type: "editreply",
     },
     interaction,
@@ -95,23 +95,23 @@ module.exports = async (client, interaction, args) => {
       } else {
         client.embed(
           {
-            title: `${client.emotes.normal.music}・${track.title}`,
+            title: `${client.emotes.normal.music} ${track.title}`,
             url: track.uri,
             desc: `The song has been added to the queue!`,
             thumbnail: track.thumbnail,
             fields: [
               {
-                name: `👤┆Requested By`,
+                name: `👤 Requested By`,
                 value: `${track.requester}`,
                 inline: true,
               },
               {
-                name: `${client.emotes.normal.clock}┆Ends at`,
+                name: `${client.emotes.normal.clock} Ends at`,
                 value: `<t:${(Date.now() / 1000 + track.length / 1000).toFixed(0)}:f>`,
                 inline: true,
               },
               {
-                name: `🎬┆Author`,
+                name: `🎬 Author`,
                 value: `${track.author}`,
                 inline: true,
               },
@@ -177,17 +177,17 @@ module.exports = async (client, interaction, args) => {
         .slice(0, max)
         .map(
           (track, index) =>
-            `**[#${++index}]**┆${track.title.length >= 45 ? `${track.title.slice(0, 45)}...` : track.title}`,
+            `**[#${++index}]** ${track.title.length >= 45 ? `${track.title.slice(0, 45)}...` : track.title}`,
         )
         .join("\n");
 
       client.embed(
         {
-          title: `🔍・Search Results`,
+          title: `🔍 Search Results`,
           desc: results,
           fields: [
             {
-              name: `❓┆Cancel search?`,
+              name: `❓ Cancel search?`,
               value: `Press \`cancel\` to stop the search`,
               inline: true,
             },
@@ -247,23 +247,23 @@ module.exports = async (client, interaction, args) => {
       } else {
         client.embed(
           {
-            title: `${client.emotes.normal.music}・${track.title}`,
+            title: `${client.emotes.normal.music} ${track.title}`,
             url: track.uri,
             desc: `The song has been added to the queue!`,
             thumbnail: track.thumbnail,
             fields: [
               {
-                name: `👤┆Requested By`,
+                name: `👤 Requested By`,
                 value: `${track.requester}`,
                 inline: true,
               },
               {
-                name: `${client.emotes.normal.clock}┆Ends at`,
+                name: `${client.emotes.normal.clock} Ends at`,
                 value: `<t:${(Date.now() / 1000 + track.length / 1000).toFixed(0)}:f>`,
                 inline: true,
               },
               {
-                name: `🎬┆Author`,
+                name: `🎬 Author`,
                 value: `${track.author}`,
                 inline: true,
               },

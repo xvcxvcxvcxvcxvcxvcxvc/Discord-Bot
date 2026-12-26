@@ -9,7 +9,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `ℹ️・Role information`,
+      title: `ℹ️ Role information`,
       thumbnail: interaction.guild.iconURL({ dynamic: true, size: 1024 }),
       desc: `Information about the role ${role}`,
       fields: [

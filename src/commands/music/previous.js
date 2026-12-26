@@ -59,23 +59,23 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `${client.emotes.normal.music}・${track.title}`,
+      title: `${client.emotes.normal.music} ${track.title}`,
       url: track.uri,
       desc: `Music started in <#${player.voiceId}>!`,
       thumbnail: track.thumbnail,
       fields: [
         {
-          name: `👤┆Requested By`,
+          name: `👤 Requested By`,
           value: `${track.requester}`,
           inline: true,
         },
         {
-          name: `${client.emotes.normal.clock}┆Ends at`,
+          name: `${client.emotes.normal.clock} Ends at`,
           value: `<t:${(Date.now() / 1000 + track.length / 1000).toFixed(0)}:f>`,
           inline: true,
         },
         {
-          name: `🎬┆Author`,
+          name: `🎬 Author`,
           value: `${track.author}`,
           inline: true,
         },

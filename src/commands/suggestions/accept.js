@@ -28,7 +28,7 @@ module.exports = async (client, interaction, args) => {
 
     client.embed(
       {
-        title: `${client.emotes.normal.check}・Suggestion accepted`,
+        title: `${client.emotes.normal.check} Suggestion accepted`,
         desc: `\`\`\`${embedData.description}\`\`\``,
         color: client.config.colors.succes,
         author: {
@@ -49,11 +49,11 @@ module.exports = async (client, interaction, args) => {
         client
           .embed(
             {
-              title: `${client.emotes.normal.check}・Suggestion accepted`,
+              title: `${client.emotes.normal.check} Suggestion accepted`,
               desc: `Your suggestion in ${interaction.guild.name} has been accepted by a moderator!`,
               fields: [
                 {
-                  name: `💬┆Suggestion`,
+                  name: `💬 Suggestion`,
                   value: `${embedData.description}`,
                 },
               ],
@@ -69,7 +69,7 @@ module.exports = async (client, interaction, args) => {
         text: "Suggestion successfully accepted",
         fields: [
           {
-            name: `💬┆Suggestion`,
+            name: `💬 Suggestion`,
             value: `${embedData.description}`,
           },
         ],

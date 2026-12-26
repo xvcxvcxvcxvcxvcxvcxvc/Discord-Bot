@@ -5,7 +5,7 @@ const Discord = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("games")
-    .setDescription("Play games in Bot")
+    .setDescription("Play games in Strangle")
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")

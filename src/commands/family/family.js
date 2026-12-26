@@ -15,7 +15,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `👪・${target.username}'s Family`,
+      title: `👪 ${target.username}'s Family`,
       thumbnail: target.avatarURL({ size: 1024 }),
       fields: [
         {

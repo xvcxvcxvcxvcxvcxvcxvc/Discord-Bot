@@ -35,7 +35,7 @@ module.exports = async (client, interaction, args) => {
 
       const menu = new Discord.StringSelectMenuBuilder()
         .setCustomId("reaction_select")
-        .setPlaceholder("❌┇Nothing selected")
+        .setPlaceholder("❌ Nothing selected")
         .setMinValues(1);
 
       var labels = [];
@@ -63,8 +63,8 @@ module.exports = async (client, interaction, args) => {
       client
         .embed(
           {
-            title: `${upper}・Roles`,
-            desc: `_____ \n\nChoose your roles in the menu! \n\n${map}`,
+            title: `${upper} Roles`,
+            desc: `Choose your roles in the menu! \n\n${map}`,
             components: [row],
           },
           channel,

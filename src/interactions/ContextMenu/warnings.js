@@ -53,7 +53,7 @@ module.exports = {
           });
           client.embed(
             {
-              title: `${client.emotes.normal.error}・Warnings`,
+              title: `${client.emotes.normal.error} Warnings`,
               desc: `The warnings of **${member.user.tag}**`,
               fields: [
                 {
@@ -69,7 +69,7 @@ module.exports = {
         } else {
           client.embed(
             {
-              title: `${client.emotes.normal.error}・Warnings`,
+              title: `${client.emotes.normal.error} Warnings`,
               desc: `User ${member.user.tag} has no warnings!`,
               type: "editreply",
             },

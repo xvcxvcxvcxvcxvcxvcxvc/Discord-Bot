@@ -7,7 +7,7 @@ module.exports = async (client, interaction, args) => {
   Schema.findOne({ User: interaction.user.id }).then(async (data) => {
     if (data) {
       return client.errNormal(
-        { error: "You already have a Bot profile", type: "editreply" },
+        { error: "You already have a Strangle profile", type: "editreply" },
         interaction,
       );
     } else {

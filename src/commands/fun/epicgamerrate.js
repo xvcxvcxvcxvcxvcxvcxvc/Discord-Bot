@@ -6,7 +6,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `🎮・Epic gamer rate`,
+      title: `🎮 Epic gamer rate`,
       desc: `You are ${result}% epic gamer!`,
       type: "editreply",
     },

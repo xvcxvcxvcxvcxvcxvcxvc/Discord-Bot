@@ -41,7 +41,7 @@ module.exports = async (client, member, invite, inviter) => {
 
                     if (channel) {
                         await client.embed({
-                            title: `👋・Welcome`,
+                            title: `👋 Welcome`,
                             desc: joinMessage
                         }, channel).catch(() => { })
                     }
@@ -55,7 +55,7 @@ module.exports = async (client, member, invite, inviter) => {
 
                     if (channel) {
                         client.embed({
-                            title: `👋・Welcome`,
+                            title: `👋 Welcome`,
                             desc: `I cannot trace how **${member} | ${member.user.tag}** has been joined`
                         }, channel).catch(() => { })
                     }
@@ -95,7 +95,7 @@ module.exports = async (client, member, invite, inviter) => {
 
                         if (channel) {
                             await client.embed({
-                                title: `👋・Welcome`,
+                                title: `👋 Welcome`,
                                 desc: joinMessage
                             }, channel).catch(() => { })
                         }
@@ -110,7 +110,7 @@ module.exports = async (client, member, invite, inviter) => {
 
                         if (channel) {
                             client.embed({
-                                title: `👋・Welcome`,
+                                title: `👋 Welcome`,
                                 desc: `**${member} | ${member.user.tag}** was invited by ${inviter.tag} **(${data.Invites} invites)**`
                             }, channel)
                         }
@@ -161,7 +161,7 @@ module.exports = async (client, member, invite, inviter) => {
 
                         if (channel) {
                             await client.embed({
-                                title: `👋・Welcome`,
+                                title: `👋 Welcome`,
                                 desc: joinMessage
                             }, channel).catch(() => { })
                         }
@@ -176,7 +176,7 @@ module.exports = async (client, member, invite, inviter) => {
 
                         if (channel) {
                             await client.embed({
-                                title: `👋・Welcome`,
+                                title: `👋 Welcome`,
                                 desc: `**${member} | ${member.user.tag}** was invited by ${inviter.tag} **(1 invites)**`
                             }, channel).catch(() => { })
                         }

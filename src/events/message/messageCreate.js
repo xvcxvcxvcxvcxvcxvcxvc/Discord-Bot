@@ -33,16 +33,16 @@ module.exports = async (client, message) => {
 
   if (message.channel.type === Discord.ChannelType.DM) {
     let embedLogs = new Discord.EmbedBuilder()
-      .setTitle(`💬・New DM message!`)
-      .setDescription(`Bot has received a new DM message!`)
+      .setTitle(`💬 New DM message!`)
+      .setDescription(`Strangle has received a new DM message!`)
       .addFields(
         {
-          name: "👤┆Send By",
+          name: "👤 Send By",
           value: `${message.author} (${message.author.tag})`,
           inline: true,
         },
         {
-          name: `💬┆Message`,
+          name: `💬 Message`,
           value: `${message.content || "None"}`,
           inline: true,
         },
@@ -52,12 +52,12 @@ module.exports = async (client, message) => {
 
     if (message.attachments.size > 0)
       embedLogs.addFields({
-        name: `📃┆Attachments`,
+        name: `📃 Attachments`,
         value: `${message.attachments.first()?.url}`,
         inline: false,
       });
     return dmlog.send({
-      username: "Bot DM",
+      username: "Strangle DM",
       embeds: [embedLogs],
     });
   }
@@ -327,37 +327,13 @@ module.exports = async (client, message) => {
         .setLabel("Invite")
         .setURL(client.config.discord.botInvite)
         .setStyle(Discord.ButtonStyle.Link),
-
-      new Discord.ButtonBuilder()
-        .setLabel("Support server")
-        .setURL(client.config.discord.serverInvite)
-        .setStyle(Discord.ButtonStyle.Link),
     );
 
     client
       .embed(
         {
-          title: "Hi, i'm Bot",
-          desc: `Use with commands via Discord ${client.emotes.normal.slash} commands, or with the prefix \`${commandPrefix}\` (for example \`${commandPrefix}help\`)`,
-          fields: [
-            {
-              name: "📨┆Invite me",
-              value: `Invite Bot in your own server! [Click here](${client.config.discord.botInvite})`,
-            },
-            {
-              name: "❓┇I don't see any slash commands",
-              value:
-                "The bot may not have permissions for this. Open the invite link again and select your server. The bot then gets the correct permissions",
-            },
-            {
-              name: "❓┆Need support?",
-              value: `For questions you can join our [support server](${client.config.discord.serverInvite})!`,
-            },
-            {
-              name: "🐞┆Found a bug?",
-              value: `Report all bugs via: \`/report bug\`!`,
-            },
-          ],
+          title: "👋 Hi, I'm Strangle",
+          desc: `Type \`${commandPrefix}help\` or \`/help\` to see everything I can do.`,
           components: [row],
         },
         message.channel,

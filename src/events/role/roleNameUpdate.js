@@ -5,7 +5,7 @@ module.exports = async (client, role, oldName, newName) => {
     if (!logsChannel) return;
 
     client.embed({
-        title: `🧻・Role name updated`,
+        title: `🧻 Role name updated`,
         desc: `A role has been updated`,
         fields: [
             {

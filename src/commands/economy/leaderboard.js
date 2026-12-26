@@ -28,7 +28,7 @@ module.exports = async (client, interaction, args) => {
     );
 
     await client.createLeaderboard(
-      `🪙・Money - ${interaction.guild.name}`,
+      `🪙 Money - ${interaction.guild.name}`,
       lb,
       interaction,
     );
@@ -52,7 +52,7 @@ module.exports = async (client, interaction, args) => {
     );
 
     await client.createLeaderboard(
-      `🏦・Bank - ${interaction.guild.name}`,
+      `🏦 Bank - ${interaction.guild.name}`,
       lb,
       interaction,
     );

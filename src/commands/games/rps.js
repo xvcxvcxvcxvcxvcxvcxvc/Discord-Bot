@@ -14,7 +14,7 @@ module.exports = async (client, interaction, args) => {
       if (result == "paper")
         return client.embed(
           {
-            title: `${client.emotes.normal.paper}・Rock paper scissors`,
+            title: `${client.emotes.normal.paper} Rock paper scissors`,
             desc: `I have ${result}, I win!`,
             type: "editreply",
           },
@@ -24,7 +24,7 @@ module.exports = async (client, interaction, args) => {
       if (result == "scissors")
         return client.embed(
           {
-            title: `${client.emotes.normal.paper}・Rock paper scissors`,
+            title: `${client.emotes.normal.paper} Rock paper scissors`,
             desc: `I have ${result}, You win!`,
             type: "editreply",
           },
@@ -34,7 +34,7 @@ module.exports = async (client, interaction, args) => {
       if (result == "rock")
         return client.embed(
           {
-            title: `${client.emotes.normal.paper}・Rock paper scissors`,
+            title: `${client.emotes.normal.paper} Rock paper scissors`,
             desc: `I have ${result}, It's a draw!`,
             type: "editreply",
           },
@@ -46,7 +46,7 @@ module.exports = async (client, interaction, args) => {
       if (result == "paper")
         return client.embed(
           {
-            title: `${client.emotes.normal.paper}・Rock paper scissors`,
+            title: `${client.emotes.normal.paper} Rock paper scissors`,
             desc: `I have ${result}, It's a draw!`,
             type: "editreply",
           },
@@ -56,7 +56,7 @@ module.exports = async (client, interaction, args) => {
       if (result == "scissors")
         return client.embed(
           {
-            title: `${client.emotes.normal.paper}・Rock paper scissors`,
+            title: `${client.emotes.normal.paper} Rock paper scissors`,
             desc: `I have ${result}, I win!`,
             type: "editreply",
           },
@@ -66,7 +66,7 @@ module.exports = async (client, interaction, args) => {
       if (result == "rock")
         return client.embed(
           {
-            title: `${client.emotes.normal.paper}・Rock paper scissors`,
+            title: `${client.emotes.normal.paper} Rock paper scissors`,
             desc: `I have ${result}, You win!`,
             type: "editreply",
           },
@@ -78,7 +78,7 @@ module.exports = async (client, interaction, args) => {
       if (result == "paper")
         return client.embed(
           {
-            title: `${client.emotes.normal.paper}・Rock paper scissors`,
+            title: `${client.emotes.normal.paper} Rock paper scissors`,
             desc: `I have ${result}, You win!`,
             type: "editreply",
           },
@@ -88,7 +88,7 @@ module.exports = async (client, interaction, args) => {
       if (result == "scissors")
         return client.embed(
           {
-            title: `${client.emotes.normal.paper}・Rock paper scissors`,
+            title: `${client.emotes.normal.paper} Rock paper scissors`,
             desc: `I have ${result}, It's a draw!`,
             type: "editreply",
           },
@@ -98,7 +98,7 @@ module.exports = async (client, interaction, args) => {
       if (result == "rock")
         return client.embed(
           {
-            title: `${client.emotes.normal.paper}・Rock paper scissors`,
+            title: `${client.emotes.normal.paper} Rock paper scissors`,
             desc: `I have ${result}, I win!`,
             type: "editreply",
           },

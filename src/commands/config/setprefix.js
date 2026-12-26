@@ -39,7 +39,7 @@ module.exports = async (client, interaction, args) => {
       text: `The prefix for message commands has been changed`,
       fields: [
         {
-          name: `⌨️┆New prefix`,
+          name: `⌨️ New prefix`,
           value: `\`${prefix}\``,
           inline: true,
         },

@@ -34,16 +34,16 @@ module.exports = async (client, interaction, args) => {
   client
     .embed(
       {
-        title: `🔨・Kick`,
+        title: `🔨 Kick`,
         desc: `You've been kicked in **${interaction.guild.name}**`,
         fields: [
           {
-            name: "👤┆Kicked by",
+            name: "👤 Kicked by",
             value: interaction.user.tag,
             inline: true,
           },
           {
-            name: "💬┆Reason",
+            name: "💬 Reason",
             value: reason,
             inline: true,
           },
@@ -58,12 +58,12 @@ module.exports = async (client, interaction, args) => {
           text: "The specified user has been successfully kicked and successfully received a notification!",
           fields: [
             {
-              name: "👤┆Kicked user",
+              name: "👤 Kicked user",
               value: member.user.tag,
               inline: true,
             },
             {
-              name: "💬┆Reason",
+              name: "💬 Reason",
               value: reason,
               inline: true,
             },

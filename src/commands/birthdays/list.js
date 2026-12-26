@@ -23,7 +23,7 @@ module.exports = async (client, interaction, args) => {
   );
 
   await client.createLeaderboard(
-    `🎂・Birthdays - ${interaction.guild.name}`,
+    `🎂 Birthdays - ${interaction.guild.name}`,
     lb,
     interaction,
   );

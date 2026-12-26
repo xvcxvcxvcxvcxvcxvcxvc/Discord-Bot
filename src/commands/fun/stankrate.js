@@ -6,7 +6,7 @@ module.exports = async (client, interaction, args) => {
 
   client.embed(
     {
-      title: `💨・Stank rate`,
+      title: `💨 Stank rate`,
       desc: `You are ${result}% stanky!`,
       type: "editreply",
     },

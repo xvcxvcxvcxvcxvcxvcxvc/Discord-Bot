@@ -25,7 +25,7 @@ module.exports = async (client, interaction, args) => {
           text: "Your origin is set",
           fields: [
             {
-              name: "🌍┆Country",
+              name: "🌍 Country",
               value: `\`\`\`${country}\`\`\``,
               inline: true,
             },
