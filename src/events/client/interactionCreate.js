@@ -90,8 +90,8 @@ module.exports = async (client, interaction) => {
 
           return client.embed(
             {
-              title: `❓ Help panel`,
-              desc: `Get help with the commands in \`${interaction.commandName}\` \n\n${commands}`,
+              title: `STRANGLE  •  COMMAND GUIDE`,
+              desc: `Explore the available commands in **/${interaction.commandName}**.\n\n${commands}`,
               type: "reply",
             },
             interaction,
