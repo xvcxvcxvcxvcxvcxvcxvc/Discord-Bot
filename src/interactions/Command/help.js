@@ -487,13 +487,6 @@ const COMMANDS = {
       ]
     },
     {
-      "name": "Server Settings",
-      "command": "prefix",
-      "items": [
-        "new"
-      ]
-    },
-    {
       "name": "Server Statistics",
       "command": "serverstats",
       "items": [
