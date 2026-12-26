@@ -5,12 +5,10 @@ const { Chalk } = require('chalk');
 const chalk = new Chalk();
 
 const fs = require('fs');
+const createWebhook = require("../../utils/webhook");
 
 module.exports = (client) => {
-    const interactionLogs = new Discord.WebhookClient({
-        id: client.webhooks.interactionLogs.id,
-        token: client.webhooks.interactionLogs.token,
-    });
+    const interactionLogs = createWebhook(client.webhooks.interactionLogs);
 
     const commands = [];
 
