@@ -6,6 +6,7 @@ const createWebhook = require("../../utils/webhook");
 module.exports = async (client) => {
   const startLogs = createWebhook(client.webhooks.startLogs);
   require("../../utils/reminderScheduler").startReminderScheduler(client);
+  require("../../utils/tempBanScheduler").startTempBanScheduler(client);
 
   const shardId = client.shard?.ids?.[0] ?? 0;
   const shardCount = client.options?.shardCount || 1;
