@@ -12,6 +12,7 @@ module.exports = {
         prefix: '!',
         footer: "STRANGLE",
         botInvite: `https://discord.com/oauth2/authorize?client_id=${botClientId}&permissions=8&integration_type=0&scope=applications.commands+bot`,
+        personalInvite: `https://discord.com/oauth2/authorize?client_id=${botClientId}&integration_type=1&scope=applications.commands`,
     },
 
     wordList: `Airplane
