@@ -4,7 +4,7 @@ module.exports = async (client, message) => {
         if (message.partial) message = await message.fetch().catch(() => message);
         if (!message.guild || !message.author || message.author.bot) return;
 
-        const logsChannel = await client.getLogs(message.guild.id);
+        const logsChannel = await client.getLogs(message.guild.id, "messages");
         if (!logsChannel) return;
 
         const attachments = [...(message.attachments?.values?.() || [])]
