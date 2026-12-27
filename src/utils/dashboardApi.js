@@ -105,9 +105,15 @@ module.exports = function startDashboardApi(manager) {
         }
     });
 
-    const port = Number(process.env.PORT || 8787);
+    // Railway public networking is configured to forward to target port 8787.
+    // Bind explicitly to that same port instead of allowing an unrelated PORT
+    // environment variable to silently move the listener away from the domain target.
+    const port = 8787;
     server.listen(port, "0.0.0.0", () => {
         console.log("[STRANGLE DASHBOARD API] Listening on port " + port + ".");
+        if (process.env.PORT && Number(process.env.PORT) !== port) {
+            console.warn("[STRANGLE DASHBOARD API] Railway PORT is " + process.env.PORT + "; public networking target must remain 8787.");
+        }
     });
     server.on("error", (error) => {
         console.error("[STRANGLE DASHBOARD API] Server error:", error);
