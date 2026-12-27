@@ -1,4 +1,5 @@
 const Discord = require("discord.js");
+const mongoose = require("mongoose");
 const fs = require("fs");
 const createWebhook = require("./utils/webhook");
 
@@ -137,6 +138,34 @@ fs.readdirSync("./src/handlers").forEach((dir) => {
         require(`./handlers/${dir}/${handler}`)(client);
     });
 });
+
+// Close Discord and MongoDB cleanly when Railway, Docker, or the host stops the process.
+let shutdownStarted = false;
+async function shutdown(signal) {
+    if (shutdownStarted) return;
+    shutdownStarted = true;
+    console.log("[STRANGLE SHUTDOWN] Received " + signal + "; closing services...");
+
+    if (client._strangleReminderTimer) clearInterval(client._strangleReminderTimer);
+    if (client._strangleTempBanTimer) clearInterval(client._strangleTempBanTimer);
+
+    try {
+        await client.destroy();
+    } catch (error) {
+        console.warn("[STRANGLE SHUTDOWN] Discord client cleanup failed:", error?.message || error);
+    }
+
+    try {
+        await mongoose.disconnect();
+    } catch (error) {
+        console.warn("[STRANGLE SHUTDOWN] MongoDB cleanup failed:", error?.message || error);
+    }
+
+    console.log("[STRANGLE SHUTDOWN] Services closed.");
+}
+
+process.once("SIGTERM", () => void shutdown("SIGTERM"));
+process.once("SIGINT", () => void shutdown("SIGINT"));
 
 // Wait for MongoDB before accepting interactions so commands never race startup.
 databaseReady
