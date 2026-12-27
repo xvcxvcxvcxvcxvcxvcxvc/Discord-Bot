@@ -212,7 +212,19 @@ module.exports = function installDashboardCommandExecutor(client) {
             throw new Error("Your server permissions do not allow this command.");
         }
 
+        const commandLabel = "/" + commandName + (options.subcommand ? " " + options.subcommand : "");
         await command.run(client, interaction, optionApi._hoistedOptions);
+        if (typeof client.logCommand === "function") {
+            await client.logCommand({
+                command: commandLabel,
+                user: member.user,
+                guild,
+                channel,
+                source: "Dashboard command",
+            }).catch((error) => {
+                console.warn("[STRANGLE DASHBOARD API] Command logging failed:", error?.message || error);
+            });
+        }
         return {
             success: true,
             command: "/" + commandName + (options.subcommand ? " " + options.subcommand : ""),
