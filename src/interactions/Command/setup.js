@@ -74,7 +74,11 @@ module.exports = {
             .setDescription("The setup that you want")
             .setRequired(true)
             .addChoices(
-              { name: "Server logs", value: "serverLogs" },
+              { name: "All logs (messages, voice, members)", value: "all" },
+              { name: "Message logs", value: "messages" },
+              { name: "Voice logs", value: "voice" },
+              { name: "Member logs", value: "members" },
+              { name: "Server logs (legacy)", value: "serverLogs" },
               { name: "Level logs", value: "levelLogs" },
               { name: "Boost logs", value: "boostLogs" },
             ),

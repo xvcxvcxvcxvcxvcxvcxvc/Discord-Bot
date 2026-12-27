@@ -7,7 +7,7 @@ const invites = require("../../database/models/invites");
 
 module.exports = async (client, member) => {
     try {
-        const logsChannel = await client.getLogs(member.guild.id);
+        const logsChannel = await client.getLogs(member.guild.id, "members");
         if (logsChannel) {
             await client.embed({
                 title: "Member left",

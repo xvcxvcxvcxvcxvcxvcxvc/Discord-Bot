@@ -1,3 +1,4 @@
+const snipes = require("../../utils/snipeStore");
 const Discord = require("discord.js");
 
 const StarBoard = require("../../database/models/starboardChannels");
@@ -5,6 +6,7 @@ const StarBoard = require("../../database/models/starboardChannels");
 module.exports = async (client, reaction, user) => {
   if (reaction.message.partial) await reaction.message.fetch().catch(() => { });
   if (reaction.partial) await reaction.fetch().catch(() => { });
+  if (user && !user.bot && reaction.message.guild) snipes.saveReaction(reaction.message, user, reaction);
 
   if (reaction.emoji.name === "⭐") {
     if (reaction.message.author.id === user.id) return;

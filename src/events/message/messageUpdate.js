@@ -1,3 +1,4 @@
+const snipes = require("../../utils/snipeStore");
 const Discord = require("discord.js");
 
 module.exports = async (client, oldMessage, newMessage) => {
@@ -8,8 +9,9 @@ module.exports = async (client, oldMessage, newMessage) => {
         if (!newMessage.guild || !newMessage.author || newMessage.author.bot) return;
         if (!oldMessage.content && !newMessage.content) return;
         if (oldMessage.content === newMessage.content) return;
+        snipes.saveEdited(oldMessage, newMessage);
 
-        const logsChannel = await client.getLogs(newMessage.guild.id);
+        const logsChannel = await client.getLogs(newMessage.guild.id, "messages");
         if (!logsChannel) return;
 
         const safe = (value) => (String(value || "[No text content]").replace(/\x60/g, "'").slice(0, 1000));
