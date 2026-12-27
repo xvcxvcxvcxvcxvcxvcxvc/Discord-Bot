@@ -74,13 +74,13 @@ test("every declared subcommand has a concrete handler", () => {
 test("help categories only advertise registered commands and real subcommands", () => {
   const { COMMANDS } = require("../src/interactions/Command/help");
   const commandDirectory = path.join(__dirname, "../src/interactions/Command");
+  const commandModules = fs.readdirSync(commandDirectory)
+    .filter((file) => file.endsWith(".js"))
+    .map((file) => require(path.join(commandDirectory, file)));
+  const byName = new Map(commandModules.map((command) => [command.data.name, command]));
 
   for (const name of COMMANDS.root) {
-    assert.equal(
-      fs.existsSync(path.join(commandDirectory, name + ".js")),
-      true,
-      "Help advertises missing command /" + name,
-    );
+    assert.equal(byName.has(name), true, "Help advertises missing command /" + name);
   }
 
   const collectNames = (options, names = new Set()) => {
@@ -92,9 +92,8 @@ test("help categories only advertise registered commands and real subcommands", 
   };
 
   for (const category of COMMANDS.categories) {
-    const file = path.join(commandDirectory, category.command + ".js");
-    assert.equal(fs.existsSync(file), true, "Help category references missing /" + category.command);
-    const command = require(file);
+    const command = byName.get(category.command);
+    assert.ok(command, "Help category references missing /" + category.command);
     const names = collectNames(command.data.toJSON().options);
 
     for (const item of category.items) {
