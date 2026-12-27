@@ -77,8 +77,8 @@ module.exports = {
         .addUserOption((option) =>
           option
             .setName("user")
-            .setDescription("Select a user")
-            .setRequired(true),
+            .setDescription("Select a user (defaults to you)")
+            .setRequired(false),
         ),
     )
     .addSubcommand((subcommand) =>
