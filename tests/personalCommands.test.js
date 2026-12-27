@@ -63,8 +63,8 @@ test("personal-install commands are registered for user installs and private con
     "utf8",
   );
 
-  assert.match(loader, /json\\.integration_types\\s*=\\s*\\[0,\\s*1\\]/);
-  assert.match(loader, /json\\.contexts\\s*=\\s*\\[0,\\s*1,\\s*2\\]/);
+  assert.match(loader, /json\.integration_types\s*=\s*\[0,\s*1\]/);
+  assert.match(loader, /json\.contexts\s*=\s*\[0,\s*1,\s*2\]/);
 });
 
 test("personal-app help hides guild-only categories and unsupported subcommands", () => {
