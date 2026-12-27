@@ -16,7 +16,7 @@ A complete Discord toolkit for moderation, automation, community management, mus
 </div>
 
 > [!NOTE]
-> The public invite requests Administrator permission. Review the permissions before adding the bot to your server.
+> The default server invite requests a broad set of feature permissions without granting Administrator. You can review and adjust permissions in Discord before installing Strangle.
 
 ## Features
 
