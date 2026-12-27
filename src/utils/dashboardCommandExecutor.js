@@ -154,7 +154,7 @@ module.exports = function installDashboardCommandExecutor(client) {
                 if (captured.content) outgoing.content = captured.content;
                 if (captured.embeds.length) outgoing.embeds = captured.embeds;
                 if (captured.components.length) outgoing.components = captured.components;
-                if (outgoing.content || outgoing.embeds.length || outgoing.components.length) {
+                if (outgoing.content || outgoing.embeds?.length || outgoing.components?.length) {
                     try {
                         if (followUp || !responseMessage) {
                             responseMessage = await channel.send(outgoing);
