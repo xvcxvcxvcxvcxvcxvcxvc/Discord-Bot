@@ -760,7 +760,7 @@ module.exports = {
     .setDescription("Show all Strangle commands, organized by category."),
 
   run: async (client, interaction) => {
-    const personalOnly = !interaction.guildId;
+    const personalOnly = !interaction.guildId || !client.guilds.cache.has(interaction.guildId);
     const message = await interaction.reply({ ...buildOverview(client, personalOnly), fetchReply: true });
     const collector = message.createMessageComponentCollector({
       filter: component => component.user.id === interaction.user.id,
