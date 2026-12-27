@@ -38,6 +38,10 @@ Type `/help` in Discord to open the Strangle Command Center and explore every ca
 
 </details>
 
+## Use Strangle as a personal app
+
+You can also add Strangle to **My Apps** in Discord using the user-install option. After authorizing the app, use `/help`, the supported `/bot`, `/search`, and `/tools` commands in DMs or private channels. Server-only moderation, setup, and management commands still require Strangle to be installed in that server.
+
 ## Self-host
 
 Use **Node.js 24** to match the [Dockerfile](Dockerfile). You’ll also need Git, npm, a [Discord application](https://discord.com/developers/applications), and a [MongoDB connection string](https://www.mongodb.com/atlas).
