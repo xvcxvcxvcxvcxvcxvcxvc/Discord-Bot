@@ -1,13 +1,16 @@
 /**
  * @type {import("../../typings.d").Command}
  */
-module.exports = async (client, interaction, args) => {
-  const user = interaction.options.getUser("user") || interaction.user;
+module.exports = async (client, interaction) => {
+  const selectedUser = interaction.options.getUser("user") || interaction.user;
+  const user = await client.users.fetch(selectedUser.id).catch(() => selectedUser);
+  const avatarUrl = user.displayAvatarURL({ size: 4096 });
 
-  client.embed(
+  return client.embed(
     {
-      title: `🖼 User avatar`,
-      image: user.displayAvatarURL({ dynamic: false, size: 1024 }),
+      title: `🖼️ ${user.username}'s avatar`,
+      desc: `[Open full-size avatar](${avatarUrl})`,
+      image: avatarUrl,
       type: "editreply",
     },
     interaction,

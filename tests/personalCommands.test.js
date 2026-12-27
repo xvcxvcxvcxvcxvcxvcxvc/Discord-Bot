@@ -73,7 +73,7 @@ test("personal-app help hides guild-only categories and unsupported subcommands"
 
   assert.deepEqual(
     categories.map((category) => category.command).sort(),
-    ["bot", "search", "tools"],
+    ["bot", "guild", "images", "search", "tools"],
   );
 
   const { PERSONAL_COMMANDS } = require("../src/config/personalCommands");
@@ -83,4 +83,26 @@ test("personal-app help hides guild-only categories and unsupported subcommands"
       [],
     );
   }
+});
+
+test("guild permission checks are skipped only for allowlisted DM slash commands", () => {
+  const { isPersonalPermissionContext } = require("../src/config/personalCommands");
+  const dmInteraction = (commandName, subcommand) => ({
+    guildId: null,
+    guild: null,
+    commandName,
+    isChatInputCommand: () => true,
+    options: { getSubcommand: () => subcommand },
+  });
+
+  assert.equal(isPersonalPermissionContext(dmInteraction("guild", "userinfo")), true);
+  assert.equal(isPersonalPermissionContext(dmInteraction("images", "avatar")), true);
+  assert.equal(isPersonalPermissionContext(dmInteraction("images", "banner")), true);
+  assert.equal(isPersonalPermissionContext(dmInteraction("moderation", "ban")), false);
+  assert.equal(isPersonalPermissionContext(dmInteraction("guild", "members")), false);
+  assert.equal(isPersonalPermissionContext({
+    ...dmInteraction("guild", "userinfo"),
+    guildId: "123",
+    guild: {},
+  }), false);
 });

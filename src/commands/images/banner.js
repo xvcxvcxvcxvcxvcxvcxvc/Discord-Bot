@@ -1,55 +1,43 @@
-const Discord = require("discord.js");
-const axios = require("axios");
-
 /**
  * @type {import("../../typings.d").Command}
  */
-module.exports = async (client, interaction, args) => {
-  const user = interaction.options.getUser("user") || interaction.user;
+module.exports = async (client, interaction) => {
+  const selectedUser = interaction.options.getUser("user") || interaction.user;
+  // A forced fetch retrieves profile fields (including the banner hash) that
+  // may not be present on the cached User object.
+  const user = await client.users.fetch(selectedUser.id, { force: true }).catch(() => selectedUser);
+  const bannerUrl = user.bannerURL({ size: 4096 });
 
-  axios
-    .get(`https://discord.com/api/users/${user.id}`, {
-      headers: {
-        Authorization: `Strangle ${client.token}`,
+  if (bannerUrl) {
+    return client.embed(
+      {
+        title: `🖼️ ${user.username}'s banner`,
+        desc: `[Open full-size banner](${bannerUrl})`,
+        image: bannerUrl,
+        type: "editreply",
       },
-    })
-    .then((res) => {
-      const { banner, accent_color } = res.data;
+      interaction,
+    );
+  }
 
-      if (banner) {
-        const extension = banner.startsWith("a_") ? ".gif" : ".png";
-        const url = `https://cdn.discordapp.com/banners/${user.id}/${banner}${extension}?size=1024`;
+  if (user.hexAccentColor) {
+    return client.embed(
+      {
+        title: `🎨 ${user.username}'s profile color`,
+        desc: "This user doesn't have a profile banner. Here's their Discord profile accent color instead.",
+        color: user.hexAccentColor,
+        type: "editreply",
+      },
+      interaction,
+    );
+  }
 
-        client.embed(
-          {
-            title: `🖼 User Banner`,
-            image: url,
-            type: "editreply",
-          },
-          interaction,
-        );
-      } else {
-        if (accent_color) {
-          client.embed(
-            {
-              title: `🖼 User Banner`,
-              desc: `${user} doesn't have a banner but they do have a accent color`,
-              color: accent_color,
-              type: "editreply",
-            },
-            interaction,
-          );
-        } else {
-          client.embed(
-            {
-              title: `🖼 User Banner`,
-              desc: `${user} doesn't have a banner but they do have a accent color`,
-              color: accent_color,
-              type: "editreply",
-            },
-            interaction,
-          );
-        }
-      }
-    });
+  return client.embed(
+    {
+      title: `🖼️ ${user.username}'s banner`,
+      desc: "This user hasn't set a Discord profile banner.",
+      type: "editreply",
+    },
+    interaction,
+  );
 };

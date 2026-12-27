@@ -5,6 +5,7 @@ const path = require("path");
 
 const Functions = require("../../database/models/functions");
 const VoiceSchema = require("../../database/models/voiceChannels");
+const { isPersonalPermissionContext } = require("../../config/personalCommands");
 module.exports = async (client) => {
     //----------------------------------------------------------------//
     //                         Permissions                            //
@@ -27,6 +28,10 @@ module.exports = async (client) => {
     };
 
     client.checkPerms = async function ({ flags = [] } = {}, interaction) {
+        // A DM has no guild member or bot permission bitfields. For the small
+        // allowlist of DM-safe personal commands, skip guild-only checks.
+        if (isPersonalPermissionContext(interaction)) return true;
+
         for (const flag of permissionFlags(flags)) {
             if (!memberPermissions(interaction)?.has(flag)) {
                 await client.errMissingPerms({
@@ -47,6 +52,8 @@ module.exports = async (client) => {
     };
 
     client.checkBotPerms = async function ({ flags = [] } = {}, interaction) {
+        if (isPersonalPermissionContext(interaction)) return true;
+
         for (const flag of permissionFlags(flags)) {
             if (!botPermissions(interaction)?.has(flag)) {
                 await client.errNoPerms({
@@ -60,6 +67,8 @@ module.exports = async (client) => {
     };
 
     client.checkUserPerms = async function ({ flags = [] } = {}, interaction) {
+        if (isPersonalPermissionContext(interaction)) return true;
+
         for (const flag of permissionFlags(flags)) {
             if (!memberPermissions(interaction)?.has(flag)) {
                 await client.errMissingPerms({

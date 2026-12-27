@@ -1,5 +1,5 @@
 const { CommandInteraction, Client } = require("discord.js");
-const { SlashCommandBuilder } = require("discord.js");
+const { SlashCommandBuilder, ApplicationIntegrationType, InteractionContextType, MessageFlags } = require("discord.js");
 const { ChannelType } = require("discord.js");
 
 module.exports = {
@@ -8,6 +8,8 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("images")
     .setDescription("Find and share images with your community.")
+    .setIntegrationTypes(ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall)
+    .setContexts(InteractionContextType.Guild, InteractionContextType.BotDM, InteractionContextType.PrivateChannel)
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
@@ -149,8 +151,8 @@ module.exports = {
             .addUserOption((option) =>
               option
                 .setName("user")
-                .setDescription("The user you want the avatar from")
-                .setRequired(true),
+                .setDescription("Whose avatar to view (defaults to you)")
+                .setRequired(false),
             ),
         )
         .addSubcommand((subcommand) =>
@@ -160,8 +162,8 @@ module.exports = {
             .addUserOption((option) =>
               option
                 .setName("user")
-                .setDescription("The user you want the banner from")
-                .setRequired(true),
+                .setDescription("Whose banner to view (defaults to you)")
+                .setRequired(false),
             ),
         )
         .addSubcommand((subcommand) =>
@@ -376,7 +378,10 @@ module.exports = {
    */
 
   run: async (client, interaction, args) => {
-    await interaction.deferReply({ withResponse: true });
+    await interaction.deferReply({
+      withResponse: true,
+      ...(interaction.inGuild() ? { flags: MessageFlags.Ephemeral } : {}),
+    });
     client.loadSubcommands(client, interaction, args);
   },
 };
