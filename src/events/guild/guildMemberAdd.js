@@ -2,7 +2,7 @@ const roleSchema = require("../../database/models/joinRole");
 
 module.exports = async (client, member) => {
     try {
-        const logsChannel = await client.getLogs(member.guild.id);
+        const logsChannel = await client.getLogs(member.guild.id, "members");
         if (logsChannel) {
             await client.embed({
                 title: "Member joined",

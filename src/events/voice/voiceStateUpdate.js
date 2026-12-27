@@ -22,7 +22,7 @@ module.exports = async (client, oldState, newState) => {
 
   // Logging must never prevent temporary-room creation or cleanup.
   try {
-    const logsChannel = await client.getLogs(guild.id);
+    const logsChannel = await client.getLogs(guild.id, "voice");
     if (logsChannel) {
       const fields = [{
         name: "Member",
