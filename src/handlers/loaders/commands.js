@@ -12,7 +12,7 @@ module.exports = (client) => {
     const commands = [];
     const commandDirectory = path.join(process.cwd(), "src", "interactions");
 
-    if (client.shard.ids[0] === 0) {
+    if ((client.shard?.ids?.[0] ?? 0) === 0) {
         console.log(chalk.blue(chalk.bold("System")), chalk.white(">>"), chalk.green("Loading commands..."));
     }
 
@@ -57,7 +57,30 @@ module.exports = (client) => {
 
     // Every shard loads the local command modules, but only shard zero may
     // register global commands. Concurrent PUTs from all shards race each other.
-    if (client.shard.ids[0] !== 0) return;
+    const shardId = Number(client.shard?.ids?.[0] ?? 0);
+    if (shardId !== 0) return;
+
+    const duplicateNames = commands
+        .map((command) => command.name)
+        .filter((name, index, all) => all.indexOf(name) !== index);
+    if (duplicateNames.length) {
+        throw new Error("Duplicate application command names: " + [...new Set(duplicateNames)].join(", "));
+    }
+
+    const requiredProfileCommands = ["avatar", "banner", "userinfo"];
+    const missingProfileCommands = requiredProfileCommands.filter(
+        (name) => !commands.some((command) => command.name === name),
+    );
+    if (missingProfileCommands.length) {
+        throw new Error("Profile commands were not loaded: " + missingProfileCommands.join(", "));
+    }
+
+    if (!process.env.DISCORD_TOKEN) {
+        throw new Error("Cannot register application commands: DISCORD_TOKEN is missing.");
+    }
+    if (!client.config?.discord?.id) {
+        throw new Error("Cannot register application commands: the Discord application ID is missing.");
+    }
 
     const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);
     (async () => {
@@ -67,7 +90,16 @@ module.exports = (client) => {
                 .setColor(client.config.colors.normal);
             await interactionLogs.send({ username: "Strangle Logs", embeds: [startEmbed] }).catch(() => {});
 
-            await rest.put(Routes.applicationCommands(client.config.discord.id), { body: commands });
+            const registered = await rest.put(Routes.applicationCommands(client.config.discord.id), { body: commands });
+            if (!Array.isArray(registered)) {
+                throw new Error("Discord did not return the registered application-command list.");
+            }
+            const registeredNames = new Set(registered.map((command) => command.name));
+            const missingAfterSync = requiredProfileCommands.filter((name) => !registeredNames.has(name));
+            if (missingAfterSync.length) {
+                throw new Error("Discord sync completed without these profile commands: " + missingAfterSync.join(", "));
+            }
+            console.log("[STRANGLE COMMAND REGISTRATION] Verified /avatar, /banner, and /userinfo. Registered " + registered.length + " global commands.");
 
             const completeEmbed = new Discord.EmbedBuilder()
                 .setDescription(`Successfully registered ${commands.length} application commands.`)
