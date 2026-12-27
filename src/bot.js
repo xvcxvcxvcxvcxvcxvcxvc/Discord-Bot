@@ -2,6 +2,7 @@ const Discord = require("discord.js");
 const mongoose = require("mongoose");
 const fs = require("fs");
 const createWebhook = require("./utils/webhook");
+const safeWebhook = require("./utils/safeWebhook");
 
 const { Connectors } = require("shoukaku");
 const { Kazagumo } = require("kazagumo");
@@ -128,9 +129,9 @@ client.playerManager = new Map();
 client.queue = new Map();
 
 // Webhooks
-const consoleLogs = createWebhook(client.webhooks.consoleLogs);
+const consoleLogs = safeWebhook(createWebhook(client.webhooks.consoleLogs), "CONSOLE LOGS");
 
-const warnLogs = createWebhook(client.webhooks.warnLogs);
+const warnLogs = safeWebhook(createWebhook(client.webhooks.warnLogs), "WARNING LOGS");
 
 // Load handlers
 fs.readdirSync("./src/handlers").forEach((dir) => {
