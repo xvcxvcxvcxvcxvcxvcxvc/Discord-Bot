@@ -1,11 +1,13 @@
 const { CommandInteraction, Client } = require("discord.js");
-const { SlashCommandBuilder } = require("discord.js");
+const { SlashCommandBuilder, ApplicationIntegrationType, InteractionContextType, MessageFlags } = require("discord.js");
 const Discord = require("discord.js");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("guild")
     .setDescription("Explore server details and community settings.")
+    .setIntegrationTypes(ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall)
+    .setContexts(InteractionContextType.Guild, InteractionContextType.BotDM, InteractionContextType.PrivateChannel)
     .addSubcommand((subcommand) =>
       subcommand
         .setName("help")
@@ -102,7 +104,10 @@ module.exports = {
    */
 
   run: async (client, interaction, args) => {
-    await interaction.deferReply({ withResponse: true });
+    await interaction.deferReply({
+      withResponse: true,
+      ...(interaction.inGuild() ? { flags: MessageFlags.Ephemeral } : {}),
+    });
     client.loadSubcommands(client, interaction, args);
   },
 };
