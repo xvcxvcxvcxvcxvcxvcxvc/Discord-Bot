@@ -64,7 +64,8 @@ module.exports = (client) => {
         .map((command) => command.name)
         .filter((name, index, all) => all.indexOf(name) !== index);
     if (duplicateNames.length) {
-        throw new Error("Duplicate application command names: " + [...new Set(duplicateNames)].join(", "));
+        console.error("[STRANGLE COMMAND REGISTRATION] Duplicate application command names:", [...new Set(duplicateNames)].join(", "));
+        return;
     }
 
     const requiredProfileCommands = ["avatar", "banner", "userinfo"];
@@ -72,14 +73,17 @@ module.exports = (client) => {
         (name) => !commands.some((command) => command.name === name),
     );
     if (missingProfileCommands.length) {
-        throw new Error("Profile commands were not loaded: " + missingProfileCommands.join(", "));
+        console.error("[STRANGLE COMMAND REGISTRATION] Profile commands were not loaded:", missingProfileCommands.join(", "));
+        return;
     }
 
     if (!process.env.DISCORD_TOKEN) {
-        throw new Error("Cannot register application commands: DISCORD_TOKEN is missing.");
+        console.error("[STRANGLE COMMAND REGISTRATION] DISCORD_TOKEN is missing; commands were not synced.");
+        return;
     }
     if (!client.config?.discord?.id) {
-        throw new Error("Cannot register application commands: the Discord application ID is missing.");
+        console.error("[STRANGLE COMMAND REGISTRATION] Discord application ID is missing; commands were not synced.");
+        return;
     }
 
     const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);
