@@ -149,8 +149,8 @@ module.exports = {
             .addUserOption((option) =>
               option
                 .setName("user")
-                .setDescription("The user you want the avatar from")
-                .setRequired(true),
+                .setDescription("Whose avatar to view (defaults to you)")
+                .setRequired(false),
             ),
         )
         .addSubcommand((subcommand) =>
@@ -160,8 +160,8 @@ module.exports = {
             .addUserOption((option) =>
               option
                 .setName("user")
-                .setDescription("The user you want the banner from")
-                .setRequired(true),
+                .setDescription("Whose banner to view (defaults to you)")
+                .setRequired(false),
             ),
         )
         .addSubcommand((subcommand) =>
