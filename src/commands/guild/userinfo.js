@@ -11,10 +11,62 @@ const truncate = (value, limit = 1024) => {
 module.exports = async (client, interaction) => {
   const selectedUser = interaction.options.getUser("user") || interaction.user;
   if (!interaction.guild) {
-    return client.errNormal(
-      { error: "User information is available inside a server.", type: "editreply" },
-      interaction,
-    );
+    const user = await client.users.fetch(selectedUser.id, { force: true }).catch(() => selectedUser);
+    const badges = await model.findOne({ User: user.id }).lean().catch(() => null);
+    const badgeFlags = {
+      DEVELOPER: client.emotes.badges.developer,
+      BUGS: client.emotes.badges.bug,
+      MANAGEMENT: client.emotes.badges.management,
+      PREMIUM: client.emotes.badges.premium,
+      SUPPORTER: client.emotes.badges.supporter,
+      TEAM: client.emotes.badges.team,
+      BOOSTER: client.emotes.badges.booster,
+      PARTNER: client.emotes.badges.partner,
+      VOTER: client.emotes.badges.voter,
+      SUPPORT: client.emotes.badges.support,
+      MODERATOR: client.emotes.badges.moderator,
+      DESIGNER: client.emotes.badges.designer,
+      MARKETING: client.emotes.badges.marketing,
+    };
+    const discordFlags = {
+      ActiveDeveloper: "👨‍💻 Active Developer",
+      BugHunterLevel1: "🐛 Bug Hunter",
+      BugHunterLevel2: "🐛 Bug Hunter",
+      CertifiedModerator: "👮 Certified Moderator",
+      HypeSquadOnlineHouse1: "🏠 House Bravery",
+      HypeSquadOnlineHouse2: "🏠 House Brilliance",
+      HypeSquadOnlineHouse3: "🏠 House Balance",
+      HypeSquadEvents: "🏠 HypeSquad Events",
+      PremiumEarlySupporter: "👑 Early Supporter",
+      Partner: "🤝 Partner",
+      Staff: "🛡️ Discord Staff",
+      TeamPseudoUser: "🛡️ Discord Team",
+      VerifiedBot: "🤖 Verified Bot",
+      VerifiedDeveloper: "👨‍💻 Verified Bot Developer",
+    };
+    const customBadges = Array.isArray(badges?.FLAGS)
+      ? badges.FLAGS.map((flag) => badgeFlags[flag]).filter(Boolean)
+      : [];
+    const discordBadges = (user.flags?.toArray?.() || []).map((flag) => discordFlags[flag] || flag);
+    const created = Math.floor(user.createdTimestamp / 1000);
+    const avatarUrl = user.displayAvatarURL({ size: 1024 });
+    const bannerUrl = user.bannerURL({ size: 1024 });
+    return client.embed({
+      title: "👤 User information",
+      desc: `Public Discord profile for ${user}.`,
+      thumbnail: avatarUrl,
+      ...(bannerUrl ? { image: bannerUrl } : {}),
+      fields: [
+        { name: "Username", value: truncate(user.tag || user.username, 256), inline: true },
+        { name: "Display name", value: truncate(user.globalName || user.username, 256), inline: true },
+        { name: "User ID", value: `\`${user.id}\``, inline: true },
+        { name: "Account created", value: `<t:${created}:F>\\n<t:${created}:R>`, inline: true },
+        { name: "Discord badges", value: truncate(discordBadges.join(", ") || "None", 1024), inline: false },
+        { name: "Strangle badges", value: truncate(customBadges.join(" ") || "None", 1024), inline: false },
+        { name: "Server details", value: "Join date, server roles, and boost status are only available when running this command inside that server.", inline: false },
+      ],
+      type: "editreply",
+    }, interaction);
   }
 
   const member = await interaction.guild.members.fetch(selectedUser.id).catch(() => null);
