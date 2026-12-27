@@ -1,4 +1,5 @@
 const botClientId = process.env.DISCORD_ID || "1586437672610832524";
+const invitePermissions = process.env.STRANGLE_INVITE_PERMISSIONS || "696536287145206";
 
 module.exports = {
     colors: {
@@ -11,7 +12,7 @@ module.exports = {
         id: botClientId,
         prefix: '!',
         footer: "STRANGLE",
-        botInvite: `https://discord.com/oauth2/authorize?client_id=${botClientId}&permissions=8&integration_type=0&scope=applications.commands+bot`,
+        botInvite: `https://discord.com/oauth2/authorize?client_id=${botClientId}&permissions=${invitePermissions}&integration_type=0&scope=applications.commands+bot`,
         personalInvite: `https://discord.com/oauth2/authorize?client_id=${botClientId}&integration_type=1&scope=applications.commands`,
     },
 
