@@ -52,7 +52,9 @@ module.exports = async (client) => {
     presenceUpdateRunning = true;
 
     try {
-      const results = await client.shard.fetchClientValues("guilds.cache.size");
+      const results = client.shard
+        ? await client.shard.fetchClientValues("guilds.cache.size")
+        : [client.guilds.cache.size];
       const totalGuilds = results.reduce((total, guildCount) => total + Number(guildCount || 0), 0);
 
       const configuredStatuses = String(process.env.DISCORD_STATUS || "")
@@ -71,7 +73,7 @@ module.exports = async (client) => {
       const activity = statuses[Math.floor(Math.random() * statuses.length)];
       if (!client.user) return;
 
-      client.user.setPresence({
+      await client.user.setPresence({
         activities: [{ name: activity, type: Discord.ActivityType.Playing }],
         status: "online",
       });
