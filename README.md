@@ -11,7 +11,7 @@ A complete Discord toolkit for moderation, automation, community management, mus
 [![License](https://img.shields.io/badge/license-MIT-16826C?style=flat-square)](LICENSE)
 [![Contributors](https://img.shields.io/github/contributors/CorwinDev/Discord-Bot?style=flat-square&color=737373)](https://github.com/CorwinDev/Discord-Bot/graphs/contributors)
 
-**[Invite the public bot](https://discord.com/api/oauth2/authorize?client_id=860390761307439114&permissions=8&scope=bot%20applications.commands)** · **[Self-host](#self-host)** · **[Join the support server](https://discord.gg/techpoint-1016942011024158782)**
+**[Invite Strangle](https://discord.com/oauth2/authorize?client_id=1586437672610832524&permissions=696536287145206&integration_type=0&scope=applications.commands+bot)** · **[Self-host](#self-host)** · **[Join the support server](https://discord.gg/techpoint-1016942011024158782)**
 
 </div>
 
