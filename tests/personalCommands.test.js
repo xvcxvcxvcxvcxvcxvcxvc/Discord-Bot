@@ -73,7 +73,7 @@ test("personal-app help hides guild-only categories and unsupported subcommands"
 
   assert.deepEqual(
     categories.map((category) => category.command).sort(),
-    ["bot", "search", "tools"],
+    ["bot", "guild", "images", "search", "tools"],
   );
 
   const { PERSONAL_COMMANDS } = require("../src/config/personalCommands");
