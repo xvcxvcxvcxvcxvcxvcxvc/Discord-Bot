@@ -3,6 +3,9 @@
 // without a guild, member, or guild-specific database record.
 const PERSONAL_COMMANDS = Object.freeze({
   bot: Object.freeze(["changelogs", "info", "ping", "uptime"]),
+  avatar: Object.freeze([null]),
+  banner: Object.freeze([null]),
+  userinfo: Object.freeze([null]),
   guild: Object.freeze(["userinfo"]),
   images: Object.freeze(["avatar", "banner"]),
   search: Object.freeze([
