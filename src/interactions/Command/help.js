@@ -661,10 +661,10 @@ function buildOverview(client, personalOnly = false) {
     .setAuthor({ name: "STRANGLE  /  COMMAND DIRECTORY", iconURL: client.user.displayAvatarURL({ size: 128 }) })
     .setDescription(
       (personalOnly
-        ? "**Your Strangle personal-app commands.**\\nChoose a category to see what you can run in DMs and private channels.\\n\\n"
-        : "**Every Strangle feature, organized into its own category.**\\nChoose a category from either dropdown below to open its command list. You can use these commands with slash commands or your server's configured prefix.\\n\\n") +
-      "**AVAILABLE CATEGORIES**\\n" +
-      categories.map((category) => `• **${category.name}** — ${category.items.length} commands`).join("\\n")
+        ? "**Your Strangle personal-app commands.**\nChoose a category to see what you can run in DMs and private channels.\n\n"
+        : "**Every Strangle feature, organized into its own category.**\nChoose a category from either dropdown below to open its command list. You can use these commands with slash commands or your server's configured prefix.\n\n") +
+      "**AVAILABLE CATEGORIES**\n" +
+      categories.map((category) => `• **${category.name}** — ${category.items.length} commands`).join("\n")
     )
     .addFields({
       name: "CORE COMMANDS",
@@ -745,8 +745,8 @@ function buildCategory(client, categoryIndex, personalOnly = false) {
       `**${category.items.length} commands in this category.**\n\n` +
       commandLines.join("\n") +
       (personalOnly
-        ? "\\n\\nThese commands are available as slash commands in DMs and private channels."
-        : "\\n\\nUse the same command with your server's prefix to run it as a message command.")
+        ? "\n\nThese commands are available as slash commands in DMs and private channels."
+        : "\n\nUse the same command with your server's prefix to run it as a message command.")
     )
     .setFooter({ text: `STRANGLE  /  CATEGORY ${categoryIndex + 1} OF ${categories.length}` })
     .setTimestamp();
