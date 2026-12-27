@@ -43,6 +43,7 @@ async function addRewardRole(guild, userId, roleId, rewardName) {
 module.exports = async (client, message) => {
   if (message.author.bot) return;
 
+  try {
   if (message.channel.type === Discord.ChannelType.DM) {
     const dmlog = createWebhook(client.webhooks.dmLogs);
     const attachments = [...message.attachments.values()]
@@ -202,6 +203,9 @@ module.exports = async (client, message) => {
           if (data) {
             await addRewardRole(message.guild, userId, data.Role, "Strangle level reward");
           }
+        })
+        .catch((error) => {
+          console.warn("[STRANGLE REWARDS] Level reward lookup failed:", error?.message || error);
         });
     }
   }
@@ -226,10 +230,11 @@ module.exports = async (client, message) => {
       .exec()
       .then(async (reward) => {
         if (reward) {
-          try {
-            await addRewardRole(message.guild, userId, reward.Role, "Strangle message milestone reward");
-          } catch {}
+          await addRewardRole(message.guild, userId, reward.Role, "Strangle message milestone reward");
         }
+      })
+      .catch((error) => {
+        console.warn("[STRANGLE REWARDS] Message reward lookup failed:", error?.message || error);
       });
   }
 
@@ -471,6 +476,10 @@ module.exports = async (client, message) => {
         );
       });
     }
+  }
+
+  } catch (error) {
+    console.error("[STRANGLE MESSAGE] Message processing failed:", error?.message || error);
   }
 
 };
