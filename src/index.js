@@ -2,6 +2,7 @@ const Discord = require("discord.js");
 const { Chalk } = require("chalk");
 const chalk = new Chalk();
 const createWebhook = require("./utils/webhook");
+const safeWebhook = require("./utils/safeWebhook");
 
 require("dotenv").config();
 const axios = require("axios");
@@ -51,9 +52,9 @@ if (process.env.WEBHOOK_ID && process.env.WEBHOOK_TOKEN) {
     }
 }
 
-const startLogs = createWebhook(webhook.startLogs);
+const startLogs = safeWebhook(createWebhook(webhook.startLogs), "STARTLOGS");
 
-const shardLogs = createWebhook(webhook.shardLogs);
+const shardLogs = safeWebhook(createWebhook(webhook.shardLogs), "SHARDLOGS");
 
 const manager = new Discord.ShardingManager("./src/bot.js", {
     totalShards: "auto",
@@ -230,8 +231,8 @@ manager.on("shardCreate", (shard) => {
 manager.spawn();
 
 // Webhooks
-const consoleLogs = createWebhook(webhook.consoleLogs);
-const warnLogs = createWebhook(webhook.warnLogs);
+const consoleLogs = safeWebhook(createWebhook(webhook.consoleLogs), "CONSOLELOGS");
+const warnLogs = safeWebhook(createWebhook(webhook.warnLogs), "WARNLOGS");
 
 process.on("unhandledRejection", (error) => {
     console.error("Unhandled promise rejection:", error);
