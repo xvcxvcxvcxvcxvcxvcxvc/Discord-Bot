@@ -101,10 +101,13 @@ async function sweepExpiredTempBans(client) {
   }
 }
 
+function shouldRunTempBanScheduler(client) {
+  return !client?.shard || client.shard.ids?.[0] === 0;
+}
+
 function startTempBanScheduler(client) {
   // All shards load handlers, but one scheduler per sharded cluster is enough.
-  if (client.shard && client.shard.ids?.[0] !== 0) return;
-  if (client._strangleTempBanTimer) return;
+  if (!shouldRunTempBanScheduler(client) || client._strangleTempBanTimer) return;
 
   void sweepExpiredTempBans(client);
   client._strangleTempBanTimer = setInterval(
@@ -118,4 +121,5 @@ module.exports = {
   startTempBanScheduler,
   sweepExpiredTempBans,
   retryDelay,
+  shouldRunTempBanScheduler,
 };
