@@ -106,3 +106,19 @@ test("guild permission checks are skipped only for allowlisted DM slash commands
     guild: {},
   }), false);
 });
+
+
+test("standalone avatar, banner, and userinfo commands are registered for personal installs", () => {
+  for (const name of ["avatar", "banner", "userinfo"]) {
+    assert.equal(supportsPersonalInstall(name), true, "/" + name + " must support personal installs");
+    assert.equal(isPersonalCommandAllowed(name, null), true, "/" + name + " must work without a subcommand");
+    assert.equal(isPersonalCommandAllowed(name, "unexpected"), false);
+
+    const command = require("../src/interactions/Command/" + name);
+    const json = command.data.toJSON();
+    assert.equal(json.name, name);
+    assert.equal(json.options?.[0]?.name, "user");
+    assert.equal(json.options?.[0]?.required, false);
+    assert.match(command.run.toString(), /deferReply/);
+  }
+});
