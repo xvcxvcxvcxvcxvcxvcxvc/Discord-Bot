@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder } = require("discord.js");
+const { PERSONAL_COMMANDS } = require("../../config/personalCommands");
 
 const COMMANDS = {
   "root": [
@@ -650,31 +651,47 @@ const COMMANDS = {
   ]
 };
 
-function buildOverview(client) {
+function buildOverview(client, personalOnly = false) {
+  const categories = getVisibleCategories(personalOnly);
+  const rootCommands = personalOnly
+    ? ["help", ...Object.keys(PERSONAL_COMMANDS)]
+    : COMMANDS.root;
   const embed = new EmbedBuilder()
     .setColor(client.config.colors.normal)
     .setAuthor({ name: "STRANGLE  /  COMMAND DIRECTORY", iconURL: client.user.displayAvatarURL({ size: 128 }) })
     .setDescription(
-      "**Every Strangle feature, organized into its own category.**\n" +
-      "Choose a category from either dropdown below to open its command list. " +
-      "You can use these commands with slash commands or your server's configured prefix.\n\n" +
-      "**AVAILABLE CATEGORIES**\n" +
-      COMMANDS.categories.map((category, index) => `• **${category.name}** — ${category.items.length} commands`).join("\n")
+      (personalOnly
+        ? "**Your Strangle personal-app commands.**\\nChoose a category to see what you can run in DMs and private channels.\\n\\n"
+        : "**Every Strangle feature, organized into its own category.**\\nChoose a category from either dropdown below to open its command list. You can use these commands with slash commands or your server's configured prefix.\\n\\n") +
+      "**AVAILABLE CATEGORIES**\\n" +
+      categories.map((category) => `• **${category.name}** — ${category.items.length} commands`).join("\\n")
     )
     .addFields({
       name: "CORE COMMANDS",
-      value: COMMANDS.root.map(name => `/${name}`).join("  ·  ").slice(0, 1024),
+      value: rootCommands.map(name => `/${name}`).join("  ·  ").slice(0, 1024),
       inline: false
     })
-    .setFooter({ text: `STRANGLE  /  ${COMMANDS.categories.length} FEATURE CATEGORIES` })
+    .setFooter({ text: `STRANGLE  /  ${categories.length} FEATURE CATEGORIES` })
     .setTimestamp();
 
-  return { embeds: [embed], components: buildControls(0) };
+  return { embeds: [embed], components: buildControls(0, personalOnly) };
 }
 
-function buildControls(selectedCategory = null) {
-  const firstGroup = COMMANDS.categories.slice(0, 25);
-  const secondGroup = COMMANDS.categories.slice(25);
+function getVisibleCategories(personalOnly = false) {
+  if (!personalOnly) return COMMANDS.categories;
+
+  return COMMANDS.categories
+    .filter((category) => Object.prototype.hasOwnProperty.call(PERSONAL_COMMANDS, category.command))
+    .map((category) => ({
+      ...category,
+      items: category.items.filter((item) => PERSONAL_COMMANDS[category.command].includes(item)),
+    }));
+}
+
+function buildControls(selectedCategory = null, personalOnly = false) {
+  const categories = getVisibleCategories(personalOnly);
+  const firstGroup = categories.slice(0, 25);
+  const secondGroup = categories.slice(25);
   const rows = [];
 
   if (firstGroup.length) {
@@ -714,9 +731,10 @@ function buildControls(selectedCategory = null) {
   return rows;
 }
 
-function buildCategory(client, categoryIndex) {
-  const category = COMMANDS.categories[categoryIndex];
-  if (!category) return buildOverview(client);
+function buildCategory(client, categoryIndex, personalOnly = false) {
+  const categories = getVisibleCategories(personalOnly);
+  const category = categories[categoryIndex];
+  if (!category) return buildOverview(client, personalOnly);
 
   const commandLines = category.items.map(item => `• \`/${category.command} ${item}\``);
   const embed = new EmbedBuilder()
@@ -726,12 +744,14 @@ function buildCategory(client, categoryIndex) {
     .setDescription(
       `**${category.items.length} commands in this category.**\n\n` +
       commandLines.join("\n") +
-      "\n\nUse the same command with your server's prefix to run it as a message command."
+      (personalOnly
+        ? "\\n\\nThese commands are available as slash commands in DMs and private channels."
+        : "\\n\\nUse the same command with your server's prefix to run it as a message command.")
     )
-    .setFooter({ text: `STRANGLE  /  CATEGORY ${categoryIndex + 1} OF ${COMMANDS.categories.length}` })
+    .setFooter({ text: `STRANGLE  /  CATEGORY ${categoryIndex + 1} OF ${categories.length}` })
     .setTimestamp();
 
-  return { embeds: [embed], components: buildControls(categoryIndex) };
+  return { embeds: [embed], components: buildControls(categoryIndex, personalOnly) };
 }
 
 module.exports = {
@@ -740,7 +760,8 @@ module.exports = {
     .setDescription("Show all Strangle commands, organized by category."),
 
   run: async (client, interaction) => {
-    const message = await interaction.reply({ ...buildOverview(client), fetchReply: true });
+    const personalOnly = !interaction.guildId;
+    const message = await interaction.reply({ ...buildOverview(client, personalOnly), fetchReply: true });
     const collector = message.createMessageComponentCollector({
       filter: component => component.user.id === interaction.user.id,
       time: 300000
@@ -749,7 +770,7 @@ module.exports = {
     collector.on("collect", async component => {
       try {
         if (component.customId === "strangle-help-overview") {
-          await component.update(buildOverview(client));
+          await component.update(buildOverview(client, personalOnly));
           return;
         }
 
@@ -762,7 +783,7 @@ module.exports = {
             await component.reply({ content: "That category is no longer available.", ephemeral: true });
             return;
           }
-          await component.update(buildCategory(client, categoryIndex));
+          await component.update(buildCategory(client, categoryIndex, personalOnly));
         }
       } catch (error) {
         client.logger?.error?.("Help category navigation failed", error);
