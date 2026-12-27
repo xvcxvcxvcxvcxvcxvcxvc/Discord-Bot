@@ -800,4 +800,5 @@ module.exports = {
     });
   },
   COMMANDS,
+  getVisibleCategories,
 };
