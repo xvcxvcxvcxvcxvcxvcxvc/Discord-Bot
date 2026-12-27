@@ -66,3 +66,21 @@ test("personal-install commands are registered for user installs and private con
   assert.match(loader, /json\\.integration_types\\s*=\\s*\\[0,\\s*1\\]/);
   assert.match(loader, /json\\.contexts\\s*=\\s*\\[0,\\s*1,\\s*2\\]/);
 });
+
+test("personal-app help hides guild-only categories and unsupported subcommands", () => {
+  const { getVisibleCategories } = require("../src/interactions/Command/help");
+  const categories = getVisibleCategories(true);
+
+  assert.deepEqual(
+    categories.map((category) => category.command).sort(),
+    ["bot", "search", "tools"],
+  );
+
+  const { PERSONAL_COMMANDS } = require("../src/config/personalCommands");
+  for (const category of categories) {
+    assert.deepEqual(
+      category.items.filter((item) => !PERSONAL_COMMANDS[category.command].includes(item)),
+      [],
+    );
+  }
+});
