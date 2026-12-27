@@ -15,10 +15,8 @@ module.exports = (client) => {
         : guildOrId;
       if (!guild?.id) return null;
 
-      const config = await logChannels.findOne({ Guild: guild.id })
-        .lean()
-        .cache("60 seconds")
-        .exec();
+      // Read the latest routing immediately after a setup command changes destinations.
+      const config = await logChannels.findOne({ Guild: guild.id }).lean().exec();
       const fieldByCategory = { messages: "MessageChannel", voice: "VoiceChannel", members: "MemberChannel" };
       const hasCategoryRouting = Boolean(config?.MessageChannel || config?.VoiceChannel || config?.MemberChannel);
       const configuredChannel = category
