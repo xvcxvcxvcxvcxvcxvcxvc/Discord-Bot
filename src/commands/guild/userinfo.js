@@ -60,7 +60,7 @@ module.exports = async (client, interaction) => {
         { name: "Username", value: truncate(user.tag || user.username, 256), inline: true },
         { name: "Display name", value: truncate(user.globalName || user.username, 256), inline: true },
         { name: "User ID", value: `\`${user.id}\``, inline: true },
-        { name: "Account created", value: `<t:${created}:F>\\n<t:${created}:R>`, inline: true },
+        { name: "Account created", value: `<t:${created}:F>\n<t:${created}:R>`, inline: true },
         { name: "Discord badges", value: truncate(discordBadges.join(", ") || "None", 1024), inline: false },
         { name: "Strangle badges", value: truncate(customBadges.join(" ") || "None", 1024), inline: false },
         { name: "Server details", value: "Join date, server roles, and boost status are only available when running this command inside that server.", inline: false },
