@@ -70,3 +70,39 @@ test("every declared subcommand has a concrete handler", () => {
     }
   }
 });
+
+test("help categories only advertise registered commands and real subcommands", () => {
+  const { COMMANDS } = require("../src/interactions/Command/help");
+  const commandDirectory = path.join(__dirname, "../src/interactions/Command");
+
+  for (const name of COMMANDS.root) {
+    assert.equal(
+      fs.existsSync(path.join(commandDirectory, name + ".js")),
+      true,
+      "Help advertises missing command /" + name,
+    );
+  }
+
+  const collectNames = (options, names = new Set()) => {
+    for (const option of options || []) {
+      if (option.type === 1 || option.type === 2) names.add(option.name);
+      if (option.options?.length) collectNames(option.options, names);
+    }
+    return names;
+  };
+
+  for (const category of COMMANDS.categories) {
+    const file = path.join(commandDirectory, category.command + ".js");
+    assert.equal(fs.existsSync(file), true, "Help category references missing /" + category.command);
+    const command = require(file);
+    const names = collectNames(command.data.toJSON().options);
+
+    for (const item of category.items) {
+      assert.equal(
+        names.has(item),
+        true,
+        "Help advertises missing /" + category.command + " " + item,
+      );
+    }
+  }
+});
