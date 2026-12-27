@@ -778,4 +778,5 @@ module.exports = {
       } catch {}
     });
   },
+  COMMANDS,
 };
