@@ -20,6 +20,20 @@ const {
   runMessageCommand,
 } = require("../../assets/utils/messageCommands");
 
+async function addRewardRole(guild, userId, roleId, rewardName) {
+  try {
+    const member = guild.members.cache.get(userId)
+      || await guild.members.fetch(userId);
+    if (!member.roles.cache.has(roleId)) {
+      await member.roles.add(roleId, rewardName || "Strangle activity reward");
+    }
+    return true;
+  } catch (error) {
+    console.warn("[STRANGLE REWARDS] Could not assign a reward role:", error?.message || error);
+    return false;
+  }
+}
+
 /**
  *
  * @param {Discord.Client} client
@@ -108,7 +122,10 @@ module.exports = async (client, message) => {
   // Reading settings should not write to MongoDB on every message. The
   // configured default prefix is applied at read time when the guild has not
   // customized it yet.
-  const guildSettings = await Functions.findOne({ Guild: guildId }).lean().exec();
+  const guildSettings = await Functions.findOne({ Guild: guildId })
+    .lean()
+    .cache("30 seconds")
+    .exec();
   const prefix = resolveMessagePrefix(guildSettings, client.config.discord.prefix);
 
   // Levels
@@ -183,7 +200,7 @@ module.exports = async (client, message) => {
         .exec()
         .then(async (data) => {
           if (data) {
-            message.guild.members.cache.get(userId).roles.add(data.Role).catch(() => {});
+            await addRewardRole(message.guild, userId, data.Role, "Strangle level reward");
           }
         });
     }
@@ -210,7 +227,7 @@ module.exports = async (client, message) => {
       .then(async (reward) => {
         if (reward) {
           try {
-            message.guild.members.cache.get(userId).roles.add(reward.Role);
+            await addRewardRole(message.guild, userId, reward.Role, "Strangle message milestone reward");
           } catch {}
         }
       });
