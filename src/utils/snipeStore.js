@@ -1,4 +1,5 @@
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_CHANNEL_BUCKETS = 5000;
 const buckets = new Map();
 const key = (guildId, channelId) => `${guildId}:${channelId}`;
 
@@ -14,7 +15,10 @@ function put(type, message, details = {}) {
     url: message.url || `https://discord.com/channels/${message.guildId}/${message.channelId}/${message.id}`,
     timestamp: Date.now(), ...details,
   };
+  // Keep a hard cap so high-volume servers cannot grow this cache indefinitely.
+  buckets.delete(id);
   buckets.set(id, bucket);
+  if (buckets.size > MAX_CHANNEL_BUCKETS) buckets.delete(buckets.keys().next().value);
   return bucket[type];
 }
 function get(type, guildId, channelId) {

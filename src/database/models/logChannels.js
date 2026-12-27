@@ -6,5 +6,5 @@ const schema = new mongoose.Schema({
   VoiceChannel: { type: String, default: null },
   MemberChannel: { type: String, default: null },
 });
-schema.index({ Guild: 1 }, { unique: true });
+schema.index({ Guild: 1 });
 module.exports = mongoose.models.logChannels || mongoose.model("logChannels", schema);
