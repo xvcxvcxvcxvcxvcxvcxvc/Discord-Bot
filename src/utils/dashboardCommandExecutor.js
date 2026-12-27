@@ -85,11 +85,21 @@ module.exports = function installDashboardCommandExecutor(client) {
         for (const option of selectedDefinitions) {
             const raw = supplied[option.name];
             if (raw === undefined || raw === null || raw === "") continue;
-            if ([OPTION_TYPES.User, OPTION_TYPES.Mentionable].includes(option.type)) {
+            if (option.type === OPTION_TYPES.User) {
                 const user = await client.users.fetch(String(raw)).catch(() => null);
                 if (!user) throw new Error("Could not find the selected Discord user for " + option.name + ".");
                 const targetMember = await guild.members.fetch(user.id).catch(() => null);
                 resolved.set(option.name, { user, member: targetMember, role: null });
+            } else if (option.type === OPTION_TYPES.Mentionable) {
+                const user = await client.users.fetch(String(raw)).catch(() => null);
+                if (user) {
+                    const targetMember = await guild.members.fetch(user.id).catch(() => null);
+                    resolved.set(option.name, { user, member: targetMember, role: null });
+                } else {
+                    const role = await guild.roles.fetch(String(raw)).catch(() => null);
+                    if (!role) throw new Error("Choose a valid user or role for " + option.name + ".");
+                    resolved.set(option.name, { role });
+                }
             } else if (option.type === OPTION_TYPES.Channel) {
                 const target = await guild.channels.fetch(String(raw)).catch(() => null);
                 if (!target || target.guildId !== guildId) throw new Error("Choose a channel from this server for " + option.name + ".");
@@ -129,7 +139,9 @@ module.exports = function installDashboardCommandExecutor(client) {
         };
 
         const captured = { content: "", embeds: [], components: [], ephemeral: false };
-        const savePayload = (payload = {}) => {
+        let responseMessage = null;
+        let deliveryError = null;
+        const savePayload = async (payload = {}, followUp = false) => {
             if (typeof payload === "string") payload = { content: payload };
             if (payload.content !== undefined) captured.content = String(payload.content ?? "").slice(0, 4000);
             if (payload.embeds !== undefined) captured.embeds = jsonSafe(payload.embeds).slice(0, 10);
@@ -137,7 +149,25 @@ module.exports = function installDashboardCommandExecutor(client) {
             if (payload.ephemeral !== undefined || payload.flags !== undefined) {
                 captured.ephemeral = Boolean(payload.ephemeral || (Number(payload.flags) & Discord.MessageFlags.Ephemeral));
             }
-            return { id: "dashboard-command-result", ...captured };
+            if (channel?.isTextBased?.() && typeof channel.send === "function" && !captured.ephemeral) {
+                const outgoing = { allowedMentions: { parse: [] } };
+                if (captured.content) outgoing.content = captured.content;
+                if (captured.embeds.length) outgoing.embeds = captured.embeds;
+                if (captured.components.length) outgoing.components = captured.components;
+                if (outgoing.content || outgoing.embeds.length || outgoing.components.length) {
+                    try {
+                        if (followUp || !responseMessage) {
+                            responseMessage = await channel.send(outgoing);
+                        } else {
+                            await responseMessage.edit(outgoing);
+                        }
+                    } catch (error) {
+                        deliveryError = "The command ran, but Strangle couldn't post its response in the selected channel. Check the bot's Send Messages and Embed Links permissions.";
+                        console.warn("[STRANGLE DASHBOARD API] Command response delivery failed:", error?.message || error);
+                    }
+                }
+            }
+            return { id: responseMessage?.id || "dashboard-command-result", ...captured };
         };
         const interaction = {
             id: "dashboard-" + Date.now(),
@@ -172,7 +202,7 @@ module.exports = function installDashboardCommandExecutor(client) {
                 interaction.replied = true;
                 return savePayload(payload);
             },
-            followUp: async (payload) => savePayload(payload),
+            followUp: async (payload) => savePayload(payload, true),
             fetchReply: async () => ({ id: "dashboard-command-result", ...captured }),
             deleteReply: async () => { captured.content = ""; captured.embeds = []; captured.components = []; },
         };
@@ -187,9 +217,9 @@ module.exports = function installDashboardCommandExecutor(client) {
             success: true,
             command: "/" + commandName + (options.subcommand ? " " + options.subcommand : ""),
             result: captured,
-            note: captured.content || captured.embeds.length
+            note: deliveryError || (captured.content || captured.embeds.length
                 ? null
-                : "The command ran, but it did not return a message that can be displayed in the dashboard. Check Discord for its result.",
+                : "The command ran, but it did not return a message that can be displayed in the dashboard. Check Discord for its result."),
         };
     };
 };
