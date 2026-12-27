@@ -27,8 +27,18 @@ function isPersonalCommandAllowed(commandName, subcommand) {
   return Array.isArray(allowed) && typeof subcommand === "string" && allowed.includes(subcommand);
 }
 
+// Guild permission bitfields do not exist in DMs. Only commands explicitly
+// audited for personal installs may bypass those guild-only permission checks.
+function isPersonalPermissionContext(interaction) {
+  if (interaction?.guildId || interaction?.guild) return false;
+  if (!interaction?.isChatInputCommand?.()) return false;
+  const subcommand = interaction.options?.getSubcommand?.(false);
+  return isPersonalCommandAllowed(interaction.commandName, subcommand);
+}
+
 module.exports = {
   PERSONAL_COMMANDS,
   supportsPersonalInstall,
   isPersonalCommandAllowed,
+  isPersonalPermissionContext,
 };
