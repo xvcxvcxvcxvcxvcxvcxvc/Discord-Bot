@@ -36,3 +36,33 @@ test("category help is available without exposing guild-only handlers", () => {
   assert.equal(isPersonalCommandAllowed("search", "help"), true);
   assert.equal(isPersonalCommandAllowed("moderation", "help"), false);
 });
+
+test("every personal-install allowlist entry has a registered subcommand and handler", () => {
+  const path = require("node:path");
+  const fs = require("node:fs");
+
+  for (const [group, allowed] of Object.entries(require("../src/config/personalCommands").PERSONAL_COMMANDS)) {
+    const command = require(path.join(__dirname, "../src/interactions/Command", group + ".js"));
+    const registered = new Set(
+      (command.data.toJSON().options || [])
+        .filter((option) => option.type === 1)
+        .map((option) => option.name),
+    );
+
+    for (const subcommand of allowed) {
+      assert.equal(registered.has(subcommand), true, "/" + group + " " + subcommand + " is not registered");
+      const handler = path.join(__dirname, "../src/commands", group, subcommand + ".js");
+      assert.equal(fs.existsSync(handler), true, "Missing personal-install handler: " + handler);
+    }
+  }
+});
+
+test("personal-install commands are registered for user installs and private contexts", () => {
+  const loader = require("node:fs").readFileSync(
+    require("node:path").join(__dirname, "../src/handlers/loaders/commands.js"),
+    "utf8",
+  );
+
+  assert.match(loader, /json\\.integration_types\\s*=\\s*\\[0,\\s*1\\]/);
+  assert.match(loader, /json\\.contexts\\s*=\\s*\\[0,\\s*1,\\s*2\\]/);
+});
