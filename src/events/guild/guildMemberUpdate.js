@@ -56,7 +56,7 @@ module.exports = async (client, oldMember, newMember) => {
     // Nothing actually changed
     if (removedRoles.size === 0 && addedRoles.size === 0) return;
 
-    const logsChannel = await client.getLogs(newMember.guild.id);
+    const logsChannel = await client.getLogs(newMember.guild.id, "members");
     if (!logsChannel) return;
 
     const oldRoles = removedRoles.size
