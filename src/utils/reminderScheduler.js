@@ -104,7 +104,8 @@ async function deliverDueReminders(client) {
 function startReminderScheduler(client) {
   // One worker for the whole sharded bot avoids every shard competing for the
   // same pending reminders. Due reminders are persisted in MongoDB.
-  if (client.shard?.ids?.[0] !== 0 || client._strangleReminderTimer) return;
+  // Run on shard zero in a cluster, but also support a single unsharded client.
+  if ((client.shard && client.shard.ids?.[0] !== 0) || client._strangleReminderTimer) return;
 
   deliverDueReminders(client);
   client._strangleReminderTimer = setInterval(
