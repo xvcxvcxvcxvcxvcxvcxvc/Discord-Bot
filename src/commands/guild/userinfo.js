@@ -1,23 +1,30 @@
-const Discord = require("discord.js");
-const axios = require("axios");
-
 const model = require("../../database/models/badge");
+
+const truncate = (value, limit = 1024) => {
+  const text = String(value ?? "");
+  return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
+};
 
 /**
  * @type {import("../../typings.d").Command}
  */
-module.exports = async (client, interaction, args) => {
-  const member = await interaction.guild.members.fetch(
-    interaction.options.getUser("user").id,
-  );
-  if (!member)
+module.exports = async (client, interaction) => {
+  const selectedUser = interaction.options.getUser("user") || interaction.user;
+  if (!interaction.guild) {
     return client.errNormal(
-      {
-        error: "This user is not in this guild!",
-        type: "editreply",
-      },
+      { error: "User information is available inside a server.", type: "editreply" },
       interaction,
     );
+  }
+
+  const member = await interaction.guild.members.fetch(selectedUser.id).catch(() => null);
+  if (!member) {
+    return client.errNormal(
+      { error: "That user is not a member of this server.", type: "editreply" },
+      interaction,
+    );
+  }
+
   const badgeFlags = {
     DEVELOPER: client.emotes.badges.developer,
     BUGS: client.emotes.badges.bug,
@@ -34,86 +41,55 @@ module.exports = async (client, interaction, args) => {
     MARKETING: client.emotes.badges.marketing,
   };
 
-  const flags = {
+  const discordFlags = {
     ActiveDeveloper: "👨‍💻 Active Developer",
-    BugHunterLevel1: "🐛 Discord Bug Hunter",
-    BugHunterLevel2: "🐛 Discord Bug Hunter",
-    CertifiedModerator: "👮‍♂️ Certified Moderator",
-    HypeSquadOnlineHouse1: "🏠 House Bravery Member",
-    HypeSquadOnlineHouse2: "🏠 House Brilliance Member",
-    HypeSquadOnlineHouse3: "🏠 House Balance Member",
+    BugHunterLevel1: "🐛 Bug Hunter",
+    BugHunterLevel2: "🐛 Bug Hunter",
+    CertifiedModerator: "👮 Certified Moderator",
+    HypeSquadOnlineHouse1: "🏠 House Bravery",
+    HypeSquadOnlineHouse2: "🏠 House Brilliance",
+    HypeSquadOnlineHouse3: "🏠 House Balance",
     HypeSquadEvents: "🏠 HypeSquad Events",
     PremiumEarlySupporter: "👑 Early Supporter",
-    Partner: "👑 Partner",
-    Quarantined: "🔒 Quarantined", // Not sure if this is still a thing
-    Spammer: "🔒 Spammer", // Not sure if this one works
-    Staff: "👨‍💼 Discord Staff",
-    TeamPseudoUser: "👨‍💼 Discord Team",
+    Partner: "🤝 Partner",
+    Staff: "🛡️ Discord Staff",
+    TeamPseudoUser: "🛡️ Discord Team",
     VerifiedBot: "🤖 Verified Bot",
-    VerifiedDeveloper: "👨‍💻 (early)Verified Bot Developer",
+    VerifiedDeveloper: "👨‍💻 Verified Bot Developer",
   };
 
-  let Badges = await model.findOne({ User: member.user.id });
-  if (!Badges) Badges = { User: member.user.id };
+  const badges = await model.findOne({ User: member.user.id }).lean().catch(() => null);
+  const customBadges = Array.isArray(badges?.FLAGS)
+    ? badges.FLAGS.map((flag) => badgeFlags[flag]).filter(Boolean)
+    : [];
+  const publicFlags = member.user.flags?.toArray?.() || [];
+  const discordBadges = publicFlags.map((flag) => discordFlags[flag] || flag);
   const roles = member.roles.cache
-    .sort((a, b) => b.position - a.position)
-    .map((role) => role.toString())
-    .slice(0, -1);
-  const userFlags = member.user.flags ? member.user.flags.toArray() : [];
+    .filter((role) => role.id !== interaction.guild.id)
+    .sort((a, b) => b.position - a.position);
+  const roleNames = roles.map((role) => role.toString());
+  const avatarUrl = member.user.displayAvatarURL({ size: 1024 });
+  const bannerUrl = member.user.bannerURL({ size: 1024 });
+
+  const fields = [
+    { name: "Username", value: truncate(member.user.tag || member.user.username, 256), inline: true },
+    { name: "Display name", value: truncate(member.displayName, 256), inline: true },
+    { name: "User ID", value: `\`${member.user.id}\``, inline: true },
+    { name: "Account created", value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:F>\n<t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`, inline: true },
+    { name: "Joined this server", value: member.joinedTimestamp ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:F>\n<t:${Math.floor(member.joinedTimestamp / 1000)}:R>` : "Unknown", inline: true },
+    { name: "Boosting", value: member.premiumSinceTimestamp ? `Since <t:${Math.floor(member.premiumSinceTimestamp / 1000)}:D>` : "Not boosting", inline: true },
+    { name: `Roles (${roles.size})`, value: truncate(roleNames.slice(0, 18).join(", ") || "No roles", 1024), inline: false },
+    { name: "Discord badges", value: truncate(discordBadges.join(", ") || "None", 1024), inline: false },
+    { name: "Strangle badges", value: truncate(customBadges.join(" ") || "None", 1024), inline: false },
+  ];
 
   return client.embed(
     {
-      title: `👤 User information`,
-      desc: `Information about ${member.user.username}`,
-      thumbnail: member.user.displayAvatarURL({ dynamic: true, size: 1024 }),
-      image: member.user.bannerURL({ dynamic: true, size: 1024 }),
-      fields: [
-        {
-          name: "Username",
-          value: `${member.user.username}`,
-          inline: true,
-        },
-        {
-          name: "Discriminator",
-          value: `${member.user.discriminator}`,
-          inline: true,
-        },
-        {
-          name: "Nickname",
-          value: `${member.nickname || "No nickname"}`,
-          inline: true,
-        },
-        {
-          name: "Id",
-          value: `${member.user.id}`,
-          inline: true,
-        },
-        {
-          name: "Flags",
-          value: `${userFlags.length ? userFlags.map((flag) => flags[flag]).join(", ") : "None"}`,
-          inline: true,
-        },
-        {
-          name: "Badges",
-          value: `${Badges.FLAGS ? Badges.FLAGS.map((flag) => badgeFlags[flag]).join(" ") : "None"}`,
-          inline: true,
-        },
-        {
-          name: "Discord joined at",
-          value: `<t:${Math.round(member.user.createdTimestamp / 1000)}>`,
-          inline: true,
-        },
-        {
-          name: "Server joined at",
-          value: `<t:${Math.round(member.joinedAt / 1000)}>`,
-          inline: true,
-        },
-        {
-          name: `Roles [${roles.length}]`,
-          value: `${roles.length ? roles.join(", ") : "None"}`,
-          inline: false,
-        },
-      ],
+      title: "👤 User information",
+      desc: `Information for ${member.user} in **${interaction.guild.name}**`,
+      thumbnail: avatarUrl,
+      ...(bannerUrl ? { image: bannerUrl } : {}),
+      fields,
       type: "editreply",
     },
     interaction,
