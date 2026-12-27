@@ -8,7 +8,7 @@ const REQUIRED_PERMISSIONS = [
 ];
 
 module.exports = (client) => {
-  client.getLogs = async (guildOrId) => {
+  client.getLogs = async (guildOrId, category = null) => {
     try {
       const guild = typeof guildOrId === "string"
         ? client.guilds.cache.get(guildOrId) || await client.guilds.fetch(guildOrId).catch(() => null)
@@ -19,10 +19,17 @@ module.exports = (client) => {
         .lean()
         .cache("60 seconds")
         .exec();
-      if (!config?.Channel) return null;
+      const fieldByCategory = {
+        messages: "MessageChannel",
+        voice: "VoiceChannel",
+        members: "MemberChannel",
+      };
+      const configuredChannel = (fieldByCategory[category] && config?.[fieldByCategory[category]])
+        || config?.Channel;
+      if (!configuredChannel) return null;
 
-      const channel = guild.channels.cache.get(config.Channel)
-        || await guild.channels.fetch(config.Channel).catch(() => null);
+      const channel = guild.channels.cache.get(configuredChannel)
+        || await guild.channels.fetch(configuredChannel).catch(() => null);
       if (!channel || channel.type !== Discord.ChannelType.GuildText || !channel.send) return null;
 
       const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
