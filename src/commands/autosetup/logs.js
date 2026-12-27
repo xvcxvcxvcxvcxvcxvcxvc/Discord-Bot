@@ -26,7 +26,7 @@ module.exports = async (client, interaction) => {
       });
     }
     if (setup.schema === logs) {
-      const update = { Guild: interaction.guild.id, Channel: channel.id };
+      const update = { Guild: interaction.guild.id, Channel: setup.all ? channel.id : (existing?.Channel || channel.id) };
       if (setup.all) Object.assign(update, { MessageChannel: channel.id, VoiceChannel: channel.id, MemberChannel: channel.id });
       else if (setup.field) update[setup.field] = channel.id;
       else Object.assign(update, { MessageChannel: existing?.MessageChannel || channel.id, VoiceChannel: existing?.VoiceChannel || channel.id, MemberChannel: existing?.MemberChannel || channel.id });

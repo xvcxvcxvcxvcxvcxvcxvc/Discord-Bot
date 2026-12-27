@@ -20,7 +20,10 @@ module.exports = (client) => {
         .cache("60 seconds")
         .exec();
       const fieldByCategory = { messages: "MessageChannel", voice: "VoiceChannel", members: "MemberChannel" };
-      const configuredChannel = (fieldByCategory[category] && config?.[fieldByCategory[category]]) || config?.Channel;
+      const hasCategoryRouting = Boolean(config?.MessageChannel || config?.VoiceChannel || config?.MemberChannel);
+      const configuredChannel = category
+        ? (config?.[fieldByCategory[category]] || (!hasCategoryRouting ? config?.Channel : null))
+        : config?.Channel;
       if (!configuredChannel) return null;
 
       const channel = guild.channels.cache.get(configuredChannel)

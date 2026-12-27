@@ -6,7 +6,8 @@ module.exports = async (client, interaction) => {
   const choice = interaction.options.getString("setup");
   const channel = interaction.options.getChannel("channel");
   if (!channel?.isTextBased?.()) return client.errNormal({ error: "Choose a text channel for logs.", type: "editreply" }, interaction);
-  const update = { Guild: interaction.guild.id, Channel: channel.id };
+  const existing = await logs.findOne({ Guild: interaction.guild.id }).lean();
+  const update = { Guild: interaction.guild.id, Channel: choice === "all" ? channel.id : (existing?.Channel || channel.id) };
   if (choice === "messages") update.MessageChannel = channel.id;
   if (choice === "voice") update.VoiceChannel = channel.id;
   if (choice === "members") update.MemberChannel = channel.id;
