@@ -8,6 +8,8 @@ const createWebhook = require("../../utils/webhook");
 const { supportsPersonalInstall } = require("../../config/personalCommands");
 
 module.exports = (client) => {
+    // Attach the same command modules used by Discord's interaction handler.
+    client.executeDashboardCommand = require("../../utils/dashboardCommandExecutor")(client);
     const interactionLogs = createWebhook(client.webhooks.interactionLogs);
     const commands = [];
     const commandDirectory = path.join(process.cwd(), "src", "interactions");

@@ -230,6 +230,9 @@ manager.on("shardCreate", (shard) => {
 
 manager.spawn();
 
+// Private server-to-server API used by the authenticated Strangle dashboard.
+require("./utils/dashboardApi")(manager);
+
 // Webhooks
 const consoleLogs = safeWebhook(createWebhook(webhook.consoleLogs), "CONSOLELOGS");
 const warnLogs = safeWebhook(createWebhook(webhook.warnLogs), "WARNLOGS");
