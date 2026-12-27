@@ -1,7 +1,7 @@
 const discord = require('discord.js');
 
 module.exports = async (client, ban) => {
-    const logsChannel = await client.getLogs(ban.guild.id);
+    const logsChannel = await client.getLogs(ban.guild.id, "members");
     if (!logsChannel) return;
 
     client.embed({
