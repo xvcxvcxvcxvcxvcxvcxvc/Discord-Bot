@@ -11,7 +11,7 @@ const COMMANDS = {
     "birthdays",
     "bot",
     "casino",
-    "commands",
+    "custom-commands",
     "config",
     "developers",
     "dm",
