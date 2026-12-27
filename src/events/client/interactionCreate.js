@@ -205,7 +205,7 @@ module.exports = async (client, interaction) => {
           .setTitle("ADD STRANGLE")
           .setDescription(
             invite
-              ? `Bring Strangle into your server and keep everything under control.\n\n[**Add Strangle to your server**](${invite})`
+              ? `Bring Strangle into your server and keep everything under control.\n\n[**Add Strangle to your server**](${invite})\n\n[**Add Strangle to My Apps**](${client.config.discord.personalInvite}) — use supported slash commands in DMs and private channels.`
               : "The invite link is not configured yet. Please contact the bot administrator.",
           );
       } else if (choice === "changelogs-Bothelp") {
