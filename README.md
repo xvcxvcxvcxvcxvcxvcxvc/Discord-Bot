@@ -15,7 +15,7 @@ A responsive, dark-themed OSINT workspace for responsible public-source research
 - Responsive research dashboard and module navigation.
 - Session-only lookup activity feed and counter.
 - Export the current session's activity as a local JSON file.
-- No account or backend required.
+- Paste Maker for composing research notes, exporting plain-text `.txt` files, and saving pastes in browser-local workspace storage.\n- No account or backend required.
 
 ## Run locally
 
