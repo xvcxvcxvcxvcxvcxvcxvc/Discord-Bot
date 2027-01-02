@@ -1,18 +1,30 @@
 # Tracelite
 
-A dark, responsive OSINT workspace for responsible open-source research.
+A responsive, dark-themed OSINT workspace for responsible public-source research.
 
-## Current modules
-- Public GitHub username lookup (GitHub public API)
-- DNS record lookup (Google DNS-over-HTTPS)
-- Public IP/network metadata (ipwho.is)
-- Session-only activity list
+## Research modules
+
+- **Username discovery:** public GitHub profile metadata through the GitHub API.
+- **Domain intelligence:** A, AAAA, MX, NS and TXT DNS records through Google DNS-over-HTTPS.
+- **IP intelligence:** approximate public network metadata through ipwho.is.
+- **Registration data:** public domain and IP registration records through RDAP.
+- **Certificate transparency:** publicly logged TLS certificate names through crt.sh.
+
+## Workspace features
+
+- Responsive research dashboard and module navigation.
+- Session-only lookup activity feed and counter.
+- Export the current session's activity as a local JSON file.
+- No account or backend required.
 
 ## Run locally
+
 Open `index.html` in a modern browser. No build step is required.
 
 ## Deployment
-The site is static and can be hosted with GitHub Pages. In the repository settings, enable Pages and deploy from the `main` branch, root folder.
+
+The site is static and can be hosted with GitHub Pages. In repository settings, enable Pages and deploy from the `main` branch, root folder.
 
 ## Responsible use
-Tracelite is designed for public-source research. It does not bypass access controls, access private accounts, perform credential checks, or attempt to locate a person's home. Results may be incomplete and should be verified with original sources.
+
+Tracelite is designed for public-source research. It does not bypass access controls, access private accounts, perform credential checks, or attempt to locate a person's home. Public registration and certificate records may contain historical or redacted data. Results may be incomplete and should be verified with original sources. Respect applicable laws and service terms.
