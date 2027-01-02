@@ -81,6 +81,35 @@ body{background:radial-gradient(ellipse at 52% -18%,#25395b55,transparent 42%),r
 .palette-empty{padding:18px;color:#78869b;font-size:10px}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
+
+/* TRACELITE / WORKSPACE POLISH */
+.top{align-items:flex-end}.top>div:first-child{min-width:0}
+.hero{isolation:isolate}.hero .searchrow input{min-height:48px}
+.module-tools{margin:10px 0 5px}.module-tools input{height:40px}
+.module-filter-actions{display:flex;gap:6px;flex-wrap:wrap}
+.module-filter-actions button{height:34px;border:1px solid #2a394d;background:#101925;color:#9eacc2;border-radius:8px;padding:0 11px;font:9px 'DM Mono';transition:.18s}
+.module-filter-actions button.active,.module-filter-actions button:hover{background:#1b2a40;border-color:#526b91;color:#e1eaff}
+.card{display:flex;flex-direction:column}.card>.result{margin-top:12px}
+.card .toolrow{margin-top:auto;padding-top:14px}
+.card .toolicon{flex:0 0 auto}
+.cardhead{min-height:20px}
+.favorite-toggle{margin-left:auto;flex:0 0 auto;width:27px;height:25px;border:1px solid #2b394d;border-radius:7px;background:#0b111a;color:#6f8098;font-size:13px;line-height:1}
+.favorite-toggle[aria-pressed=true]{color:#f2d18a;border-color:#705b32;background:#2a2114}
+.card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.card-actions .cardhint{margin:0}
+.result-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.result-tools small{font:9px 'DM Mono';color:#73829a}
+.result-copy{border:1px solid #2e4059;background:#142034;color:#cbd9f4;border-radius:7px;padding:6px 9px;font:9px 'DM Mono'}
+.result-copy:hover{background:#21334e}
+.result.show{animation:resultIn .2s ease}
+@keyframes resultIn{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
+.empty-state{padding:24px;border:1px dashed #2b394d;border-radius:12px;color:#8492a8;text-align:center;font-size:10px;grid-column:1/-1}
+.module-count{font:9px 'DM Mono';color:#75849b;white-space:nowrap}
+.status{display:flex;align-items:center}
+.status:before{flex:0 0 6px}
+.palette-item:active,.module-filter-actions button:active{transform:scale(.985)}
+@media(max-width:560px){.top{align-items:flex-start}.module-tools{align-items:stretch;flex-direction:column}.module-filter-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.module-filter-actions button{width:100%}.card{min-height:0}.card .toolrow{margin-top:8px}}
+
 </style>
 </head>
 <body><div class="shell">
@@ -105,7 +134,7 @@ body{background:radial-gradient(ellipse at 52% -18%,#25395b55,transparent 42%),r
 <div class="quicklinks" aria-label="Quick launch"><button data-quick="domainCard">⌘ Domain DNS</button><button data-quick="multichainCard">⛓ Multi-chain</button><button data-quick="threatCard">⚑ Threat search</button><button data-quick="pasteCard">▧ Research notes</button><button id="openPalette">⌘K Command menu</button></div>
 <div class="metrics"><div class="metric"><span>Lookups this session</span><b id="lookupCount">0</b><small>Stored only in this tab</small></div><div class="metric"><span>Research modules</span><b>12</b><small>Lookup modules</small></div><div class="metric"><span>Privacy mode</span><b>Local</b><small>No account required</small></div></div>
 <div class="grid">
-<div class="sectiontitle"><h2>Research modules</h2><span>12 PUBLIC-SOURCE TOOLS</span></div><div class="module-tools"><input id="moduleFilter" placeholder="Filter tools by name or capability…" autocomplete="off"><span class="kbd">LIVE FILTER</span></div>
+<div class="sectiontitle"><h2>Research modules</h2><span>12 PUBLIC-SOURCE TOOLS</span></div><div class="module-tools"><input id="moduleFilter" placeholder="Filter tools by name or capability…" autocomplete="off"><div class="module-filter-actions"><button class="active" data-filter-mode="all">All tools</button><button data-filter-mode="favorites">★ Favorites</button></div><span class="module-count" id="moduleCount">12 MODULES</span></div>
 <section class="card" id="userCard"><div class="toolicon">◎</div><div class="cardhead"><h3>Username discovery</h3><span class="tag">GITHUB API</span></div><p>Inspect a public GitHub profile and its published account metadata. A match only confirms that profile exists on GitHub.</p><div class="toolrow"><input id="usernameInput" placeholder="e.g. octocat"><button id="usernameBtn">Search</button></div><div class="result" id="usernameResult"></div></section>
 <section class="card" id="domainCard"><div class="toolicon">⌘</div><div class="cardhead"><h3>Domain intelligence</h3><span class="tag">DNS / GOOGLE</span></div><p>Resolve A, AAAA, MX, NS and TXT records using Google's public DNS-over-HTTPS resolver.</p><div class="toolrow"><input id="domainInput" placeholder="example.com"><button id="domainBtn">Resolve</button></div><div class="result" id="domainResult"></div></section>
 <section class="card" id="networkCard"><div class="toolicon">⌁</div><div class="cardhead"><h3>IP intelligence</h3><span class="tag">IPWHO.IS</span></div><p>View approximate public network metadata such as ASN, country and network organization—not a person's location.</p><div class="toolrow"><input id="ipInput" placeholder="1.1.1.1"><button id="ipBtn">Inspect</button></div><div class="result" id="ipResult"></div></section>
@@ -186,6 +215,38 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.quer
  list?.addEventListener('click',e=>{const b=e.target.closest('[data-command]');if(!b)return;const key=b.dataset.command;const nav=document.querySelector('.nav button[data-view="'+key+'"]');const target=$(key)||$(viewMap[key]);if(nav)nav.click();else if(target)target.scrollIntoView({behavior:'smooth',block:'center'});close()});
  backdrop?.addEventListener('click',e=>{if(e.target===backdrop)close()});
  render();
+})();
+
+
+/* Favorites, result actions, and dashboard state */
+(function(){
+ const STORE='tracelite_favorites_v2';
+ let favorites=[];try{favorites=JSON.parse(localStorage.getItem(STORE)||'[]')}catch(_){}
+ const cards=[...document.querySelectorAll('.grid .card')];
+ let mode='all';
+ cards.forEach(card=>{
+   const title=card.querySelector('h3');if(!title)return;
+   const btn=document.createElement('button');btn.className='favorite-toggle';btn.type='button';btn.setAttribute('aria-label','Toggle favorite');btn.dataset.favorite=card.id;
+   title.parentElement.appendChild(btn);
+ });
+ function save(){try{localStorage.setItem(STORE,JSON.stringify(favorites))}catch(_){}}
+ function syncStars(){document.querySelectorAll('[data-favorite]').forEach(b=>{let yes=favorites.includes(b.dataset.favorite);b.textContent=yes?'★':'☆';b.setAttribute('aria-pressed',String(yes));b.title=yes?'Remove from favorites':'Add to favorites'})}
+ function apply(){
+   let q=($('moduleFilter')?.value||'').toLowerCase().trim(),shown=0;
+   cards.forEach(c=>{let matchText=!q||c.innerText.toLowerCase().includes(q),matchFav=mode==='all'||favorites.includes(c.id),visible=matchText&&matchFav;c.style.display=visible?'':'none';if(visible)shown++});
+   $('moduleCount').textContent=shown+' '+(shown===1?'MODULE':'MODULES');
+   let empty=$('moduleEmpty');if(!shown){if(!empty){empty=document.createElement('div');empty.id='moduleEmpty';empty.className='empty-state';empty.textContent='No tools match this view. Clear the search or star a tool to add it to Favorites.';$('moduleFilter').closest('.module-tools').after(empty)}}else empty?.remove();
+ }
+ $('moduleFilter')?.addEventListener('input',apply);
+ document.querySelectorAll('[data-filter-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.filterMode;document.querySelectorAll('[data-filter-mode]').forEach(x=>x.classList.toggle('active',x===b));apply()}));
+ document.querySelector('.grid')?.addEventListener('click',e=>{let b=e.target.closest('[data-favorite]');if(!b)return;let id=b.dataset.favorite;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];save();syncStars();apply();toast(favorites.includes(id)?'Added to favorites':'Removed from favorites')});
+ syncStars();apply();
+ document.querySelectorAll('.result').forEach(el=>{
+   const observer=new MutationObserver(()=>{if(!el.classList.contains('show'))return;let tools=el.nextElementSibling;if(!tools||!tools.classList.contains('result-tools')){tools=document.createElement('div');tools.className='result-tools';tools.innerHTML='<small>RESULT · LOCAL SESSION</small><button class="result-copy" type="button">Copy result</button>';el.insertAdjacentElement('afterend',tools)}});
+   observer.observe(el,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
+ });
+ document.addEventListener('click',async e=>{const b=e.target.closest('.result-copy');if(!b)return;const el=b.parentElement.previousElementSibling;const value=el?.innerText||'';try{await navigator.clipboard.writeText(value);toast('Result copied')}catch(_){const ta=document.createElement('textarea');ta.value=value;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Result copied')}catch(__){toast('Copy is unavailable in this browser')}ta.remove()}});
+ document.querySelectorAll('.result.show').forEach(el=>{if(!el.nextElementSibling?.classList.contains('result-tools')){let t=document.createElement('div');t.className='result-tools';t.innerHTML='<small>RESULT · LOCAL SESSION</small><button class="result-copy" type="button">Copy result</button>';el.insertAdjacentElement('afterend',t)}});
 })();
 
 </script></body></html>
